@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<!-- =====================================================
+     VENDE FÁCIL · versión 3
+     Pantallas: 1) Inicio   2) Publica tu propiedad (#publicar)
+     Recuerda las 3 partes:
+       1) HTML = ESTRUCTURA   2) CSS = ESTILO
+       3) JavaScript = COMPORTAMIENTO
+     ===================================================== -->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vende Fácil</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+
+<!-- ========== 2) CSS: EL ESTILO ========== -->
+<style>
+/* VOICE: cercana, simple, confiable — para gente que no conoce el proceso
+   IDEA: la llave y la puerta de una casa
+   PICTURE: casa con la puerta abierta y una llave; en el formulario, el formulario mismo
+   COLOUR and TYPE: azul profundo, amarillo llave, blanco; Nunito redondeada
+   LAYOUT: cabecera azul, botones, servicios, contacto, enlaces; formulario en una columna */
+
+:root{
+  color-scheme:light dark;
+  --azul:#16346b;
+  --amarillo:#ffc845;
+  --fondo:light-dark(#ffffff,#0e1a33);
+  --texto:light-dark(#16223a,#eef2fa);
+  --suave:light-dark(#55607a,#b4bfd6);
+  --tarjeta:light-dark(#f1f4fa,#18284a);
+  --borde:light-dark(#d5dcea,#2d4170);
+  --error:light-dark(#c62828,#ff8a80);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--fondo);color:var(--texto);font:17px/1.5 'Nunito',system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none !important}
+
+/* ---- Cabecera ---- */
+.cabecera{background:var(--azul);color:#fff;padding:18px max(5vw,18px) 0}
+.cabecera.chica{padding-bottom:22px}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.izq{display:flex;align-items:center;gap:10px}
+.atras{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.atras:focus-visible{outline:3px solid var(--amarillo);outline-offset:2px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;color:#fff;text-decoration:none}
+.logo span{color:var(--amarillo)}
+.idiomas{display:flex;background:rgba(255,255,255,.12);border-radius:30px;padding:4px}
+.idiomas button{border:0;background:none;color:#fff;font:inherit;font-size:15px;padding:8px 14px;min-height:40px;border-radius:30px;cursor:pointer}
+.idiomas button.activo{background:var(--amarillo);color:var(--azul);font-weight:700}
+.idiomas button:focus-visible{outline:3px solid #fff}
+h1{font-size:clamp(30px,7vw,44px);line-height:1.08;margin:26px 0 8px;text-wrap:balance;max-width:16ch}
+.sub{margin:0 0 6px;opacity:.9;max-width:34ch}
+.etiquetas{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tope{display:inline-block;background:rgba(255,255,255,.14);color:#fff;font-weight:700;padding:4px 12px;border-radius:20px;font-size:15px}
+.dibujo{display:block;width:100%;max-width:420px;height:auto;margin:8px auto 0}
+
+/* ---- Secciones ---- */
+.seccion{max-width:720px;margin:0 auto;padding:0 max(5vw,18px) 32px}
+h2{font-size:26px;line-height:1.15;margin:8px 0 16px}
+
+/* ---- Botones grandes ---- */
+.opciones{display:grid;gap:14px;padding-top:24px}
+.boton{display:flex;align-items:center;gap:16px;width:100%;border:0;border-radius:20px;padding:20px;text-align:left;cursor:pointer;font:inherit;color:inherit;background:var(--tarjeta);text-decoration:none}
+.boton:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--amarillo);outline-offset:3px}
+.boton.vender{background:var(--amarillo);color:var(--azul)}
+.icono{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:rgba(22,52,107,.1)}
+.boton strong{display:block;font-size:22px;font-weight:900}
+.boton small{font-size:15px;opacity:.85}
+.preguntar{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-radius:16px;border:2px solid var(--tarjeta);color:inherit;text-decoration:none;font-weight:700;min-height:44px}
+.aviso{margin:14px 0 0;padding:12px 16px;border-radius:12px;background:var(--tarjeta);font-size:15px}
+
+/* ---- Servicios (lista numerada) ---- */
+.pasos{list-style:none;margin:0;padding:0;display:grid;gap:4px;counter-reset:paso}
+.pasos li{display:grid;grid-template-columns:52px 1fr;gap:14px;padding:12px 0;counter-increment:paso}
+.pasos li::before{content:counter(paso);width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--azul);color:var(--amarillo);font-weight:900;font-size:22px}
+.pasos strong{display:block;font-size:19px;line-height:1.25;margin-top:4px}
+.pasos span{color:var(--suave);font-size:16px}
+.pasos a{color:inherit}
+
+/* ---- Contacto ---- */
+.contacto{background:var(--tarjeta);border-radius:20px;padding:20px;display:grid;gap:12px}
+.whatsapp{display:flex;align-items:center;justify-content:center;gap:10px;background:#1f9d55;color:#fff;text-decoration:none;font-weight:900;font-size:19px;border-radius:14px;padding:14px;min-height:52px;border:0;width:100%;font-family:inherit;cursor:pointer}
+.dato{display:flex;gap:10px;align-items:center;font-size:16px}
+.dato svg{flex:none}
+.nota{font-size:13px;color:var(--suave);margin:4px 0 0}
+
+/* ---- Enlaces útiles ---- */
+.enlaces{display:grid;gap:10px}
+.enlaces a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-radius:14px;border:2px solid var(--tarjeta);color:inherit;text-decoration:none;min-height:44px}
+.enlaces a div{flex:1}
+.sigla{flex:none;min-width:58px;height:44px;padding:0 8px;border-radius:12px;display:grid;place-items:center;background:var(--azul);color:var(--amarillo);font-weight:900;font-size:13px}
+.enlaces b{display:block;font-size:17px}
+.enlaces small{color:var(--suave);font-size:15px}
+
+/* ---- FORMULARIO ---- */
+.volver{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-weight:700;min-height:44px;margin-top:14px}
+form{display:grid;gap:22px;padding-top:24px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:14px}
+legend{font-size:22px;font-weight:900;margin-bottom:10px;padding:0}
+.campo{display:grid;gap:6px}
+.campo label,.grupo-titulo{font-weight:700;font-size:16px}
+.req{color:var(--error)}
+.ayuda{font-size:14px;color:var(--suave)}
+input,select,textarea{
+  font:inherit;font-size:17px;color:inherit;background:var(--fondo);
+  border:2px solid var(--borde);border-radius:12px;padding:12px 14px;min-height:52px;width:100%;
+}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amarillo)}
+.invalido{border-color:var(--error)}
+.msg-error{color:var(--error);font-size:14px;font-weight:700}
+.fila{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.precio{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}
+.signo{font-size:24px;font-weight:900}
+.convertidor{border:2px solid var(--borde);border-radius:12px;padding:0 14px}
+.convertidor summary{cursor:pointer;font-weight:700;font-size:15px;min-height:46px;display:flex;align-items:center}
+.conv-cuerpo{display:grid;gap:8px;padding-bottom:14px}
+.conv-resultado{margin:0;font-size:20px;font-weight:900}
+.inscripcion{display:grid;grid-template-columns:1fr 1fr 0.8fr;gap:10px}
+.inscripcion label{display:grid;gap:4px}
+.inscripcion small{font-size:14px;color:var(--suave);font-weight:700}
+.inscripcion input{text-align:center;font-size:18px;font-weight:700;padding:12px 6px}
+.tu-cbr{display:grid;gap:4px;background:var(--tarjeta);border-left:5px solid var(--amarillo);border-radius:10px;padding:12px 14px}
+.tu-cbr strong{font-size:17px}
+.tu-cbr a{color:inherit;font-weight:700;min-height:32px;display:inline-flex;align-items:center}
+.secundario:disabled{opacity:.5;cursor:default}
+
+/* Opciones tipo "chip": un checkbox o radio escondido con una etiqueta grande */
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:inline-flex;align-items:center;min-height:46px;padding:8px 16px;border-radius:24px;border:2px solid var(--borde);cursor:pointer;font-size:16px}
+.chip input:checked + span{background:var(--azul);border-color:var(--azul);color:#fff;font-weight:700}
+.chip input:focus-visible + span{outline:3px solid var(--amarillo);outline-offset:2px}
+
+/* Fotos */
+.subir{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2px dashed var(--borde);border-radius:16px;padding:22px;text-align:center;cursor:pointer}
+.subir strong{font-size:18px}
+.subir input{position:absolute;opacity:0;width:1px;height:1px}
+.miniaturas{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.miniaturas img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+
+.enviar{border:0;background:var(--amarillo);color:var(--azul);font:inherit;font-weight:900;font-size:20px;border-radius:16px;min-height:58px;cursor:pointer;width:100%}
+
+/* Resumen final */
+.resumen{background:var(--tarjeta);border-radius:20px;padding:20px;display:grid;gap:14px}
+.resumen pre{white-space:pre-wrap;font:inherit;font-size:16px;margin:0;background:var(--fondo);border-radius:12px;padding:14px}
+.secundario{border:2px solid var(--borde);background:none;color:inherit;font:inherit;font-weight:700;border-radius:14px;min-height:50px;cursor:pointer;width:100%}
+
+/* ---- QUIERO COMPRAR ---- */
+.filtros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding-top:24px;align-items:end}
+.filtros .pagos{grid-column:1/-1}
+.etq-pagos{display:flex;flex-wrap:wrap;gap:6px}
+.etq-pagos span{font-size:13px;font-weight:700;padding:3px 9px;border-radius:14px;background:var(--fondo);border:1px solid var(--borde)}
+/* Propiedad con problemas: marcada en rojo */
+.prop.problema{outline:3px solid #d32f2f;outline-offset:-3px}
+.alerta{display:flex;gap:8px;align-items:flex-start;background:#d32f2f;color:#fff;font-weight:700;font-size:14px;padding:8px 12px;border-radius:12px}
+.contador{font-weight:900;font-size:18px;margin:22px 0 12px}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.prop{background:var(--tarjeta);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.prop svg{display:block;width:100%;height:auto}
+.prop-cuerpo{padding:16px;display:grid;gap:8px;flex:1}
+.prop-precio{font-size:26px;font-weight:900;line-height:1.1;white-space:nowrap}
+.prop-lugar{font-weight:700}
+.prop-datos{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--suave);font-size:15px}
+.prop-datos span{white-space:nowrap}
+.insignia{justify-self:start;background:var(--amarillo);color:var(--azul);font-weight:700;font-size:14px;padding:3px 10px;border-radius:20px}
+.codigo{font-size:13px;color:var(--suave)}
+.prop .whatsapp{margin-top:auto;font-size:17px;min-height:48px}
+.caja-ds49{background:var(--tarjeta);border-radius:20px;padding:20px;margin-top:22px;display:grid;gap:14px}
+.caja-ds49 p{margin:0;font-size:17px}
+.vacio{text-align:center;background:var(--tarjeta);border-radius:20px;padding:20px;display:grid;gap:10px}
+.vacio p{margin:0;font-weight:700}
+@media (max-width:420px){.filtros{grid-template-columns:1fr}}
+
+/* ---- PAPELES AL DÍA ---- */
+.grupo-docs{margin-top:8px}
+.doc.servicio>span{display:grid;gap:4px;width:100%}
+.precio-serv{font-weight:900;color:var(--azul);font-size:16px}
+:root[data-theme=dark] .precio-serv{color:var(--amarillo)}
+.incluye summary{cursor:pointer;font-size:14px;font-weight:700;min-height:32px;display:flex;align-items:center}
+.incluye ul{margin:4px 0 0;padding-left:20px;font-size:14px;color:var(--suave)}
+.doc.incluido{opacity:.45}
+.opaco{opacity:.45}
+.pasos-pago,.plazos{display:grid;gap:10px}
+.pasos-pago h3,.plazos h3{margin:6px 0 0;font-size:18px}
+.plazos ul{margin:0;padding-left:20px;display:grid;gap:6px;font-size:16px}
+.total{font-weight:900;font-size:18px;margin:4px 0 0}
+.enlace-off{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:14px;border:2px dashed var(--borde);opacity:.75}
+.enlace-off div{flex:1}
+.grupo-docs h3{font-size:17px;margin:14px 0 8px;color:var(--suave)}
+.doc{display:flex;gap:12px;align-items:flex-start;padding:12px;border:2px solid var(--borde);border-radius:14px;margin-bottom:8px;cursor:pointer}
+.doc input{width:24px;height:24px;min-height:0;flex:none;margin:2px 0 0;accent-color:var(--azul)}
+.doc b{display:block;font-size:16px}
+.doc small{color:var(--suave);font-size:14px}
+.doc:has(input:checked){border-color:var(--azul);background:var(--tarjeta)}
+
+/* ---- ¿QUÉ HAY CERCA? ---- */
+.cerca{border:2px solid var(--borde);border-radius:12px;padding:0 12px;background:var(--fondo)}
+.cerca summary{cursor:pointer;font-weight:700;min-height:46px;display:flex;align-items:center}
+.chips-cerca{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:10px}
+.chips-cerca a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:20px;background:var(--azul);color:#fff;text-decoration:none;font-size:14px;font-weight:700}
+.cerca .ayuda{display:block;padding-bottom:12px}
+
+/* ---- FINANCIAMIENTO ---- */
+.entidades{display:grid;gap:10px}
+.entidad{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border:2px solid var(--tarjeta);border-radius:14px}
+.entidad b{font-size:18px}
+.entidad-botones{display:flex;gap:8px;flex-wrap:wrap}
+.entidad-botones a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;width:auto;font-size:15px;text-decoration:none}
+
+/* ---- CONSULTAS ---- */
+.grupo-faq{margin-top:26px}
+.grupo-faq h2{font-size:21px;margin:0 0 10px}
+details.faq{border:2px solid var(--tarjeta);border-radius:14px;margin-bottom:10px;background:var(--fondo)}
+details.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 16px;font-weight:700;min-height:52px}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::after{content:"+";font-size:24px;font-weight:900;color:var(--azul);flex:none}
+details.faq[open] summary::after{content:"−"}
+details.faq[open]{background:var(--tarjeta)}
+details.faq p{margin:0;padding:0 16px 16px;font-size:16px}
+
+footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-size:15px}
+
+@media (max-width:420px){.fila{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){
+  .llave{animation:balanceo 3s ease-in-out infinite;transform-origin:300px 178px}
+  @keyframes balanceo{50%{transform:rotate(-8deg)}}
+}
+</style>
+</head>
+
+<!-- ========== 1) HTML: LA ESTRUCTURA ========== -->
+<body>
+
+<!-- ===================== PANTALLA 1: INICIO ===================== -->
+<div id="pantalla-inicio">
+<header class="cabecera">
+  <div class="barra">
+    <a class="logo" href="#" aria-label="Vende Fácil, inicio">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="11" fill="#ffc845"/>
+        <path d="M8 19 L20 9 L32 19 V31 H8 Z" fill="#16346b"/>
+        <circle cx="16" cy="23" r="3.6" fill="none" stroke="#ffc845" stroke-width="2.4"/>
+        <path d="M19.5 23 H27 M24 23 V26.5 M27 23 V25.5" stroke="#ffc845" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <div>Vende <span>Fácil</span></div>
+    </a>
+    <div class="idiomas">
+      <button class="activo" data-idioma="es">Español</button>
+      <button data-idioma="ht">Kreyòl</button>
+    </div>
+  </div>
+
+  <h1 data-texto="titulo">Vende o compra tu casa sin enredos</h1>
+  <p class="sub" data-texto="sub">Papeles claros y ayuda en cada paso.</p>
+  <div class="etiquetas"><span class="tope" data-texto="zona">Solo Gran Santiago</span></div>
+
+  <svg class="dibujo" viewBox="0 0 420 220" role="img" aria-label="Casa con la puerta abierta y una llave">
+    <ellipse cx="210" cy="214" rx="190" ry="10" fill="#0c2250"/>
+    <polygon points="70,110 210,30 350,110" fill="#ffc845"/>
+    <polygon points="210,30 350,110 330,110 210,44" fill="#e0a92a"/>
+    <rect x="90" y="108" width="240" height="106" fill="#ffffff"/>
+    <rect x="300" y="108" width="30" height="106" fill="#dfe6f3"/>
+    <rect x="120" y="132" width="44" height="40" rx="4" fill="#9fc3ff"/>
+    <line x1="142" y1="132" x2="142" y2="172" stroke="#fff" stroke-width="3"/>
+    <rect x="186" y="142" width="48" height="72" fill="#0c2250"/>
+    <polygon points="186,142 206,150 206,214 186,214" fill="#ffc845"/>
+    <rect x="256" y="132" width="44" height="40" rx="4" fill="#9fc3ff"/>
+    <g class="llave">
+      <circle cx="300" cy="178" r="12" fill="none" stroke="#ffc845" stroke-width="6"/>
+      <rect x="310" y="175" width="52" height="7" rx="3" fill="#ffc845"/>
+      <rect x="346" y="182" width="6" height="10" fill="#ffc845"/>
+      <rect x="356" y="182" width="6" height="7" fill="#ffc845"/>
+    </g>
+  </svg>
+</header>
+
+<main>
+  <section class="seccion opciones">
+    <!-- Ahora "Quiero vender" es un enlace a #publicar: abre el formulario -->
+    <a class="boton vender" href="#publicar">
+      <span class="icono"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M12 13v5M9.5 15.5h5"/></svg></span>
+      <span><strong data-texto="vender">Quiero vender</strong><small data-texto="venderSub">Publica gratis y te ayudamos con los trámites</small></span>
+    </a>
+    <a class="boton" href="#comprar">
+      <span class="icono"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span>
+      <span><strong data-texto="comprar">Quiero comprar</strong><small data-texto="comprarSub">Busca casas y agenda una visita</small></span>
+    </a>
+    <a class="preguntar" href="#consultas"><span data-texto="consultas">¿Tienes dudas? Pregúntanos</span><span aria-hidden="true">→</span></a>
+    <p class="aviso" id="aviso" hidden></p>
+  </section>
+
+  <section class="seccion">
+    <h2 data-texto="comoTitulo">Nuestros servicios</h2>
+    <ol class="pasos">
+      <li><div><strong><a href="#publicar" data-texto="p1">Publica tu propiedad</a></strong><span data-texto="p1d">Llena un formulario con fotos, ubicación, precio y características.</span></div></li>
+      <li><div><strong><a href="#papeles" data-texto="p2">Papeles al día</a></strong><span data-texto="p2d">Crea una orden de servicio: certificados municipales y del Conservador, y tasaciones certificadas para subsidio.</span></div></li>
+      <li><div><strong><a href="#publicar" data-texto="p3">Te conectamos con compradores</a></strong><span data-texto="p3d">Gracias a alianzas con entidades de crédito y a las personas que llegan al portal.</span></div></li>
+      <li><div><strong><a href="#asesoria" data-texto="p4">Asesoría profesional</a></strong><span data-texto="p4d">Conectamos a compradores y vendedores con abogados, corredores y tasadores.</span></div></li>
+      <li><div><strong><a href="#problema" data-texto="p5">Tengo un problema con mi propiedad</a></strong><span data-texto="p5d">Propiedad tomada, con deudas o en disputa con herederos: te conectamos con abogados especialistas.</span></div></li>
+      <li><div><strong><a href="#financiamiento" data-texto="p6">Financiamiento</a></strong><span data-texto="p6d">Te conectamos con bancos y entidades financieras, principalmente para crédito con leasing habitacional.</span></div></li>
+    </ol>
+  </section>
+
+  <section class="seccion">
+    <h2 data-texto="contactoTitulo">Contacto</h2>
+    <div class="contacto">
+      <a class="whatsapp" id="whatsapp-inicio" href="#">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.5 2 2.5 4 4.5 4.5l1.2-1.2 2 1-.5 1.7c-3.5.3-7.5-3.7-7.2-7.2l1.7-.5 1 2z"/></svg>
+        <span data-texto="escribenos">Escríbenos por WhatsApp</span>
+      </a>
+      <div class="dato"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>contacto@vendefacil.cl</div>
+      <div class="dato"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span data-texto="horario">Lunes a viernes, 9:00 a 18:00</span></div>
+      <div class="dato"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg>Santiago, Región Metropolitana</div>
+      <p class="nota" data-texto="ejemplo">Teléfono y correo de ejemplo: cámbialos por los tuyos.</p>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <h2 data-texto="enlacesTitulo">Enlaces útiles</h2>
+    <div class="enlaces">
+      <a href="https://www.conservador.cl"><span class="sigla">CBR</span><div><b>Conservador de Bienes Raíces de Santiago</b><small data-texto="e1">Certificados de dominio vigente</small></div><span aria-hidden="true">↗</span></a>
+      <a href="https://www.cbrsanmiguel.cl"><span class="sigla">CBR</span><div><b>Conservador de Bienes Raíces de San Miguel</b><small data-texto="e1">Certificados de dominio vigente</small></div><span aria-hidden="true">↗</span></a>
+      <a href="https://www.conservadorpuentealto.cl/"><span class="sigla">CBR</span><div><b>Conservador de Bienes Raíces de Puente Alto</b><small data-texto="e1">Certificados de dominio vigente</small></div><span aria-hidden="true">↗</span></a>
+      <a href="https://cbrpedroaguirrecerda.cl"><span class="sigla">CBR</span><div><b>Conservador de Bienes Raíces de Pedro Aguirre Cerda</b><small data-texto="e1">Certificados de dominio vigente</small></div><span aria-hidden="true">↗</span></a>
+      <a href="https://cbrsanbernardo.cl"><span class="sigla">CBR</span><div><b>Conservador de Bienes Raíces de San Bernardo</b><small data-texto="e1">Certificados de dominio vigente</small></div><span aria-hidden="true">↗</span></a>
+      <a href="https://www.minvu.gob.cl"><span class="sigla">MINVU</span><div><b>Minvu</b><small data-texto="e3">Subsidios para comprar vivienda</small></div><span aria-hidden="true">↗</span></a>
+      <a href="https://www.registrosocial.gob.cl"><span class="sigla">RSH</span><div><b>Registro Social de Hogares</b><small data-texto="e4">Necesario para postular a subsidios</small></div><span aria-hidden="true">↗</span></a>
+      <a href="https://www.sii.cl"><span class="sigla">SII</span><div><b>SII</b><small data-texto="e5">Avalúo fiscal y número de rol</small></div><span aria-hidden="true">↗</span></a>
+      <a href="https://www.tgr.cl"><span class="sigla">TGR</span><div><b>Tesorería General de la República</b><small data-texto="e6">Deuda y pago de contribuciones</small></div><span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+</main>
+</div>
+
+<!-- ============== PANTALLA 2: PUBLICA TU PROPIEDAD ============== -->
+<div id="pantalla-publicar" hidden>
+<header class="cabecera chica">
+  <div class="barra">
+    <div class="izq"><button class="atras" type="button" aria-label="Volver atrás"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <a class="logo" href="#" aria-label="Vende Fácil, inicio">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="11" fill="#ffc845"/>
+        <path d="M8 19 L20 9 L32 19 V31 H8 Z" fill="#16346b"/>
+        <circle cx="16" cy="23" r="3.6" fill="none" stroke="#ffc845" stroke-width="2.4"/>
+        <path d="M19.5 23 H27 M24 23 V26.5 M27 23 V25.5" stroke="#ffc845" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <div>Vende <span>Fácil</span></div>
+    </a></div>
+  </div>
+  <a class="volver" href="#">← Volver al inicio</a>
+  <h1>Publica tu propiedad</h1>
+  <p class="sub">Toma 5 minutos. Publicar es gratis.</p>
+</header>
+
+<main class="seccion">
+  <!-- novalidate: nosotros revisamos los campos con JavaScript -->
+  <form id="formulario" novalidate>
+
+    <fieldset>
+      <legend>1. Tus datos</legend>
+      <div class="campo">
+        <label for="nombre">Nombre o apodo <span class="req">*</span></label>
+        <input id="nombre" name="nombre" autocomplete="name">
+      </div>
+      <div class="campo">
+        <label for="telefono">Teléfono o WhatsApp <span class="req">*</span></label>
+        <input id="telefono" name="telefono" type="tel" inputmode="tel" placeholder="+56 9 1234 5678" autocomplete="tel">
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>2. La propiedad</legend>
+      <div class="campo">
+        <span class="grupo-titulo">Tipo de propiedad <span class="req">*</span></span>
+        <div class="chips" id="tipo">
+          <label class="chip"><input type="radio" name="tipo" value="Casa"><span>Casa</span></label>
+          <label class="chip"><input type="radio" name="tipo" value="Departamento"><span>Departamento</span></label>        </div>
+      </div>
+      <div class="campo">
+        <label for="comuna">Comuna <span class="req">*</span></label>
+        <!-- Las opciones se llenan con JavaScript desde una lista -->
+        <select id="comuna" name="comuna"><option value="">Elige la comuna</option></select>
+        <!-- Aparece al elegir comuna: dónde está inscrita la propiedad -->
+        <div class="tu-cbr" id="tu-cbr" hidden>
+          <span class="ayuda">Tu propiedad se inscribe en el</span>
+          <strong id="tu-cbr-nombre"></strong>
+          <span class="ayuda" id="tu-cbr-nota" hidden>Si tu inscripción es antigua, puede estar en el Conservador de San Miguel: revisa la última página de tu escritura.</span>
+          <a id="tu-cbr-link" href="#">Ir a su página para pedir el dominio vigente ↗</a>
+        </div>
+        <span class="ayuda">Trabajamos en las comunas de los Conservadores de Santiago, San Miguel, Pedro Aguirre Cerda, Puente Alto y San Bernardo.</span>
+      </div>
+      <div class="campo">
+        <label for="direccion">Dirección (calle y número)</label>
+        <input id="direccion" name="direccion" autocomplete="street-address">
+        <span class="ayuda">No se publica completa: los compradores solo ven la comuna y el sector.</span>
+      </div>
+      <div class="campo">
+        <label for="precio">Precio de venta en pesos <span class="req">*</span></label>
+        <div class="precio">
+          <span class="signo">$</span>
+          <input id="precio" name="precio" inputmode="numeric" placeholder="45.000.000">
+        </div>
+        <!-- Convertidor: se abre solo si la persona lo toca -->
+        <details class="convertidor">
+          <summary>¿Te dieron el precio en UF? Conviértelo a pesos</summary>
+          <div class="conv-cuerpo">
+            <label for="uf">Precio en UF</label>
+            <input id="uf" inputmode="decimal" placeholder="1.100">
+            <p class="conv-resultado" id="conv-resultado">Escribe el monto en UF.</p>
+            <button type="button" class="secundario" id="usar-precio" disabled>Usar este precio</button>
+            <span class="ayuda" id="conv-nota"></span>
+          </div>
+        </details>
+      </div>
+      <div class="fila">
+        <div class="campo"><label for="terreno">Metros cuadrados totales</label><input id="terreno" name="terreno" inputmode="decimal"></div>
+        <div class="campo"><label for="construido">Metros cuadrados útiles</label><input id="construido" name="construido" inputmode="decimal"></div>
+      </div>
+      <span class="ayuda">Totales: todo el terreno. Útiles: solo lo construido donde se vive (sin patio ni estacionamiento).</span>
+      <div class="fila">
+        <div class="campo"><label for="dormitorios">Dormitorios</label><input id="dormitorios" name="dormitorios" type="number" min="0" inputmode="numeric"></div>
+        <div class="campo"><label for="banos">Baños</label><input id="banos" name="banos" type="number" min="0" inputmode="numeric"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>3. Fotos</legend>
+      <label class="subir">
+        <input id="fotos" type="file" accept="image/*" multiple>
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>
+        <strong>Agregar fotos</strong>
+        <span class="ayuda">Fachada, living, cocina, dormitorios y baño. Hasta 10.</span>
+      </label>
+      <div class="miniaturas" id="miniaturas"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>4. ¿Qué servicios necesitas?</legend>
+      <div class="chips">
+        <label class="chip"><input type="checkbox" name="servicio" value="Papeles al día (certificados y tasación)"><span>Papeles al día</span></label>
+        <label class="chip"><input type="checkbox" name="servicio" value="Compradores"><span>Buscar compradores</span></label>
+        <label class="chip"><input type="checkbox" name="servicio" value="Compra rápida al contado"><span>Venta rápida al contado</span></label>
+        <label class="chip"><input type="checkbox" name="servicio" value="Asesoría profesional"><span>Asesoría profesional</span></label>
+        <label class="chip"><input type="checkbox" name="servicio" value="Problema con la propiedad (tomada, deudas, herederos)"><span>Tengo un problema con mi propiedad</span></label>
+      </div>
+      <div class="campo">
+        <label for="comentarios">Comentarios</label>
+        <textarea id="comentarios" name="comentarios" placeholder="Por ejemplo: se entrega desocupada en marzo, tiene estacionamiento…"></textarea>
+      </div>
+    </fieldset>
+
+    <p class="msg-error" id="errores" hidden></p>
+    <button class="enviar" type="submit">Revisar y enviar</button>
+  </form>
+
+  <!-- Resumen que aparece después de llenar el formulario -->
+  <div class="resumen" id="resumen" hidden>
+    <h2 style="margin:0">¡Listo! Revisa tus datos</h2>
+    <pre id="texto-resumen"></pre>
+    <a class="whatsapp" id="enviar-whatsapp" href="#">Enviar por WhatsApp</a>
+    <p class="nota">Al abrir WhatsApp, adjunta también las fotos en el mismo chat.</p>
+    <button class="secundario" id="copiar" type="button">Copiar resumen</button>
+    <button class="secundario" id="editar" type="button">Corregir datos</button>
+  </div>
+</main>
+</div>
+
+<!-- ================== PANTALLA 3: QUIERO COMPRAR ================== -->
+<div id="pantalla-comprar" hidden>
+<header class="cabecera chica">
+  <div class="barra">
+    <div class="izq"><button class="atras" type="button" aria-label="Volver atrás"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <a class="logo" href="#" aria-label="Vende Fácil, inicio">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="11" fill="#ffc845"/>
+        <path d="M8 19 L20 9 L32 19 V31 H8 Z" fill="#16346b"/>
+        <circle cx="16" cy="23" r="3.6" fill="none" stroke="#ffc845" stroke-width="2.4"/>
+        <path d="M19.5 23 H27 M24 23 V26.5 M27 23 V25.5" stroke="#ffc845" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <div>Vende <span>Fácil</span></div>
+    </a></div>
+    <!-- Los compradores son principalmente haitianos: aquí también va el idioma -->
+    <div class="idiomas">
+      <button class="activo" data-idioma="es">Español</button>
+      <button data-idioma="ht">Kreyòl</button>
+    </div>
+  </div>
+  <a class="volver" href="#" data-texto="volver">← Volver al inicio</a>
+  <h1 data-texto="cTitulo">Casas a la venta</h1>
+  <p class="sub" data-texto="cSub">Elige una y pide una visita por WhatsApp.</p>
+</header>
+
+<main class="seccion">
+  <!-- FILTROS -->
+  <div class="filtros">
+    <div class="campo">
+      <label for="f-comuna" data-texto="fComuna">Comuna</label>
+      <select id="f-comuna"></select>
+    </div>
+    <div class="campo">
+      <span class="grupo-titulo" data-texto="fDorm">Dormitorios</span>
+      <div class="chips" id="f-dorm">
+        <label class="chip"><input type="radio" name="dorm" value="0" checked><span data-texto="todos">Todos</span></label>
+        <label class="chip"><input type="radio" name="dorm" value="2"><span>2+</span></label>
+        <label class="chip"><input type="radio" name="dorm" value="3"><span>3+</span></label>
+      </div>
+    </div>
+    <!-- Medio de pago: se elige UNA combinación -->
+    <div class="campo pagos">
+      <span class="grupo-titulo" data-texto="fPago">¿Cómo vas a pagar?</span>
+      <div class="chips" id="f-pago"></div>
+    </div>
+    <!-- Tramo del DS1: solo aparece si la combinación incluye DS1 -->
+    <div class="campo pagos" id="caja-tramo" hidden>
+      <span class="grupo-titulo" data-texto="tramoTitulo">Tu tramo del Subsidio DS1</span>
+      <div class="chips" id="f-tramo"></div>
+      <span class="ayuda" id="aviso-tramo" data-texto="eligeTramo">Elige tu tramo para ver solo las casas que te alcanzan.</span>
+    </div>
+    <p class="ayuda pagos" id="aviso-ds19" data-texto="ds19Nota" hidden>El DS19 solo sirve para proyectos nuevos.</p>
+  </div>
+
+  <!-- Aviso DS49: aparece solo si el comprador dice que tiene DS49 -->
+  <div class="caja-ds49" id="caja-ds49" hidden>
+    <p data-texto="ds49Texto">El DS49 se revisa caso a caso: la vivienda pasa por una oficina técnica y un estudio previo, y la escritura demora más. Escríbenos y evaluamos tu caso.</p>
+    <a class="whatsapp" id="whatsapp-ds49" href="#" data-texto="ds49Boton">Evaluar mi caso DS49</a>
+  </div>
+  <p class="contador" id="contador" aria-live="polite"></p>
+  <div class="lista" id="lista"></div>
+  <div class="vacio" id="vacio" hidden>
+    <p data-texto="vacio">No hay casas con estos filtros.</p>
+    <button class="secundario" id="quitar" type="button" data-texto="quitar">Quitar filtros</button>
+  </div>
+  <p class="nota" data-texto="ejemploProp">Propiedades de ejemplo para probar la pantalla.</p>
+</main>
+</div>
+
+<!-- ==================== PANTALLA 4: CONSULTAS ==================== -->
+<div id="pantalla-consultas" hidden>
+<header class="cabecera chica">
+  <div class="barra">
+    <div class="izq"><button class="atras" type="button" aria-label="Volver atrás"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <a class="logo" href="#" aria-label="Vende Fácil, inicio">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="11" fill="#ffc845"/>
+        <path d="M8 19 L20 9 L32 19 V31 H8 Z" fill="#16346b"/>
+        <circle cx="16" cy="23" r="3.6" fill="none" stroke="#ffc845" stroke-width="2.4"/>
+        <path d="M19.5 23 H27 M24 23 V26.5 M27 23 V25.5" stroke="#ffc845" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <div>Vende <span>Fácil</span></div>
+    </a></div>
+    <div class="idiomas">
+      <button class="activo" data-idioma="es">Español</button>
+      <button data-idioma="ht">Kreyòl</button>
+    </div>
+  </div>
+  <a class="volver" href="#" data-texto="volver">← Volver al inicio</a>
+  <h1 data-texto="qTitulo">Consultas</h1>
+  <p class="sub" data-texto="qSub">Respuestas simples a las dudas más comunes.</p>
+</header>
+
+<main class="seccion">
+  <div class="campo" style="padding-top:24px">
+    <label for="buscar" data-texto="qBuscar">Busca tu duda</label>
+    <input id="buscar" type="search" autocomplete="off">
+  </div>
+  <!-- Las preguntas se arman con JavaScript desde una lista -->
+  <div id="preguntas"></div>
+  <p class="vacio" id="sin-resultados" hidden data-texto="qNada">No encontramos esa pregunta.</p>
+
+  <div class="contacto" style="margin-top:24px">
+    <strong data-texto="qOtra">¿No encontraste tu respuesta?</strong>
+    <a class="whatsapp" id="whatsapp-consulta" href="#" data-texto="qPreguntar">Pregúntanos por WhatsApp</a>
+  </div>
+  <p class="nota" data-texto="qNota">Información general. Los requisitos y montos pueden cambiar: confírmalos en minvu.gob.cl o chileatiende.gob.cl.</p>
+</main>
+</div>
+
+<!-- ============ PANTALLA 5: ORDEN DE SERVICIO "PAPELES AL DÍA" ============ -->
+<div id="pantalla-papeles" hidden>
+<header class="cabecera chica">
+  <div class="barra">
+    <div class="izq"><button class="atras" type="button" aria-label="Volver atrás"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><a class="logo" href="#" aria-label="Vende Fácil, inicio">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="11" fill="#ffc845"/>
+        <path d="M8 19 L20 9 L32 19 V31 H8 Z" fill="#16346b"/>
+        <circle cx="16" cy="23" r="3.6" fill="none" stroke="#ffc845" stroke-width="2.4"/>
+        <path d="M19.5 23 H27 M24 23 V26.5 M27 23 V25.5" stroke="#ffc845" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <div>Vende <span>Fácil</span></div>
+    </a></div></div>
+  <a class="volver" href="#">← Volver al inicio</a>
+  <h1>Papeles al día</h1>
+  <p class="sub">Crea tu orden de servicio: nosotros pedimos los documentos por ti.</p>
+</header>
+
+<main class="seccion">
+  <form id="form-papeles" novalidate>
+    <fieldset>
+      <legend>1. La propiedad</legend>
+      <div class="campo">
+        <label for="pp-comuna">Comuna <span class="req">*</span></label>
+        <select id="pp-comuna"><option value="">Elige la comuna</option></select>
+        <span class="ayuda" id="pp-cbr" hidden></span>
+      </div>
+      <div class="campo">
+        <label for="pp-direccion">Dirección (calle y número) <span class="req">*</span></label>
+        <input id="pp-direccion" autocomplete="street-address">
+      </div>
+      <div class="campo">
+        <label for="pp-rol">Rol de avalúo (si lo sabes)</label>
+        <input id="pp-rol" inputmode="numeric" placeholder="Ej.: 1234-56">
+        <span class="ayuda">Aparece en el pago de contribuciones. Si no lo sabes, lo buscamos con la dirección.</span>
+      </div>
+      <!-- Inscripción en 3 casillas, como la fecha de nacimiento en las apps -->
+      <div class="campo">
+        <span class="grupo-titulo" id="titulo-inscripcion">Inscripción en el Conservador (si la tienes)</span>
+        <div class="inscripcion" role="group" aria-labelledby="titulo-inscripcion">
+          <label><small>Fojas</small><input id="pp-fojas" inputmode="numeric" maxlength="6" placeholder="1418"></label>
+          <label><small>Número</small><input id="pp-numero" inputmode="numeric" maxlength="7" placeholder="2263"></label>
+          <label><small>Año</small><input id="pp-anio" inputmode="numeric" maxlength="4" placeholder="2026"></label>
+        </div>
+        <span class="ayuda">Están en la última página de tu escritura o en un dominio vigente anterior.</span>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>2. Documentos que pides tú directo</legend>
+      <p class="ayuda" style="margin:0">Estos se piden en línea en cada institución, con estos enlaces:</p>
+      <div class="enlaces" id="links-docs"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>3. Servicios que hacemos por ti</legend>
+      <div id="servicios-pp"></div>
+      <div class="campo" id="caja-otros" hidden>
+        <label for="pp-otros">Cuéntanos qué necesitas</label>
+        <textarea id="pp-otros" placeholder="Ej.: posesión efectiva de mi mamá, la casa está a su nombre"></textarea>
+      </div>
+      <p class="total" id="pp-total" hidden></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>4. Tus datos</legend>
+      <div class="campo">
+        <label for="pp-nombre">Nombre o apodo <span class="req">*</span></label>
+        <input id="pp-nombre" autocomplete="name">
+      </div>
+      <div class="campo">
+        <label for="pp-telefono">Teléfono o WhatsApp <span class="req">*</span></label>
+        <input id="pp-telefono" type="tel" inputmode="tel" placeholder="+56 9 1234 5678" autocomplete="tel">
+      </div>
+    </fieldset>
+
+    <p class="msg-error" id="pp-errores" hidden></p>
+    <button class="enviar" type="submit">Revisar mi orden</button>
+  </form>
+
+  <div class="resumen" id="pp-resumen" hidden>
+    <h2 style="margin:0">Tu orden de servicio</h2>
+    <pre id="pp-texto"></pre>
+
+    <!-- Pago: solo para carpeta municipal y carpeta completa -->
+    <div class="pasos-pago" id="pp-pago" hidden>
+      <h3>Paso 1: paga tu orden</h3>
+      <a class="enviar" id="pp-link-pago" href="#" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Pagar en línea</a>
+      <p class="nota" id="pp-pago-nota"></p>
+      <h3>Paso 2: envía tu orden con el comprobante</h3>
+    </div>
+    <a class="whatsapp" id="pp-whatsapp" href="#">Enviar orden por WhatsApp</a>
+    <p class="nota" id="pp-nota-envio">Te respondemos con el valor y el plazo antes de empezar.</p>
+
+    <!-- Plazos estimados de cada documento -->
+    <div class="plazos" id="pp-plazos" hidden>
+      <h3>Plazos estimados</h3>
+      <ul id="pp-lista-plazos"></ul>
+      <p class="nota">Son plazos aproximados en días hábiles. Pueden demorar más en fechas de alta demanda, si la municipalidad debe buscar en su archivo, o si un documento tiene observaciones. Te avisamos por WhatsApp cada vez que llegue uno.</p>
+    </div>
+
+    <button class="secundario" id="pp-editar" type="button">Corregir datos</button>
+  </div>
+</main>
+</div>
+
+<!-- ====== PANTALLA 6: CASOS (Asesoría, Problema con mi propiedad, Financiamiento) ====== -->
+<!-- Una sola pantalla que cambia su contenido según el servicio elegido -->
+<div id="pantalla-caso" hidden>
+<header class="cabecera chica">
+  <div class="barra">
+    <div class="izq"><button class="atras" type="button" aria-label="Volver atrás"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <a class="logo" href="#" aria-label="Vende Fácil, inicio">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="11" fill="#ffc845"/>
+        <path d="M8 19 L20 9 L32 19 V31 H8 Z" fill="#16346b"/>
+        <circle cx="16" cy="23" r="3.6" fill="none" stroke="#ffc845" stroke-width="2.4"/>
+        <path d="M19.5 23 H27 M24 23 V26.5 M27 23 V25.5" stroke="#ffc845" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <div>Vende <span>Fácil</span></div>
+    </a></div>
+    <!-- Los compradores son principalmente haitianos: aquí también va el idioma -->
+    <div class="idiomas">
+      <button class="activo" data-idioma="es">Español</button>
+      <button data-idioma="ht">Kreyòl</button>
+    </div>
+  </div>
+  <a class="volver" href="#" data-texto="volver">← Volver al inicio</a>
+  <h1 id="caso-titulo"></h1>
+  <p class="sub" id="caso-sub"></p>
+</header>
+
+<main class="seccion">
+  <form id="form-caso" novalidate>
+    <fieldset>
+      <legend id="caso-pregunta"></legend>
+      <div class="chips" id="caso-opciones"></div>
+    </fieldset>
+    <fieldset id="caso-extra-caja">
+      <legend id="caso-extra-pregunta"></legend>
+      <div class="chips" id="caso-extra"></div>
+    </fieldset>
+    <fieldset>
+      <div class="campo">
+        <label for="caso-relato" data-texto="cRelato">Cuéntanos tu caso</label>
+        <textarea id="caso-relato"></textarea>
+      </div>
+      <div class="campo">
+        <label for="caso-comuna" data-texto="fComuna">Comuna</label>
+        <select id="caso-comuna"></select>
+      </div>
+      <div class="campo">
+        <label for="caso-nombre"><span data-texto="cNombre">Nombre o apodo</span> <span class="req">*</span></label>
+        <input id="caso-nombre" autocomplete="name">
+      </div>
+      <div class="campo">
+        <label for="caso-telefono"><span data-texto="cTelefono">Teléfono o WhatsApp</span> <span class="req">*</span></label>
+        <input id="caso-telefono" type="tel" inputmode="tel" placeholder="+56 9 1234 5678" autocomplete="tel">
+      </div>
+    </fieldset>
+    <p class="msg-error" id="caso-error" hidden></p>
+    <button class="enviar" type="submit" data-texto="cRevisar">Revisar y enviar</button>
+  </form>
+
+  <div class="resumen" id="caso-resumen" hidden>
+    <pre id="caso-texto"></pre>
+    <a class="whatsapp" id="caso-whatsapp" href="#" data-texto="cEnviar">Enviar por WhatsApp</a>
+    <button class="secundario" id="caso-editar" type="button" data-texto="cCorregir">Corregir datos</button>
+  </div>
+</main>
+</div>
+
+<!-- ================= PANTALLA 7: FINANCIAMIENTO ================= -->
+<div id="pantalla-financiamiento" hidden>
+<header class="cabecera chica">
+  <div class="barra">
+    <div class="izq"><button class="atras" type="button" aria-label="Volver atrás"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <a class="logo" href="#" aria-label="Vende Fácil, inicio">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="11" fill="#ffc845"/>
+        <path d="M8 19 L20 9 L32 19 V31 H8 Z" fill="#16346b"/>
+        <circle cx="16" cy="23" r="3.6" fill="none" stroke="#ffc845" stroke-width="2.4"/>
+        <path d="M19.5 23 H27 M24 23 V26.5 M27 23 V25.5" stroke="#ffc845" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <div>Vende <span>Fácil</span></div>
+    </a></div>
+    <!-- Los compradores son principalmente haitianos: aquí también va el idioma -->
+    <div class="idiomas">
+      <button class="activo" data-idioma="es">Español</button>
+      <button data-idioma="ht">Kreyòl</button>
+    </div>
+  </div>
+  <a class="volver" href="#" data-texto="volver">← Volver al inicio</a>
+  <h1 data-texto="p6">Financiamiento</h1>
+  <p class="sub" data-texto="fnSub">Bancos y entidades de leasing habitacional. Entra a su página o escríbeles directo.</p>
+</header>
+
+<main class="seccion">
+  <section class="grupo-faq">
+    <h2 data-texto="fnBancos">Bancos (crédito hipotecario)</h2>
+    <div class="entidades" id="lista-bancos"></div>
+  </section>
+  <section class="grupo-faq">
+    <h2 data-texto="fnLeasing">Leasing habitacional</h2>
+    <div class="entidades" id="lista-leasing"></div>
+  </section>
+
+  <p class="nota" style="margin-top:20px" data-texto="fnNota">Vende Fácil no es parte de estas entidades. Cada una evalúa tu caso y define sus condiciones.</p>
+</main>
+</div>
+
+<footer>© 2026 Vende Fácil</footer>
+
+<!-- ========== 3) JAVASCRIPT: EL COMPORTAMIENTO ========== -->
+<script>
+{
+  // ⚠️ CAMBIA AQUÍ tu número de WhatsApp (código 56, sin + ni espacios)
+  const NUMERO_WHATSAPP = '56900000000';
+
+  // ⚠️ Valor de la UF en pesos (cambia cada día: actualízalo en sii.cl)
+  const VALOR_UF = 41433;
+  const FECHA_UF = '29-11-2026';
+
+  // ---------- Textos en español y creole ----------
+  const textos = {
+    es:{
+      titulo:'Vende o compra tu casa sin enredos', sub:'Papeles claros y ayuda en cada paso.',
+      zona:'Solo Gran Santiago',
+      vender:'Quiero vender', venderSub:'Publica gratis y te ayudamos con los trámites',
+      comprar:'Quiero comprar', comprarSub:'Busca casas y agenda una visita',
+      consultas:'¿Tienes dudas? Pregúntanos', pronto:'Esta pantalla la construimos en una próxima lección.',
+      comoTitulo:'Nuestros servicios',
+      p1:'Publica tu propiedad', p1d:'Llena un formulario con fotos, ubicación, precio y características.',
+      p2:'Papeles al día', p2d:'Crea una orden de servicio: certificados municipales y del Conservador, y tasaciones certificadas para subsidio.',
+      p3:'Te conectamos con compradores', p3d:'Gracias a alianzas con entidades de crédito y a las personas que llegan al portal.',
+      p4:'Asesoría profesional', p4d:'Conectamos a compradores y vendedores con abogados, corredores y tasadores.',
+      p5:'Tengo un problema con mi propiedad', p5d:'Propiedad tomada, con deudas o en disputa con herederos: te conectamos con abogados especialistas.',
+      p6:'Financiamiento', p6d:'Te conectamos con bancos y entidades financieras, principalmente para crédito con leasing habitacional.',
+      contactoTitulo:'Contacto', escribenos:'Escríbenos por WhatsApp', horario:'Lunes a viernes, 9:00 a 18:00',
+      ejemplo:'Teléfono y correo de ejemplo: cámbialos por los tuyos.',
+      enlacesTitulo:'Enlaces útiles', e1:'Certificados de dominio vigente', e3:'Subsidios para comprar vivienda',
+      e4:'Necesario para postular a subsidios', e5:'Avalúo fiscal y número de rol', e6:'Deuda y pago de contribuciones',
+      // Pantalla "Quiero comprar"
+      volver:'← Volver al inicio', cTitulo:'Casas a la venta', cSub:'Elige una y pide una visita por WhatsApp.',
+      fComuna:'Comuna', todas:'Todas las comunas',
+      fDorm:'Dormitorios', todos:'Todos',
+      fPago:'¿Cómo vas a pagar?', noSe:'Todavía no sé',
+      efectivo:'Efectivo', efectivo_ds1:'Efectivo + Subsidio DS1', credito:'Crédito hipotecario',
+      credito_efectivo:'Crédito hipotecario + Efectivo', credito_ds1:'Crédito hipotecario + Subsidio DS1',
+      ds19:'Subsidio DS19 (proyectos nuevos)', ds49:'Tengo Subsidio DS49',
+      ds49Texto:'El DS49 se revisa caso a caso: la vivienda pasa por una oficina técnica y un estudio previo, y la escritura demora más. Escríbenos y evaluamos tu caso.', ds49Boton:'Evaluar mi caso DS49',
+      tramoTitulo:'Tu tramo del Subsidio DS1', tramo:'Tramo', hasta:'hasta',
+      eligeTramo:'Elige tu tramo para ver solo las casas que te alcanzan.', ds19Nota:'El DS19 solo sirve para proyectos nuevos.',
+      sirve:'Sirve para:', cerca:'¿Qué hay cerca?', cercaNota:'Se abre Google Maps con lo más cercano a la propiedad.', tEfectivo:'Efectivo', tCredito:'Crédito', nuevo:'Proyecto nuevo', conProblemas:'Con problemas:',
+      encontradas:n => n === 1 ? '1 casa encontrada' : n + ' casas encontradas',
+      Casa:'Casa', Departamento:'Departamento', dorm:'dorm.', banos:'baños', utiles:'m² útiles',
+      acepta:'Acepta subsidio', visitar:'Quiero visitarla',
+      vacio:'No hay casas con estos filtros.', quitar:'Quitar filtros',
+      ejemploProp:'Propiedades de ejemplo para probar la pantalla.',
+      qTitulo:'Consultas', qSub:'Respuestas simples a las dudas más comunes.', qBuscar:'Busca tu duda',
+      qNada:'No encontramos esa pregunta.', qOtra:'¿No encontraste tu respuesta?', qPreguntar:'Pregúntanos por WhatsApp',
+      qNota:'Información general. Los requisitos y montos pueden cambiar: confírmalos en minvu.gob.cl o chileatiende.gob.cl.',
+      gVender:'Para vender', gComprar:'Para comprar', gVF:'Sobre Vende Fácil',
+      cRelato:'Cuéntanos tu caso', cNombre:'Nombre o apodo', cTelefono:'Teléfono o WhatsApp', cEnviar:'Enviar por WhatsApp',
+      cFalta:'Falta completar: ', cOpcion:'una opción', cElige:'Elige la comuna', cRevisar:'Revisar y enviar', cCorregir:'Corregir datos',
+      fnSub:'Bancos y entidades de leasing habitacional. Entra a su página o escríbeles directo.', fnBancos:'Bancos (crédito hipotecario)', fnLeasing:'Leasing habitacional',
+      fnAyuda:'¿No sabes cuál te conviene? Te orientamos.', fnNota:'Vende Fácil no es parte de estas entidades. Cada una evalúa tu caso y define sus condiciones.',
+      fnWeb:'Página web', fnPronto:'Pronto sumaremos entidades de leasing.'
+    },
+    ht:{
+      titulo:'Vann oswa achte kay ou san tèt chaje', sub:'Papye ki klè ak èd nan chak etap.',
+      zona:'Sèlman Gran Santiago',
+      vender:'Mwen vle vann', venderSub:'Pibliye gratis, n ap ede w ak demach yo',
+      comprar:'Mwen vle achte', comprarSub:'Chèche kay epi pran randevou pou vizite',
+      consultas:'Ou gen kesyon? Mande nou', pronto:'N ap fè paj sa a nan yon pwochen leson.',
+      comoTitulo:'Sèvis nou yo',
+      p1:'Pibliye kay ou', p1d:'Ranpli yon fòmilè ak foto, adrès, pri ak karakteristik kay la.',
+      p2:'Papye yo an règ', p2d:'Kreye yon lòd sèvis: sètifika minisipal ak Konsèvatè, ak evalyasyon sètifye pou sibvansyon.',
+      p3:'Nou mete w an kontak ak achtè', p3d:'Gras a alyans ak enstitisyon kredi ak moun ki vin sou pòtay la.',
+      p4:'Konsèy pwofesyonèl', p4d:'Nou mete achtè ak vandè an kontak ak avoka, koutye ak evalyatè.',
+      p5:'Mwen gen yon pwoblèm ak kay mwen', p5d:'Kay ki okipe ilegalman, ki gen dèt oswa diskisyon ant eritye: nou mete w an kontak ak avoka espesyalis.',
+      p6:'Finansman', p6d:'Nou mete w an kontak ak bank ak enstitisyon finansye, sitou pou kredi leasing pou kay.',
+      contactoTitulo:'Kontak', escribenos:'Ekri nou sou WhatsApp', horario:'Lendi rive vandredi, 9:00 rive 18:00',
+      ejemplo:'Telefòn ak imèl egzanp: chanje yo ak pa w.',
+      enlacesTitulo:'Lyen itil', e1:'Sètifika pwopriyete', e3:'Sibvansyon pou achte kay',
+      e4:'Obligatwa pou aplike pou sibvansyon', e5:'Valè fiskal ak nimewo wòl', e6:'Dèt ak peman kontribisyon',
+      volver:'← Retounen nan paj prensipal la', cTitulo:'Kay pou vann', cSub:'Chwazi youn epi mande yon vizit sou WhatsApp.',
+      fComuna:'Komin', todas:'Tout komin yo',
+      fDorm:'Chanm', todos:'Tout',
+      fPago:'Kijan ou pral peye?', noSe:'Mwen poko konnen',
+      efectivo:'Kach', efectivo_ds1:'Kach + Sibvansyon DS1', credito:'Kredi ipotekè',
+      credito_efectivo:'Kredi ipotekè + Kach', credito_ds1:'Kredi ipotekè + Sibvansyon DS1',
+      ds19:'Sibvansyon DS19 (nouvo pwojè)', ds49:'Mwen gen Sibvansyon DS49',
+      ds49Texto:'Nou egzamine DS49 ka pa ka: kay la dwe pase nan yon biwo teknik ak yon etid anvan, epi siyati a pran plis tan. Ekri nou pou nou egzamine ka ou.', ds49Boton:'Egzamine ka DS49 mwen',
+      tramoTitulo:'Tranch ou nan Sibvansyon DS1', tramo:'Tranch', hasta:'jiska',
+      eligeTramo:'Chwazi tranch ou pou w wè sèlman kay ou ka achte.', ds19Nota:'DS19 sèlman pou nouvo pwojè.',
+      sirve:'Bon pou:', cerca:'Kisa ki toupre?', cercaNota:'Google Maps ap louvri ak sa ki pi pre kay la.', tEfectivo:'Kach', tCredito:'Kredi', nuevo:'Nouvo pwojè', conProblemas:'Gen pwoblèm:',
+      encontradas:n => n + ' kay jwenn',
+      Casa:'Kay', Departamento:'Apatman', dorm:'chanm', banos:'twalèt', utiles:'m² itil',
+      acepta:'Aksepte sibvansyon', visitar:'Mwen vle vizite l',
+      vacio:'Pa gen kay ak filt sa yo.', quitar:'Retire filt yo',
+      ejemploProp:'Kay egzanp pou teste paj la.',
+      qTitulo:'Kesyon', qSub:'Repons senp pou kesyon moun poze plis.', qBuscar:'Chèche kesyon ou',
+      qNada:'Nou pa jwenn kesyon sa a.', qOtra:'Ou pa jwenn repons ou?', qPreguntar:'Poze nou kesyon sou WhatsApp',
+      qNota:'Enfòmasyon jeneral. Kondisyon ak montan yo ka chanje: verifye yo sou minvu.gob.cl oswa chileatiende.gob.cl.',
+      gVender:'Pou vann', gComprar:'Pou achte', gVF:'Sou Vende Fácil',
+      cRelato:'Rakonte nou ka ou', cNombre:'Non oswa tinon', cTelefono:'Telefòn oswa WhatsApp', cEnviar:'Voye sou WhatsApp',
+      cFalta:'Ou poko ranpli: ', cOpcion:'yon opsyon', cElige:'Chwazi komin nan', cRevisar:'Verifye epi voye', cCorregir:'Korije enfòmasyon yo',
+      fnSub:'Bank ak enstitisyon leasing pou kay. Antre sou sit yo oswa ekri yo dirèkteman.', fnBancos:'Bank (kredi ipotekè)', fnLeasing:'Leasing pou kay',
+      fnAyuda:'Ou pa konnen kilès ki bon pou ou? N ap gide w.', fnNota:'Vende Fácil pa fè pati enstitisyon sa yo. Chak enstitisyon egzamine ka ou epi fikse kondisyon pa li.',
+      fnWeb:'Sit entènèt', fnPronto:'Byento n ap ajoute enstitisyon leasing.'
+    }
+  };
+
+  // ---------- Las 52 comunas de la Región Metropolitana ----------
+  // ---------- Conservadores con los que trabajamos y sus comunas ----------
+  // ⚠️ Fuente: directorio juzgado.cl (nov. 2026). Confirmar en cada Conservador si cambia.
+  const CONSERVADORES = {
+    santiago:  {nombre:'Santiago',            web:'https://www.conservador.cl'},
+    sanmiguel: {nombre:'San Miguel',          web:'https://www.cbrsanmiguel.cl'},
+    pac:       {nombre:'Pedro Aguirre Cerda', web:'https://cbrpedroaguirrecerda.cl'},
+    puente:    {nombre:'Puente Alto',         web:'https://www.conservadorpuentealto.cl/'},
+    bernardo:  {nombre:'San Bernardo',        web:'https://cbrsanbernardo.cl'}
+  };
+  const COMUNA_CBR = {
+    'Santiago':'santiago','Cerrillos':'santiago','Cerro Navia':'santiago','Conchalí':'santiago','Estación Central':'santiago',
+    'Huechuraba':'santiago','Independencia':'santiago','La Florida':'santiago','La Reina':'santiago','Las Condes':'santiago',
+    'Lo Barnechea':'santiago','Lo Prado':'santiago','Macul':'santiago','Maipú':'santiago','Ñuñoa':'santiago','Peñalolén':'santiago',
+    'Providencia':'santiago','Pudahuel':'santiago','Quilicura':'santiago','Quinta Normal':'santiago','Recoleta':'santiago',
+    'Renca':'santiago','Vitacura':'santiago',
+    'San Miguel':'sanmiguel','La Pintana':'sanmiguel','La Cisterna':'sanmiguel','La Granja':'sanmiguel','El Bosque':'sanmiguel',
+    'Lo Espejo':'sanmiguel','San Joaquín':'sanmiguel','San Ramón':'sanmiguel',
+    'Pedro Aguirre Cerda':'pac',
+    'Puente Alto':'puente',
+    'San Bernardo':'bernardo'
+  };
+  // Solo trabajamos en estas comunas del Gran Santiago (sin Colina, Lampa, Tiltil, Pirque,
+  // San José de Maipo ni Calera de Tango). Se ordenan alfabéticamente.
+  const comunas = Object.keys(COMUNA_CBR).sort((a, b) => a.localeCompare(b, 'es'));
+
+  const $ = id => document.getElementById(id);
+  let idioma = 'es';
+
+  // ---------- Cambiar idioma ----------
+  function cambiarIdioma(nuevo){
+    idioma = nuevo;
+    document.documentElement.lang = nuevo;
+    document.querySelectorAll('[data-texto]').forEach(el => {
+      const t = textos[nuevo][el.dataset.texto];
+      if (typeof t === 'string') el.textContent = t;
+    });
+    document.querySelectorAll('[data-idioma]').forEach(b => b.classList.toggle('activo', b.dataset.idioma === nuevo));
+    $('aviso').hidden = true;
+    llenarComunasFiltro();
+    llenarPagosFiltro();
+    mostrarPropiedades();
+    mostrarPreguntas();
+    if (casoActual && !$('pantalla-caso').hidden) prepararCaso(casoActual);
+    mostrarEntidades();
+  }
+  document.querySelectorAll('[data-idioma]').forEach(b => b.addEventListener('click', () => cambiarIdioma(b.dataset.idioma)));
+
+  // Botones que aún no tienen pantalla
+  document.querySelectorAll('[data-pronto]').forEach(b => b.addEventListener('click', e => {
+    e.preventDefault();
+    $('aviso').textContent = textos[idioma].pronto;
+    $('aviso').hidden = false;
+  }));
+
+  // ---------- Navegación entre pantallas con el "#" de la dirección ----------
+  // Cada pantalla tiene su "#": sin # es el inicio
+  function mostrarPantalla(){
+    const hash = location.hash;
+    $('pantalla-publicar').hidden = hash !== '#publicar';
+    $('pantalla-comprar').hidden = hash !== '#comprar';
+    $('pantalla-consultas').hidden = hash !== '#consultas';
+    $('pantalla-papeles').hidden = hash !== '#papeles';
+    $('pantalla-financiamiento').hidden = hash !== '#financiamiento';
+    const caso = hash.slice(1);
+    $('pantalla-caso').hidden = !CASOS[caso];
+    if (CASOS[caso]) prepararCaso(caso);
+    $('pantalla-inicio').hidden = ['#publicar','#comprar','#consultas','#papeles','#financiamiento'].includes(hash) || !!CASOS[caso];
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', mostrarPantalla);
+
+  // Flecha para volver a la pantalla anterior.
+  // "pila" guarda las pantallas visitadas; la flecha saca la última y vuelve a la anterior.
+  const pila = [location.hash];
+  let volviendo = false;
+  window.addEventListener('hashchange', () => {
+    if (volviendo) { volviendo = false; return; }
+    pila.push(location.hash);
+  });
+  document.querySelectorAll('.atras').forEach(b => b.addEventListener('click', () => {
+    pila.pop();
+    const anterior = pila.length ? pila[pila.length - 1] : '';
+    if (!pila.length) pila.push('');
+    volviendo = true;
+    location.hash = anterior;
+  }));
+
+  // ====== PANTALLA "CASOS": Asesoría, Problema con mi propiedad y Financiamiento ======
+  // Cada caso: título, subtítulo, pregunta principal (varias opciones) y una pregunta extra (una opción)
+  const CASOS = {
+    asesoria: {
+      titulo:{es:'Asesoría profesional', ht:'Konsèy pwofesyonèl'},
+      sub:{es:'Te conectamos con el profesional que necesitas.', ht:'Nou mete w an kontak ak pwofesyonèl ou bezwen an.'},
+      pregunta:{es:'¿Con quién necesitas hablar?', ht:'Ak kiyès ou bezwen pale?'},
+      opciones:[['Abogado','Avoka'],['Corredor de propiedades','Koutye kay'],['Tasador','Evalyatè'],['Arquitecto','Achitèk']],
+      extra:{es:'Tú eres…', ht:'Ou se…'}, extraOpc:[['Comprador','Achtè'],['Vendedor','Vandè']]
+    },
+    problema: {
+      titulo:{es:'Tengo un problema con mi propiedad', ht:'Mwen gen yon pwoblèm ak kay mwen'},
+      sub:{es:'Cuéntanos tu caso y te conectamos con abogados especialistas.', ht:'Rakonte nou ka ou epi n ap mete w an kontak ak avoka espesyalis.'},
+      pregunta:{es:'¿Qué problema tiene la propiedad?', ht:'Ki pwoblèm kay la genyen?'},
+      opciones:[['Propiedad tomada u ocupada','Moun okipe kay la ilegalman'],['Deudas (contribuciones, servicios, hipoteca)','Dèt (kontribisyon, sèvis, ipotèk)'],
+                ['Disputa con herederos','Diskisyon ant eritye'],['Posesión efectiva pendiente','Posesión efectiva poko fini'],['Otro problema','Lòt pwoblèm']],
+      extra:{es:'¿La propiedad está a tu nombre?', ht:'Èske kay la sou non w?'}, extraOpc:[['Sí','Wi'],['No','Non'],['No sé','Mwen pa konnen']]
+    }
+  };
+  let casoActual = '';
+  const iIdioma = () => idioma === 'ht' ? 1 : 0;
+
+  // Llena la pantalla con los textos del caso elegido (sin perder lo ya marcado)
+  function prepararCaso(clave){
+    const c = CASOS[clave]; const t = textos[idioma];
+    const marcadas = clave === casoActual ? [...document.querySelectorAll('[name=caso-op]:checked')].map(x => x.value) : [];
+    const extraMarcada = clave === casoActual ? (document.querySelector('[name=caso-ex]:checked') || {}).value : '';
+    casoActual = clave;
+    $('caso-titulo').textContent = c.titulo[idioma];
+    $('caso-sub').textContent = c.sub[idioma];
+    $('caso-pregunta').textContent = c.pregunta[idioma];
+    $('caso-extra-pregunta').textContent = c.extra[idioma];
+    $('caso-opciones').innerHTML = c.opciones.map((o, i) =>
+      '<label class="chip"><input type="checkbox" name="caso-op" value="' + i + '"' + (marcadas.includes(String(i)) ? ' checked' : '') + '><span>' + esc(o[iIdioma()]) + '</span></label>').join('');
+    $('caso-extra').innerHTML = c.extraOpc.map((o, i) =>
+      '<label class="chip"><input type="radio" name="caso-ex" value="' + i + '"' + (extraMarcada === String(i) ? ' checked' : '') + '><span>' + esc(o[iIdioma()]) + '</span></label>').join('');
+    const comunaElegida = $('caso-comuna').value;
+    $('caso-comuna').innerHTML = '<option value="">' + esc(t.cElige) + '</option>' + comunas.map(x => '<option>' + esc(x) + '</option>').join('');
+    $('caso-comuna').value = comunaElegida;
+    $('caso-error').hidden = true;
+    $('caso-resumen').hidden = true;
+    $('form-caso').hidden = false;
+  }
+
+  // Al enviar: revisar y abrir WhatsApp con el caso resumido (siempre en español, para ti)
+  $('form-caso').addEventListener('submit', e => {
+    e.preventDefault();
+    const t = textos[idioma]; const c = CASOS[casoActual];
+    const v = id => $(id).value.trim();
+    const ops = [...document.querySelectorAll('[name=caso-op]:checked')].map(x => c.opciones[x.value][0]);
+    const ex = document.querySelector('[name=caso-ex]:checked');
+    const faltan = [];
+    if (!ops.length) faltan.push(t.cOpcion);
+    if (!v('caso-nombre')) faltan.push(t.cNombre);
+    if (!v('caso-telefono')) faltan.push(t.cTelefono);
+    ['caso-nombre','caso-telefono'].forEach(id => $(id).classList.toggle('invalido', !v(id)));
+    if (faltan.length){ $('caso-error').textContent = t.cFalta + faltan.join(', ') + '.'; $('caso-error').hidden = false; return; }
+    $('caso-error').hidden = true;
+    const lineas = [
+      'Hola Vende Fácil, te escribo por: ' + c.titulo.es,
+      '',
+      c.pregunta.es + ' ' + ops.join(', '),
+      ex ? c.extra.es + ' ' + c.extraOpc[ex.value][0] : null,
+      v('caso-comuna') ? 'Comuna: ' + v('caso-comuna') : null,
+      v('caso-relato') ? 'Mi caso: ' + v('caso-relato') : null,
+      'Nombre: ' + v('caso-nombre'),
+      'Teléfono: ' + v('caso-telefono'),
+      idioma === 'ht' ? '(Prefiero que me hablen en creole)' : null
+    ].filter(l => l !== null);
+    $('caso-texto').textContent = lineas.join('\n');
+    $('caso-whatsapp').href = 'https://wa.me/' + NUMERO_WHATSAPP + '?text=' + encodeURIComponent(lineas.join('\n'));
+    $('form-caso').hidden = true;
+    $('caso-resumen').hidden = false;
+  });
+  $('caso-editar').addEventListener('click', () => { $('caso-resumen').hidden = true; $('form-caso').hidden = false; });
+
+
+  // ================= PANTALLA "FINANCIAMIENTO" =================
+  // ⚠️ Agrega aquí cada entidad: nombre, página web y WhatsApp (número con 56, sin + ni espacios; '' si no tiene)
+  const BANCOS = [
+    {n:'BancoEstado',      web:'https://www.bancoestado.cl',     wsp:''},
+    {n:'Banco de Chile',   web:'https://www.bancochile.cl',      wsp:''},
+    {n:'Banco Santander',  web:'https://banco.santander.cl',     wsp:''},
+    {n:'BCI',              web:'https://www.bci.cl',             wsp:''},
+    {n:'Scotiabank',       web:'https://www.scotiabankchile.cl', wsp:''},
+    {n:'Itaú',             web:'https://www.itau.cl',            wsp:''},
+    {n:'Banco Security',   web:'https://www.bancosecurity.cl',   wsp:''},
+    {n:'Banco BICE',       web:'https://www.bice.cl',            wsp:''}
+  ];
+  const LEASING = [
+    // Ejemplo: {n:'Nombre de la entidad', web:'https://...', wsp:'56912345678'},
+  ];
+
+  function tarjetasEntidades(lista){
+    const t = textos[idioma];
+    if (!lista.length) return '<p class="vacio">' + esc(t.fnPronto) + '</p>';
+    return lista.map(e =>
+      '<div class="entidad"><b>' + esc(e.n) + '</b><div class="entidad-botones">' +
+      (e.web ? '<a class="secundario" href="' + esc(e.web) + '">' + esc(t.fnWeb) + ' ↗</a>' : '') +
+      (e.wsp ? '<a class="whatsapp" href="https://wa.me/' + esc(e.wsp) + '">WhatsApp</a>' : '') +
+      '</div></div>').join('');
+  }
+  function mostrarEntidades(){
+    $('lista-bancos').innerHTML = tarjetasEntidades(BANCOS);
+    $('lista-leasing').innerHTML = tarjetasEntidades(LEASING);
+  }
+  // (las listas se dibujan al final, cuando ya existe la función esc)
+
+  // ================= PANTALLA "QUIERO COMPRAR" =================
+  // Lista de propiedades (DE EJEMPLO). Más adelante vendrán de una base de datos.
+  // ---------- REGLAS DE LOS MEDIOS DE PAGO ----------
+  // ⚠️ Topes de precio en UF (revísalos en minvu.gob.cl cuando cambien)
+  const TOPES_DS1 = {1:1100, 2:1600, 3:2200, 4:4000}; // el tramo 4 exige crédito hipotecario
+
+  // Las 8 combinaciones posibles, en el orden en que aparecen en el filtro
+  // El DS49 va aparte: no filtra casas, muestra un aviso para evaluar el caso
+const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','credito_ds1','ds19','ds49'];
+
+  // Datos de cada propiedad (los defines tú al revisar los papeles):
+  //   credito: true si un banco le puede prestar (papeles en orden)
+  //   subsidio: true si sirve para subsidio (recepción final, sin deudas, etc.)
+  //   nuevo: true si es de un proyecto nuevo DS19
+  //   problema: si tiene un problema, se escribe aquí y la tarjeta se marca en rojo
+  // El programa calcula SOLO qué combinaciones sirven, según estos datos y el precio.
+  const propiedades = [
+    {codigo:'VF-001', tipo:'Casa', comuna:'Puente Alto', sector:'Bajos de Mena', precio:38000000, utiles:52, dorm:3, banos:1, credito:true, subsidio:true},
+    {codigo:'VF-002', tipo:'Casa', comuna:'San Bernardo', sector:'Cerca de la plaza', precio:58000000, utiles:60, dorm:3, banos:1, credito:true, subsidio:true},
+    {codigo:'VF-003', tipo:'Departamento', comuna:'Quilicura', sector:'Cerca de Av. Matta', precio:45000000, utiles:48, dorm:2, banos:1, credito:true, subsidio:true},
+    {codigo:'VF-004', tipo:'Casa', comuna:'La Pintana', sector:'El Castillo', precio:36000000, utiles:45, dorm:2, banos:1, credito:false, subsidio:false,
+     problema:{es:'Posesión efectiva pendiente', ht:'Papye eritaj la poko fini'}},
+    {codigo:'VF-005', tipo:'Departamento', comuna:'Estación Central', sector:'Cerca del metro', precio:75000000, utiles:50, dorm:2, banos:2, credito:true, subsidio:true},
+    {codigo:'VF-006', tipo:'Casa', comuna:'Lo Espejo', sector:'Villa Las Dunas', precio:70000000, utiles:85, dorm:4, banos:2, credito:false, subsidio:false,
+     problema:{es:'Deuda de contribuciones', ht:'Dèt kontribisyon'}},
+    {codigo:'VF-007', tipo:'Departamento', comuna:'Quilicura', sector:'Proyecto nuevo', precio:62000000, utiles:55, dorm:3, banos:2, credito:true, subsidio:true, nuevo:true}
+  ];
+
+  // Para escribir textos de forma segura dentro del HTML
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const pesos = n => '$' + n.toLocaleString('es-CL');
+  const enUF = p => p.precio / VALOR_UF;
+  const millones = uf => '$' + (uf * VALOR_UF / 1e6).toLocaleString('es-CL', {maximumFractionDigits:1}) + ' mill.';
+
+  // ¿Esta propiedad sirve para esta combinación? (tramo solo importa si hay DS1)
+  function sirve(p, combo, tramo){
+    const ds1 = p.subsidio && !p.nuevo && (!tramo || enUF(p) <= TOPES_DS1[tramo]);
+    switch (combo){
+      case 'efectivo':         return true;
+      case 'efectivo_ds1':     return ds1;
+      case 'credito':          return p.credito;
+      case 'credito_efectivo': return p.credito;
+      case 'credito_ds1':      return p.credito && ds1;
+      case 'ds19':             return !!p.nuevo;
+      default:                 return true; // "todavía no sé"
+    }
+  }
+
+  // Etiquetas de la tarjeta: para qué sirve la propiedad
+  function etiquetas(p, t){
+    const e = [t.tEfectivo];
+    if (p.credito) e.push(t.tCredito);
+    if (p.nuevo) e.push('DS19');
+    else if (p.subsidio){
+      const uf = enUF(p);
+      const tramos = [1,2,3,4].filter(n => uf <= TOPES_DS1[n] && (n < 4 || p.credito));
+      if (tramos.length) e.push('DS1 ' + t.tramo.toLowerCase() + ' ' + tramos.join(', '));
+    }
+    return e;
+  }
+
+  // Dibujo de cada propiedad: casa o edificio, con un color distinto
+  const colores = ['#ffc845','#9fc3ff','#ff9f7a','#a8e0b9','#f3b6e0','#ffd98a','#c9b8ff'];
+  function dibujo(p, i){
+    const c = colores[i % colores.length];
+    const figura = p.tipo === 'Casa'
+      ? '<polygon points="90,80 160,36 230,80" fill="#16346b"/><rect x="104" y="78" width="112" height="62" fill="#fff"/><rect x="148" y="102" width="24" height="38" fill="#16346b"/><rect x="116" y="92" width="22" height="20" rx="2" fill="'+c+'"/><rect x="182" y="92" width="22" height="20" rx="2" fill="'+c+'"/>'
+      : '<rect x="118" y="30" width="84" height="110" fill="#fff"/>' + [44,70,96].map(y => '<rect x="130" y="'+y+'" width="16" height="14" fill="'+c+'"/><rect x="152" y="'+y+'" width="16" height="14" fill="'+c+'"/><rect x="174" y="'+y+'" width="16" height="14" fill="'+c+'"/>').join('') + '<rect x="150" y="118" width="20" height="22" fill="#16346b"/>';
+    return '<svg viewBox="0 0 320 150" aria-hidden="true"><rect width="320" height="150" fill="'+c+'" opacity=".35"/><ellipse cx="160" cy="142" rx="120" ry="6" fill="#16346b" opacity=".25"/>' + figura + '</svg>';
+  }
+
+  // Filtro de comunas: solo las que tienen propiedades
+  function llenarComunasFiltro(){
+    const elegida = $('f-comuna').value;
+    const conCasas = [...new Set(propiedades.map(p => p.comuna))].sort((a, b) => a.localeCompare(b, 'es'));
+    $('f-comuna').innerHTML = '<option value="">' + esc(textos[idioma].todas) + '</option>' +
+      conCasas.map(c => '<option>' + esc(c) + '</option>').join('');
+    $('f-comuna').value = elegida;
+  }
+
+  // Filtro de pago (una sola opción) y de tramo DS1. Se rehacen al cambiar idioma sin perder lo elegido.
+  function llenarPagosFiltro(){
+    const t = textos[idioma];
+    const combo = (document.querySelector('[name=pago]:checked') || {}).value || '';
+    const tramo = (document.querySelector('[name=tramo]:checked') || {}).value || '';
+    $('f-pago').innerHTML = ['', ...COMBINACIONES].map(m =>
+      '<label class="chip"><input type="radio" name="pago" value="' + m + '"' + (m === combo ? ' checked' : '') + '><span>' + esc(m ? t[m] : t.noSe) + '</span></label>'
+    ).join('');
+    $('f-tramo').innerHTML = [1,2,3,4].map(n =>
+      '<label class="chip" data-tramo="' + n + '"><input type="radio" name="tramo" value="' + n + '"' + (String(n) === tramo ? ' checked' : '') + '><span>' +
+      esc(t.tramo + ' ' + n) + ' · ' + esc(t.hasta) + ' ' + TOPES_DS1[n].toLocaleString('es-CL') + ' UF (≈ ' + millones(TOPES_DS1[n]) + ')</span></label>'
+    ).join('');
+  }
+
+
+  // "¿Qué hay cerca?": cada botón abre Google Maps buscando solo esa categoría cerca de la propiedad
+  const CERCA = [
+    {q:'estación de metro',     es:'Metro',             ht:'Metro'},
+    {q:'paradero de micro',     es:'Paraderos de micro', ht:'Arè otobis'},
+    {q:'CESFAM',                es:'CESFAM',            ht:'CESFAM'},
+    {q:'hospital',              es:'Hospitales',        ht:'Lopital'},
+    {q:'colegio escuela liceo', es:'Escuelas y liceos', ht:'Lekòl'},
+    {q:'universidad',           es:'Universidades',     ht:'Inivèsite'},
+    {q:'supermercado',          es:'Supermercados',     ht:'Makèt'},
+    {q:'feria libre',           es:'Ferias',            ht:'Mache'},
+    {q:'mall',                  es:'Malls',             ht:'Mall'}
+  ];
+  const linkCerca = (p, c) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.q + ' cerca de ' + p.sector + ', ' + p.comuna + ', Santiago, Chile');
+
+  // Aplicar filtros y dibujar las tarjetas
+  function mostrarPropiedades(){
+    const t = textos[idioma];
+    const comuna = $('f-comuna').value;
+    const dormMin = Number(document.querySelector('[name=dorm]:checked').value);
+    const combo = (document.querySelector('[name=pago]:checked') || {}).value || '';
+    const tramo = (document.querySelector('[name=tramo]:checked') || {}).value || '';
+
+    // El tramo solo se pide si la combinación incluye DS1
+    const conDS1 = combo.includes('ds1');
+    // El tramo 4 solo existe junto con crédito hipotecario
+    const t4 = document.querySelector('[data-tramo="4"]');
+    t4.hidden = combo !== 'credito_ds1';
+    if (t4.hidden && tramo === '4') { t4.querySelector('input').checked = false; return mostrarPropiedades(); }
+    $('caja-tramo').hidden = !conDS1;
+    $('aviso-tramo').hidden = !(conDS1 && !tramo);
+    $('aviso-ds19').hidden = combo !== 'ds19';
+
+    // DS49: en vez de la lista, se muestra el aviso para evaluar el caso
+    const esDS49 = combo === 'ds49';
+    $('caja-ds49').hidden = !esDS49;
+    $('lista').hidden = $('contador').hidden = esDS49;
+    if (esDS49) { $('vacio').hidden = true; return; }
+
+    const lista = propiedades.filter(p =>
+      (!comuna || p.comuna === comuna) &&
+      p.dorm >= dormMin &&
+      sirve(p, combo, conDS1 ? tramo : '')
+    );
+
+    $('contador').textContent = t.encontradas(lista.length);
+    $('vacio').hidden = lista.length > 0;
+    $('lista').innerHTML = lista.map(p => {
+      const i = propiedades.indexOf(p);
+      const mensaje = 'Hola Vende Fácil, quiero visitar la propiedad ' + p.codigo + ' (' + p.tipo + ' en ' + p.comuna + ', ' + pesos(p.precio) + ').' +
+        (combo ? ' Pagaría con: ' + textos.es[combo] + (conDS1 && tramo ? ' (tramo ' + tramo + ')' : '') + '.' : '');
+      return '<article class="prop' + (p.problema ? ' problema' : '') + '">' + dibujo(p, i) +
+        '<div class="prop-cuerpo">' +
+          '<div class="prop-precio">' + pesos(p.precio) + '</div>' +
+          '<div class="codigo">≈ ' + Math.round(enUF(p)).toLocaleString('es-CL') + ' UF</div>' +
+          '<div class="prop-lugar">' + esc(t[p.tipo]) + ' · ' + esc(p.comuna) + (p.nuevo ? ' · ' + esc(t.nuevo) : '') + '</div>' +
+          '<div class="prop-datos"><span>' + p.dorm + ' ' + esc(t.dorm) + '</span><span>' + p.banos + ' ' + esc(t.banos) + '</span><span>' + p.utiles + ' ' + esc(t.utiles) + '</span></div>' +
+          (p.problema ? '<div class="alerta"><span aria-hidden="true">⚠</span><span>' + esc(t.conProblemas) + ' ' + esc(p.problema[idioma]) + '</span></div>' : '') +
+          '<div class="etq-pagos"><b style="font-size:13px">' + esc(t.sirve) + '</b>' + etiquetas(p, t).map(e => '<span>' + esc(e) + '</span>').join('') + '</div>' +
+          '<span class="codigo">' + esc(p.sector) + ' · ' + esc(p.codigo) + '</span>' +
+          '<details class="cerca"><summary>' + esc(t.cerca) + '</summary><div class="chips-cerca">' +
+            CERCA.map(c => '<a href="' + linkCerca(p, c) + '">' + esc(c[idioma]) + '</a>').join('') +
+          '</div><span class="ayuda">' + esc(t.cercaNota) + '</span></details>' +
+          '<a class="whatsapp" href="https://wa.me/' + NUMERO_WHATSAPP + '?text=' + encodeURIComponent(mensaje) + '">' + esc(t.visitar) + '</a>' +
+        '</div></article>';
+    }).join('');
+  }
+
+  // Cada vez que cambia un filtro, se vuelve a dibujar la lista
+  $('f-comuna').addEventListener('change', mostrarPropiedades);
+  document.querySelectorAll('[name=dorm]').forEach(r => r.addEventListener('change', mostrarPropiedades));
+  $('f-pago').addEventListener('change', mostrarPropiedades);
+  $('f-tramo').addEventListener('change', mostrarPropiedades);
+  $('quitar').addEventListener('click', () => {
+    $('f-comuna').value = '';
+    document.querySelector('[name=pago][value=""]').checked = true;
+    document.querySelectorAll('[name=tramo]').forEach(c => c.checked = false);
+    document.querySelector('[name=dorm][value="0"]').checked = true;
+    mostrarPropiedades();
+  });
+
+  llenarComunasFiltro();
+  llenarPagosFiltro();
+  mostrarPropiedades();
+
+  // ================= PANTALLA "CONSULTAS" =================
+  // Cada pregunta: grupo, pregunta y respuesta en español (es) y creole (ht)
+  const preguntas = [
+    {g:'gVender',
+     q:{es:'¿Qué es el certificado de dominio vigente?', ht:'Kisa sètifika pwopriyete a ye (dominio vigente)?'},
+     a:{es:'Es el documento del Conservador de Bienes Raíces que dice quién es el dueño de la propiedad hoy. Se pide en el Conservador de la comuna donde está la casa, por ejemplo Santiago, San Miguel o Puente Alto. Es el primer papel que pide cualquier comprador o banco.',
+        ht:'Se papye Konsèvatè a (Conservador de Bienes Raíces) ki di kiyès ki mèt kay la jodi a. Ou mande l nan Konsèvatè komin kote kay la ye, pa egzanp Santiago, San Miguel oswa Puente Alto. Se premye papye nenpòt achtè oswa bank mande.'}},
+    {g:'gVender',
+     q:{es:'¿Qué papeles necesito para vender?', ht:'Ki papye mwen bezwen pou m vann?'},
+     a:{es:'Los principales son: dominio vigente, certificado de hipotecas y gravámenes (del Conservador), avalúo fiscal (SII), certificado de deuda de contribuciones (Tesorería) y los certificados municipales, como número y recepción final. Con el servicio "Papeles al día" los pedimos por ti.',
+        ht:'Prensipal yo se: sètifika pwopriyete, sètifika ipotèk ak chaj (Konsèvatè a), valè fiskal (SII), sètifika dèt kontribisyon (Trezò a) ak sètifika minisipal yo, tankou nimewo ak resepsyon final. Avèk sèvis "Papye yo an règ" nou mande yo pou ou.'}},
+    {g:'gVender',
+     q:{es:'¿Qué es la posesión efectiva?', ht:'Kisa posesión efectiva ye?'},
+     a:{es:'Es el trámite que hacen los herederos cuando el dueño de una casa fallece, para que la propiedad quede a nombre de ellos. Sin la posesión efectiva inscrita, la casa no se puede vender con crédito ni con subsidio.',
+        ht:'Se demach eritye yo fè lè mèt kay la mouri, pou kay la vin sou non yo. Si posesión efectiva a pa enskri, yo pa ka vann kay la ak kredi oswa ak sibvansyon.'}},
+    {g:'gVender',
+     q:{es:'Mi casa está tomada, tiene deudas o hay problemas con herederos. ¿Puedo vender?', ht:'Moun okipe kay mwen, li gen dèt oswa gen pwoblèm ak eritye. Èske m ka vann?'},
+     a:{es:'Muchas veces sí, pero primero hay que ordenar el problema o vender a un comprador al contado. Te conectamos con abogados especialistas que revisan tu caso.',
+        ht:'Anpil fwa wi, men fò w regle pwoblèm nan dabò oswa vann bay yon achtè ki peye kach. Nou mete w an kontak ak avoka espesyalis ki egzamine ka ou.'}},
+    {g:'gComprar',
+     q:{es:'¿Qué es la UF?', ht:'Kisa UF la ye?'},
+     a:{es:'La Unidad de Fomento es una medida que sube un poco cada día según la inflación. Muchas casas y subsidios se calculan en UF. En Vende Fácil mostramos los precios en pesos para que sea más fácil.',
+        ht:'UF (Unidad de Fomento) se yon mezi ki monte yon ti kras chak jou dapre enflasyon. Anpil kay ak sibvansyon kalkile an UF. Sou Vende Fácil nou montre pri yo an peso pou l pi fasil.'}},
+    {g:'gComprar',
+     q:{es:'¿Qué es el Subsidio DS1 y sus tramos?', ht:'Kisa Sibvansyon DS1 ak tranch li yo ye?'},
+     a:{es:'Es un aporte del Estado para comprar una casa o departamento, nuevo o usado. Según tu tramo, la vivienda puede costar como máximo: Tramo 1 hasta 1.100 UF, Tramo 2 hasta 1.600 UF, Tramo 3 hasta 2.200 UF y Tramo 4 hasta 4.000 UF (este último junto con crédito hipotecario). Se necesita una cuenta de ahorro para la vivienda.',
+        ht:'Se yon èd Leta bay pou achte yon kay oswa yon apatman, nèf oswa ki te deja sèvi. Dapre tranch ou, kay la ka koute maksimòm: Tranch 1 jiska 1.100 UF, Tranch 2 jiska 1.600 UF, Tranch 3 jiska 2.200 UF ak Tranch 4 jiska 4.000 UF (dènye a ansanm ak kredi ipotekè). Ou bezwen yon kont epay pou lojman.'}},
+    {g:'gComprar',
+     q:{es:'¿Qué es el Registro Social de Hogares?', ht:'Kisa Registro Social de Hogares la ye?'},
+     a:{es:'Es el registro del Estado que mide la situación de cada familia. Es obligatorio estar inscrito para postular a los subsidios de vivienda. Se hace en registrosocial.gob.cl o en tu municipalidad.',
+        ht:'Se rejis Leta a ki mezire sitiyasyon chak fanmi. Li obligatwa pou w enskri pou w ka aplike pou sibvansyon lojman. Ou fè l sou registrosocial.gob.cl oswa nan minisipalite w.'}},
+    {g:'gComprar',
+     q:{es:'¿Puedo comprar una casa si soy extranjero?', ht:'Èske m ka achte yon kay si m se etranje?'},
+     a:{es:'Sí, un extranjero puede comprar una propiedad en Chile. Para los subsidios del Minvu y para un crédito, normalmente se pide cédula de identidad chilena y, en el caso de los subsidios, residencia definitiva. Escríbenos y revisamos tu caso.',
+        ht:'Wi, yon etranje ka achte yon kay nan Chili. Pou sibvansyon Minvu yo ak pou yon kredi, anjeneral yo mande kat idantite chilyen, epi pou sibvansyon yo, rezidans definitif. Ekri nou pou nou egzamine ka ou.'}},
+    {g:'gVF',
+     q:{es:'¿Cuánto cuesta usar Vende Fácil?', ht:'Konbyen sa koute pou itilize Vende Fácil?'},
+     a:{es:'Publicar tu propiedad es gratis. Los demás servicios, como certificados, tasaciones o asesoría, se cotizan según cada caso antes de empezar.',
+        ht:'Pibliye kay ou gratis. Lòt sèvis yo, tankou sètifika, evalyasyon oswa konsèy, nou ba w pri a dapre chak ka anvan nou kòmanse.'}}
+  ];
+
+  // Quita tildes y mayúsculas para que la búsqueda encuentre "subsidio" aunque escriban "SUBSÍDIO"
+  const normal = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+  function mostrarPreguntas(){
+    const t = textos[idioma];
+    const busca = normal($('buscar').value.trim());
+    const encontradas = preguntas.filter(p => !busca || normal(p.q[idioma] + ' ' + p.a[idioma]).includes(busca));
+    const grupos = ['gVender','gComprar','gVF'];
+    $('preguntas').innerHTML = grupos.map(g => {
+      const del = encontradas.filter(p => p.g === g);
+      if (!del.length) return '';
+      return '<section class="grupo-faq"><h2>' + esc(t[g]) + '</h2>' +
+        del.map(p => '<details class="faq"' + (busca ? ' open' : '') + '><summary>' + esc(p.q[idioma]) + '</summary><p>' + esc(p.a[idioma]) + '</p></details>').join('') +
+        '</section>';
+    }).join('');
+    $('sin-resultados').hidden = encontradas.length > 0;
+  }
+  $('buscar').addEventListener('input', mostrarPreguntas);
+  $('whatsapp-consulta').href = 'https://wa.me/' + NUMERO_WHATSAPP + '?text=' + encodeURIComponent('Hola Vende Fácil, tengo una consulta:');
+  mostrarPreguntas();
+
+  // ============ PANTALLA "PAPELES AL DÍA" (orden de servicio) ============
+  // Documentos que el cliente pide directo: solo enlazamos (cada institución cobra o es gratis)
+  function dibujarEnlacesDocs(){
+    const clave = COMUNA_CBR[$('pp-comuna').value];
+    const cbr = clave ? CONSERVADORES[clave] : null;
+    const items = [
+      cbr
+        ? {sigla:'CBR', web:cbr.web, n:'Conservador de Bienes Raíces de ' + cbr.nombre, d:'Dominio vigente, hipotecas y gravámenes, y copias de inscripción.'}
+        : {sigla:'CBR', web:'', n:'Conservador de Bienes Raíces', d:'Elige la comuna arriba para ver cuál es el tuyo.'},
+      {sigla:'TGR', web:'https://www.tgr.cl', n:'Tesorería General de la República', d:'Certificado de deuda de contribuciones.'},
+      {sigla:'SERVIU', web:'https://serviumetropolitana.minvu.gob.cl', n:'Serviu Metropolitano', d:'Certificado de no expropiación.'},
+      {sigla:'SII', web:'https://www.sii.cl', n:'Servicio de Impuestos Internos', d:'Certificado de avalúo fiscal (gratis).'}
+    ];
+    $('links-docs').innerHTML = items.map(i =>
+      (i.web ? '<a href="' + esc(i.web) + '">' : '<div class="enlace-off">') +
+      '<span class="sigla">' + esc(i.sigla) + '</span><div><b>' + esc(i.n) + '</b><small>' + esc(i.d) + '</small></div>' +
+      (i.web ? '<span aria-hidden="true">↗</span></a>' : '</div>')
+    ).join('');
+  }
+  dibujarEnlacesDocs();
+
+  // ⚠️ PRECIOS de cada servicio en pesos. 0 = "valor por confirmar" (se cotiza por WhatsApp)
+  const PRECIOS = {municipal:60000, completa:100000, tasacion:0};
+
+  // ⚠️ LINKS DE PAGO: pega aquí el link que te da tu pasarela (Mercado Pago, Flow, Khipu, etc.)
+  //    Vacío ('') = todavía no hay pago en línea: se paga después de cotizar por WhatsApp.
+  const LINKS_PAGO = {municipal:'', completa:''};
+
+  // ⚠️ PLAZOS ESTIMADOS (días hábiles). Ajústalos según tu experiencia real.
+  const PLAZOS = {
+    completa: [
+      ['Dominio vigente y certificados del Conservador', '1 a 3 días (puede ser el mismo día en Santiago)'],
+      ['Copias de inscripciones de 10 años', 'unos 5 días'],
+      ['Avalúo fiscal (SII) y deuda de contribuciones (TGR)', 'el mismo día'],
+      ['No expropiación (Serviu)', '5 a 10 días'],
+      ['Certificados municipales', '5 a 15 días según la municipalidad'],
+      ['Carpeta completa lista', 'aprox. 10 a 20 días']
+    ],
+    municipal: [
+      ['Número, utilidad pública, vivienda social y DFL2', '3 a 10 días'],
+      ['Recepción final y edificación', '5 a 15 días (más si hay que buscar en archivo)'],
+      ['No deuda de aseo', '1 a 5 días'],
+      ['Carpeta municipal lista', 'aprox. 5 a 15 días']
+    ],
+    tasacion: [['Tasación certificada', 'según la agenda del tasador, aprox. 5 a 10 días']]
+  };
+
+  const DOCS_MUNICIPALES = ['Certificado de número','Certificado de afectación a utilidad pública','Certificado de vivienda social',
+    'Certificado DFL2','Certificado de recepción final','Certificado de edificación','Certificado de no deuda de aseo'];
+  const DOCS_OTROS = ['Dominio vigente','Hipotecas, gravámenes, interdicciones y prohibiciones','Copias de inscripciones de 10 años (Conservador)',
+    'Avalúo fiscal (SII)','Deuda de contribuciones (TGR)','No expropiación (Serviu)'];
+
+  // Servicios que se pueden contratar en la orden
+  const servicios = [
+    {id:'completa',  n:'Carpeta completa / Estudio de títulos', d:'Conseguimos TODO por ti: Conservador, SII, Tesorería, Serviu y municipales.', incluye:[...DOCS_OTROS, ...DOCS_MUNICIPALES]},
+    {id:'municipal', n:'Carpeta municipal completa', d:'Los 7 certificados municipales en una sola orden.', incluye:DOCS_MUNICIPALES},
+    {id:'tasacion',  n:'Tasación certificada para subsidio', d:'La pide el Serviu para comprar con subsidio.', incluye:[]},
+    {id:'otros',     n:'Posesión efectiva y otros trámites', d:'Herencias y casos especiales: los revisamos y te cotizamos.', incluye:[]}
+  ];
+  // Los precios son TODO INCLUIDO: ya contienen lo que cobran Conservador, municipalidades, etc.
+  const precioTexto = id => PRECIOS[id] ? pesos(PRECIOS[id]) + ' · todo incluido' : (id === 'otros' ? 'A cotizar' : 'Valor por confirmar');
+
+  $('servicios-pp').innerHTML = servicios.map(sv =>
+    '<label class="doc servicio"><input type="checkbox" name="servicio-pp" value="' + sv.id + '">' +
+    '<span><b>' + esc(sv.n) + '</b><small>' + esc(sv.d) + '</small>' +
+    (sv.incluye.length ? '<details class="incluye"><summary>Ver qué incluye (' + sv.incluye.length + ')</summary><ul>' + sv.incluye.map(i => '<li>' + esc(i) + '</li>').join('') + '</ul></details>' : '') +
+    '<span class="precio-serv">' + esc(precioTexto(sv.id)) + '</span></span></label>'
+  ).join('');
+
+  // Reglas: la carpeta completa ya incluye la municipal; "otros" abre un cuadro de texto
+  function actualizarServicios(){
+    const completa = document.querySelector('[name=servicio-pp][value=completa]');
+    const muni = document.querySelector('[name=servicio-pp][value=municipal]');
+    if (completa.checked) muni.checked = false;
+    muni.disabled = completa.checked;
+    muni.closest('label').classList.toggle('incluido', completa.checked);
+    $('caja-otros').hidden = !document.querySelector('[name=servicio-pp][value=otros]').checked;
+    // Si pide la carpeta completa, no necesita los enlaces del paso 2
+    $('links-docs').closest('fieldset').classList.toggle('opaco', completa.checked);
+    // Total (solo si hay precios definidos)
+    const elegidos = [...document.querySelectorAll('[name=servicio-pp]:checked')].map(c => c.value);
+    const total = elegidos.reduce((t, id) => t + (PRECIOS[id] || 0), 0);
+    const faltaPrecio = elegidos.some(id => !PRECIOS[id]);
+    $('pp-total').hidden = !elegidos.length;
+    $('pp-total').textContent = total
+      ? 'Total: ' + pesos(total) + (faltaPrecio ? ' + servicios por cotizar' : '') + '. Incluye los derechos de todos los certificados.'
+      : 'Te enviaremos el valor por WhatsApp antes de empezar.';
+  }
+  $('servicios-pp').addEventListener('change', actualizarServicios);
+
+  // Comunas (las mismas del formulario de publicar) y su Conservador
+  $('pp-comuna').insertAdjacentHTML('beforeend', comunas.map(c => '<option>' + c + '</option>').join(''));
+  $('pp-comuna').addEventListener('change', () => {
+    const clave = COMUNA_CBR[$('pp-comuna').value];
+    $('pp-cbr').hidden = !clave;
+    if (clave) $('pp-cbr').textContent = 'Los documentos del Conservador se piden en el de ' + CONSERVADORES[clave].nombre + '.';
+    dibujarEnlacesDocs();
+  });
+
+  // Enviar: revisar y armar el resumen
+  $('form-papeles').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = id => $(id).value.trim();
+    const elegidos = [...document.querySelectorAll('[name=servicio-pp]:checked')].map(c => servicios.find(sv => sv.id === c.value));
+    const faltan = [];
+    ['pp-comuna','pp-direccion','pp-nombre','pp-telefono'].forEach(id => $(id).classList.toggle('invalido', !v(id)));
+    if (!v('pp-comuna')) faltan.push('comuna');
+    if (!v('pp-direccion')) faltan.push('dirección');
+    if (!elegidos.length) faltan.push('al menos un servicio');
+    if (!v('pp-nombre')) faltan.push('nombre');
+    if (!v('pp-telefono')) faltan.push('teléfono');
+    if (faltan.length){
+      $('pp-errores').textContent = 'Falta completar: ' + faltan.join(', ') + '.';
+      $('pp-errores').hidden = false;
+      return;
+    }
+    $('pp-errores').hidden = true;
+    const lineas = [
+      'Nombre: ' + v('pp-nombre'),
+      'Teléfono: ' + v('pp-telefono'),
+      'Propiedad: ' + v('pp-direccion') + ', ' + v('pp-comuna'),
+      v('pp-rol') ? 'Rol: ' + v('pp-rol') : null,
+      (v('pp-fojas') || v('pp-numero') || v('pp-anio')) ? 'Inscripción: Fojas ' + (v('pp-fojas') || '–') + ', Nº ' + (v('pp-numero') || '–') + ', año ' + (v('pp-anio') || '–') : null,
+      '',
+      'Servicios:',
+      ...elegidos.map(sv => '• ' + sv.n + ' (' + precioTexto(sv.id) + ')'),
+      v('pp-otros') && elegidos.some(sv => sv.id === 'otros') ? 'Detalle: ' + v('pp-otros') : null
+    ].filter(l => typeof l === 'string');
+    const pagable = elegidos.some(sv => (sv.id === 'completa' || sv.id === 'municipal') && LINKS_PAGO[sv.id]);
+    const mensaje = 'Hola Vende Fácil, quiero crear una orden de servicio "Papeles al día":\n\n' + lineas.join('\n') +
+      (pagable ? '\n\nYa pagué: adjunto el comprobante.' : '');
+    $('pp-texto').textContent = mensaje;
+
+    // ¿Requiere pago? (carpeta municipal o carpeta completa)
+    const conPago = elegidos.find(sv => sv.id === 'completa') || elegidos.find(sv => sv.id === 'municipal');
+    $('pp-pago').hidden = !conPago;
+    if (conPago){
+      const link = LINKS_PAGO[conPago.id];
+      $('pp-link-pago').hidden = !link;
+      if (link) $('pp-link-pago').href = link;
+      $('pp-pago-nota').textContent = link
+        ? 'Pago seguro en la página de la pasarela. Guarda el comprobante.'
+        : 'El pago en línea estará disponible pronto. Por ahora te enviamos los datos de pago por WhatsApp.';
+      $('pp-nota-envio').textContent = 'Empezamos los trámites apenas confirmemos tu pago.';
+    } else {
+      $('pp-nota-envio').textContent = 'Te respondemos con el valor y el plazo antes de empezar.';
+    }
+
+    // Plazos de los servicios elegidos
+    const filas = elegidos.flatMap(sv => PLAZOS[sv.id] || []);
+    $('pp-plazos').hidden = !filas.length;
+    $('pp-lista-plazos').innerHTML = filas.map(([doc, plazo]) => '<li><b>' + esc(doc) + ':</b> ' + esc(plazo) + '</li>').join('');
+    $('pp-whatsapp').href = 'https://wa.me/' + NUMERO_WHATSAPP + '?text=' + encodeURIComponent(mensaje);
+    $('form-papeles').hidden = true;
+    $('pp-resumen').hidden = false;
+    $('pp-resumen').scrollIntoView({behavior:'smooth'});
+  });
+
+  // Fojas, número y año: solo números, y al completar el año salta al siguiente campo
+  ['pp-fojas','pp-numero','pp-anio'].forEach(id => $(id).addEventListener('input', () => {
+    $(id).value = $(id).value.replace(/\D/g, '');
+  }));
+  $('pp-anio').addEventListener('input', () => { if ($('pp-anio').value.length === 4) $('pp-nombre').focus(); });
+  $('pp-editar').addEventListener('click', () => { $('pp-resumen').hidden = true; $('form-papeles').hidden = false; });
+  mostrarEntidades();
+  mostrarPantalla();
+
+  // Enlace general de WhatsApp en Contacto
+  $('whatsapp-inicio').href = 'https://wa.me/' + NUMERO_WHATSAPP;
+  $('whatsapp-ds49').href = 'https://wa.me/' + NUMERO_WHATSAPP + '?text=' + encodeURIComponent('Hola Vende Fácil, tengo Subsidio DS49 y quiero que evalúen mi caso.');
+
+  // ---------- Llenar la lista de comunas ----------
+  $('comuna').insertAdjacentHTML('beforeend', comunas.map(c => '<option>' + c + '</option>').join(''));
+
+  // Al elegir la comuna, se muestra su Conservador
+  function mostrarConservador(){
+    const clave = COMUNA_CBR[$('comuna').value];
+    if (!clave) { $('tu-cbr').hidden = true; return; }
+    const cbr = CONSERVADORES[clave];
+    $('tu-cbr-nombre').textContent = 'Conservador de Bienes Raíces de ' + cbr.nombre;
+    $('tu-cbr-link').href = cbr.web;
+    $('tu-cbr-nota').hidden = clave !== 'pac';
+    $('tu-cbr').hidden = false;
+  }
+  $('comuna').addEventListener('change', mostrarConservador);
+
+  // ---------- Precio con puntos de miles mientras escribes ----------
+  $('precio').addEventListener('input', () => {
+    const solo = $('precio').value.replace(/\D/g, '');
+    $('precio').value = solo ? Number(solo).toLocaleString('es-CL') : '';
+  });
+
+  // ---------- Convertidor de UF a pesos ----------
+  $('conv-nota').textContent = 'Calculado con 1 UF = $' + VALOR_UF.toLocaleString('es-CL') + ' (' + FECHA_UF + '). Es aproximado.';
+  let pesosConvertidos = 0;
+  $('uf').addEventListener('input', () => {
+    // En Chile se escribe 1.100,5: quitamos puntos y cambiamos la coma por punto
+    const uf = parseFloat($('uf').value.replace(/\./g, '').replace(',', '.'));
+    if (uf > 0){
+      pesosConvertidos = Math.round(uf * VALOR_UF);
+      $('conv-resultado').textContent = '≈ $' + pesosConvertidos.toLocaleString('es-CL');
+      $('usar-precio').disabled = false;
+    } else {
+      pesosConvertidos = 0;
+      $('conv-resultado').textContent = 'Escribe el monto en UF.';
+      $('usar-precio').disabled = true;
+    }
+  });
+  $('usar-precio').addEventListener('click', () => {
+    $('precio').value = pesosConvertidos.toLocaleString('es-CL');
+    $('precio').classList.remove('invalido');
+    guardarBorrador();
+    $('precio').focus();
+  });
+
+  // ---------- Fotos: mostrar miniaturas ----------
+  $('fotos').addEventListener('change', () => {
+    const archivos = [...$('fotos').files].slice(0, 10);
+    $('miniaturas').innerHTML = '';
+    archivos.forEach(f => {
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(f);
+      img.alt = 'Foto de la propiedad';
+      $('miniaturas').appendChild(img);
+    });
+  });
+
+  // ---------- Guardar borrador en este teléfono ----------
+  const CLAVE = 'vendefacil-borrador';
+  const form = $('formulario');
+  function guardarBorrador(){
+    const datos = {};
+    new FormData(form).forEach((v, k) => { datos[k] = datos[k] ? [].concat(datos[k], v) : v; });
+    try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch(e) {}
+  }
+  function cargarBorrador(){
+    let datos;
+    try { datos = JSON.parse(localStorage.getItem(CLAVE) || '{}'); } catch(e) { return; }
+    Object.entries(datos).forEach(([k, v]) => {
+      const valores = [].concat(v);
+      form.querySelectorAll('[name="' + k + '"]').forEach(el => {
+        if (el.type === 'radio' || el.type === 'checkbox') el.checked = valores.includes(el.value);
+        else el.value = valores[0];
+      });
+    });
+  }
+  cargarBorrador();
+  mostrarConservador();
+  form.addEventListener('input', guardarBorrador);
+  form.addEventListener('change', guardarBorrador);
+
+  // ---------- Revisar campos obligatorios ----------
+  function revisar(){
+    const faltan = [];
+    form.querySelectorAll('.invalido').forEach(el => el.classList.remove('invalido'));
+    const exigir = (id, nombre) => { if (!$(id).value.trim()) { faltan.push(nombre); $(id).classList.add('invalido'); } };
+    exigir('nombre', 'nombre');
+    exigir('telefono', 'teléfono');
+    if (!form.querySelector('[name=tipo]:checked')) faltan.push('tipo de propiedad');
+    exigir('comuna', 'comuna');
+    exigir('precio', 'precio');
+    return faltan;
+  }
+
+  // ---------- Al enviar: armar el resumen ----------
+  form.addEventListener('submit', e => {
+    e.preventDefault(); // la página no se recarga
+    const faltan = revisar();
+    if (faltan.length){
+      $('errores').textContent = 'Falta completar: ' + faltan.join(', ') + '.';
+      $('errores').hidden = false;
+      return;
+    }
+    $('errores').hidden = true;
+
+    const v = id => $(id).value.trim();
+    const tipo = form.querySelector('[name=tipo]:checked').value;
+    const servicios = [...form.querySelectorAll('[name=servicio]:checked')].map(c => c.value);
+    const precio = '$' + v('precio');
+    const fotos = $('fotos').files.length;
+
+    // Cada línea solo aparece si tiene datos
+    const lineas = [
+      'Nombre: ' + v('nombre'),
+      'Teléfono: ' + v('telefono'),
+      'Tipo: ' + tipo,
+      'Comuna: ' + v('comuna'),
+      v('direccion') && 'Dirección: ' + v('direccion'),
+      'Precio: ' + precio,
+      (v('terreno') || v('construido')) && 'Superficie: ' + (v('terreno') || '–') + ' m² totales / ' + (v('construido') || '–') + ' m² útiles',
+      (v('dormitorios') || v('banos')) && 'Dormitorios: ' + (v('dormitorios') || '–') + ' · Baños: ' + (v('banos') || '–'),
+      servicios.length && 'Servicios: ' + servicios.join(', '),
+      v('comentarios') && 'Comentarios: ' + v('comentarios'),
+      fotos && 'Fotos: tengo ' + fotos + ', te las envío por aquí.'
+    ].filter(l => typeof l === 'string' && l !== ''); // quita las líneas vacías
+
+    const mensaje = 'Hola Vende Fácil, quiero publicar mi propiedad:\n\n' + lineas.join('\n');
+    $('texto-resumen').textContent = mensaje;
+    $('enviar-whatsapp').href = 'https://wa.me/' + NUMERO_WHATSAPP + '?text=' + encodeURIComponent(mensaje);
+    form.hidden = true;
+    $('resumen').hidden = false;
+    $('resumen').scrollIntoView({behavior:'smooth'});
+  });
+
+  // Volver a editar
+  $('editar').addEventListener('click', () => { $('resumen').hidden = true; form.hidden = false; });
+
+  // Copiar el resumen
+  $('copiar').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('texto-resumen').textContent); $('copiar').textContent = '¡Copiado!'; }
+    catch(e) { $('copiar').textContent = 'No se pudo copiar: selecciona el texto'; }
+    setTimeout(() => $('copiar').textContent = 'Copiar resumen', 2500);
+  });
+}
+</script>
+</body>
+</html>
