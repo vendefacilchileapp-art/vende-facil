@@ -11,6 +11,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vende Fácil</title>
+<!-- App instalable (PWA): nombre, ícono y color de la app -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#16346b">
+<link rel="icon" type="image/png" sizes="192x192" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vende Fácil">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
 
 <!-- ========== 2) CSS: EL ESTILO ========== -->
@@ -1923,6 +1930,11 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
   $('pp-anio').addEventListener('input', () => { if ($('pp-anio').value.length === 4) $('pp-nombre').focus(); });
   $('pp-editar').addEventListener('click', () => { $('pp-resumen').hidden = true; $('form-papeles').hidden = false; });
   mostrarEntidades();
+
+  // Registrar el service worker para que la app se pueda instalar (solo funciona en el sitio publicado)
+  if ('serviceWorker' in navigator) {
+    try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch(e) {}
+  }
   mostrarPantalla();
 
   // Enlace general de WhatsApp en Contacto

@@ -1,0 +1,17 @@
+{
+  "name": "Vende Fácil",
+  "short_name": "Vende Fácil",
+  "description": "Vende o compra tu casa sin enredos. Papeles claros y ayuda en cada paso, en el Gran Santiago.",
+  "lang": "es-CL",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#16346b",
+  "theme_color": "#16346b",
+  "icons": [
+    {"src": "iconos/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "iconos/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "iconos/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
