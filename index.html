@@ -197,6 +197,21 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amarillo
 .doc small{color:var(--suave);font-size:14px}
 .doc:has(input:checked){border-color:var(--azul);background:var(--tarjeta)}
 
+/* ---- MAPA ---- */
+.vistas{display:flex;background:var(--tarjeta);border-radius:30px;padding:4px;margin-top:22px;max-width:320px}
+.vista{flex:1;border:0;background:none;font:inherit;font-weight:700;min-height:44px;border-radius:26px;cursor:pointer;color:inherit}
+.vista.activa{background:var(--azul);color:#fff}
+#caja-mapa{display:grid;gap:10px;margin-top:16px}
+#mapa{height:min(70vh,560px);border-radius:16px;overflow:hidden;background:var(--tarjeta);z-index:0}
+.capas{display:flex;flex-wrap:wrap;gap:8px}
+.capa{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:20px;border:2px solid var(--borde);background:var(--fondo);color:inherit;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.capa i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.capa.on{border-color:currentColor;background:var(--tarjeta)}
+.precio-pin{background:var(--azul);color:#fff;font:700 13px 'Nunito',sans-serif;padding:4px 8px;border-radius:14px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.35);border:2px solid #fff;text-align:center}
+.precio-pin.rojo{background:#d32f2f}
+.leaflet-popup-content{font-family:'Nunito',sans-serif;font-size:15px}
+.leaflet-popup-content a{color:#16346b;font-weight:700}
+
 /* ---- ¿QUÉ HAY CERCA? ---- */
 .cerca{border:2px solid var(--borde);border-radius:12px;padding:0 12px;background:var(--fondo)}
 .cerca summary{cursor:pointer;font-weight:700;min-height:46px;display:flex;align-items:center}
@@ -528,6 +543,19 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     <p data-texto="ds49Texto">El DS49 se revisa caso a caso: la vivienda pasa por una oficina técnica y un estudio previo, y la escritura demora más. Escríbenos y evaluamos tu caso.</p>
     <a class="whatsapp" id="whatsapp-ds49" href="#" data-texto="ds49Boton">Evaluar mi caso DS49</a>
   </div>
+  <!-- Ver como lista o como mapa -->
+  <div class="vistas" role="tablist">
+    <button type="button" class="vista activa" data-vista="lista" data-texto="vLista">Lista</button>
+    <button type="button" class="vista" data-vista="mapa" data-texto="vMapa">Mapa</button>
+  </div>
+  <div id="caja-mapa" hidden>
+    <span class="grupo-titulo" data-texto="mCapas">Mostrar en el mapa</span>
+    <div class="capas" id="capas"></div>
+    <p class="ayuda" id="mapa-estado" aria-live="polite"></p>
+    <div id="mapa"></div>
+    <p class="ayuda" data-texto="mCirculo">Toca una casa: el círculo muestra lo que está a unos 10 minutos caminando (800 m).</p>
+    <p class="nota" data-texto="mFuente">Servicios: © colaboradores de OpenStreetMap. Pueden faltar algunos lugares.</p>
+  </div>
   <p class="contador" id="contador" aria-live="polite"></p>
   <div class="lista" id="lista"></div>
   <div class="vacio" id="vacio" hidden>
@@ -832,7 +860,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
       ds49Texto:'El DS49 se revisa caso a caso: la vivienda pasa por una oficina técnica y un estudio previo, y la escritura demora más. Escríbenos y evaluamos tu caso.', ds49Boton:'Evaluar mi caso DS49',
       tramoTitulo:'Tu tramo del Subsidio DS1', tramo:'Tramo', hasta:'hasta',
       eligeTramo:'Elige tu tramo para ver solo las casas que te alcanzan.', ds19Nota:'El DS19 solo sirve para proyectos nuevos.',
-      sirve:'Sirve para:', cerca:'¿Qué hay cerca?', cercaNota:'Se abre Google Maps con lo más cercano a la propiedad.', tEfectivo:'Efectivo', tCredito:'Crédito', nuevo:'Proyecto nuevo', conProblemas:'Con problemas:',
+      sirve:'Sirve para:', cerca:'¿Qué hay cerca?', vLista:'Lista', vMapa:'Mapa', mCapas:'Mostrar en el mapa', mCirculo:'Toca una casa: el círculo muestra lo que está a unos 10 minutos caminando (800 m).', mFuente:'Servicios: © colaboradores de OpenStreetMap. Pueden faltar algunos lugares.', mAcercate:'Acércate más en el mapa para ver los servicios.', mCargando:'Cargando servicios…', mError:'No se pudieron cargar los servicios. Intenta de nuevo en un rato.', mNoDisponible:'El mapa funciona en la página publicada: vendefacilchileapp-art.github.io/vende-facil', mVer:'Ver en la lista', cercaNota:'Se abre Google Maps con lo más cercano a la propiedad.', tEfectivo:'Efectivo', tCredito:'Crédito', nuevo:'Proyecto nuevo', conProblemas:'Con problemas:',
       encontradas:n => n === 1 ? '1 casa encontrada' : n + ' casas encontradas',
       Casa:'Casa', Departamento:'Departamento', dorm:'dorm.', banos:'baños', utiles:'m² útiles',
       acepta:'Acepta subsidio', visitar:'Quiero visitarla',
@@ -875,7 +903,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
       ds49Texto:'Nou egzamine DS49 ka pa ka: kay la dwe pase nan yon biwo teknik ak yon etid anvan, epi siyati a pran plis tan. Ekri nou pou nou egzamine ka ou.', ds49Boton:'Egzamine ka DS49 mwen',
       tramoTitulo:'Tranch ou nan Sibvansyon DS1', tramo:'Tranch', hasta:'jiska',
       eligeTramo:'Chwazi tranch ou pou w wè sèlman kay ou ka achte.', ds19Nota:'DS19 sèlman pou nouvo pwojè.',
-      sirve:'Bon pou:', cerca:'Kisa ki toupre?', cercaNota:'Google Maps ap louvri ak sa ki pi pre kay la.', tEfectivo:'Kach', tCredito:'Kredi', nuevo:'Nouvo pwojè', conProblemas:'Gen pwoblèm:',
+      sirve:'Bon pou:', cerca:'Kisa ki toupre?', vLista:'Lis', vMapa:'Kat', mCapas:'Montre sou kat la', mCirculo:'Peze sou yon kay: sèk la montre sa ki anviwon 10 minit a pye (800 m).', mFuente:'Sèvis: © kontribitè OpenStreetMap. Kèk kote ka manke.', mAcercate:'Pwoche kat la plis pou w wè sèvis yo.', mCargando:'N ap chaje sèvis yo…', mError:'Nou pa t ka chaje sèvis yo. Eseye ankò pita.', mNoDisponible:'Kat la mache sou paj ki pibliye a: vendefacilchileapp-art.github.io/vende-facil', mVer:'Wè l nan lis la', cercaNota:'Google Maps ap louvri ak sa ki pi pre kay la.', tEfectivo:'Kach', tCredito:'Kredi', nuevo:'Nouvo pwojè', conProblemas:'Gen pwoblèm:',
       encontradas:n => n + ' kay jwenn',
       Casa:'Kay', Departamento:'Apatman', dorm:'chanm', banos:'twalèt', utiles:'m² itil',
       acepta:'Aksepte sibvansyon', visitar:'Mwen vle vizite l',
@@ -938,6 +966,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     mostrarPreguntas();
     if (casoActual && !$('pantalla-caso').hidden) prepararCaso(casoActual);
     mostrarEntidades();
+    if (!$('caja-mapa').hidden) { dibujarBotonesCapas(); dibujarCasasEnMapa(false); }
   }
   document.querySelectorAll('[data-idioma]').forEach(b => b.addEventListener('click', () => cambiarIdioma(b.dataset.idioma)));
 
@@ -1105,16 +1134,17 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
   //   nuevo: true si es de un proyecto nuevo DS19
   //   problema: si tiene un problema, se escribe aquí y la tarjeta se marca en rojo
   // El programa calcula SOLO qué combinaciones sirven, según estos datos y el precio.
+  //   lat, lng: ubicación en el mapa (en Google Maps: mantén presionada la casa y copia los dos números)
   const propiedades = [
-    {codigo:'VF-001', tipo:'Casa', comuna:'Puente Alto', sector:'Bajos de Mena', precio:38000000, utiles:52, dorm:3, banos:1, credito:true, subsidio:true},
-    {codigo:'VF-002', tipo:'Casa', comuna:'San Bernardo', sector:'Cerca de la plaza', precio:58000000, utiles:60, dorm:3, banos:1, credito:true, subsidio:true},
-    {codigo:'VF-003', tipo:'Departamento', comuna:'Quilicura', sector:'Cerca de Av. Matta', precio:45000000, utiles:48, dorm:2, banos:1, credito:true, subsidio:true},
-    {codigo:'VF-004', tipo:'Casa', comuna:'La Pintana', sector:'El Castillo', precio:36000000, utiles:45, dorm:2, banos:1, credito:false, subsidio:false,
+    {codigo:'VF-001', lat:-33.6097, lng:-70.604, tipo:'Casa', comuna:'Puente Alto', sector:'Bajos de Mena', precio:38000000, utiles:52, dorm:3, banos:1, credito:true, subsidio:true},
+    {codigo:'VF-002', lat:-33.5925, lng:-70.6996, tipo:'Casa', comuna:'San Bernardo', sector:'Cerca de la plaza', precio:58000000, utiles:60, dorm:3, banos:1, credito:true, subsidio:true},
+    {codigo:'VF-003', lat:-33.3597, lng:-70.731, tipo:'Departamento', comuna:'Quilicura', sector:'Cerca de Av. Matta', precio:45000000, utiles:48, dorm:2, banos:1, credito:true, subsidio:true},
+    {codigo:'VF-004', lat:-33.6305, lng:-70.638, tipo:'Casa', comuna:'La Pintana', sector:'El Castillo', precio:36000000, utiles:45, dorm:2, banos:1, credito:false, subsidio:false,
      problema:{es:'Posesión efectiva pendiente', ht:'Papye eritaj la poko fini'}},
-    {codigo:'VF-005', tipo:'Departamento', comuna:'Estación Central', sector:'Cerca del metro', precio:75000000, utiles:50, dorm:2, banos:2, credito:true, subsidio:true},
-    {codigo:'VF-006', tipo:'Casa', comuna:'Lo Espejo', sector:'Villa Las Dunas', precio:70000000, utiles:85, dorm:4, banos:2, credito:false, subsidio:false,
+    {codigo:'VF-005', lat:-33.452, lng:-70.6795, tipo:'Departamento', comuna:'Estación Central', sector:'Cerca del metro', precio:75000000, utiles:50, dorm:2, banos:2, credito:true, subsidio:true},
+    {codigo:'VF-006', lat:-33.518, lng:-70.693, tipo:'Casa', comuna:'Lo Espejo', sector:'Villa Las Dunas', precio:70000000, utiles:85, dorm:4, banos:2, credito:false, subsidio:false,
      problema:{es:'Deuda de contribuciones', ht:'Dèt kontribisyon'}},
-    {codigo:'VF-007', tipo:'Departamento', comuna:'Quilicura', sector:'Proyecto nuevo', precio:62000000, utiles:55, dorm:3, banos:2, credito:true, subsidio:true, nuevo:true}
+    {codigo:'VF-007', lat:-33.3655, lng:-70.724, tipo:'Departamento', comuna:'Quilicura', sector:'Proyecto nuevo', precio:62000000, utiles:55, dorm:3, banos:2, credito:true, subsidio:true, nuevo:true}
   ];
 
   // Para escribir textos de forma segura dentro del HTML
@@ -1198,6 +1228,135 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
   ];
   const linkCerca = (p, c) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.q + ' cerca de ' + p.sector + ', ' + p.comuna + ', Santiago, Chile');
 
+
+  // ================= MAPA DE PROPIEDADES Y SERVICIOS =================
+  // Usa Leaflet (librería gratis de mapas), calles de OpenStreetMap y servicios desde Overpass (datos de OpenStreetMap).
+  // Cada capa: qué buscar en OpenStreetMap y de qué color se pinta.
+  const CAPAS = [
+    {id:'metro',  c:'#d32f2f', on:true,  osm:'nwr["railway"="station"]["station"="subway"]', ...CERCA[0]},
+    {id:'micro',  c:'#f57c00', on:false, osm:'node["highway"="bus_stop"]', ...CERCA[1]},
+    {id:'cesfam', c:'#2e7d32', on:true,  osm:'nwr["name"~"CESFAM|Cesfam|CESCOF|SAPU|SAR"]', ...CERCA[2]},
+    {id:'hosp',   c:'#c2185b', on:false, osm:'nwr["amenity"="hospital"]', ...CERCA[3]},
+    {id:'escuela',c:'#1565c0', on:false, osm:'nwr["amenity"="school"]', ...CERCA[4]},
+    {id:'univ',   c:'#6a1b9a', on:false, osm:'nwr["amenity"~"university|college"]', ...CERCA[5]},
+    {id:'super',  c:'#00838f', on:true,  osm:'nwr["shop"="supermarket"]', ...CERCA[6]},
+    {id:'feria',  c:'#8d6e63', on:false, osm:'nwr["amenity"="marketplace"]', ...CERCA[7]},
+    {id:'mall',   c:'#455a64', on:false, osm:'nwr["shop"="mall"]', ...CERCA[8]}
+  ];
+  let mapa = null, capaCasas = null, circulo = null;
+  const capasMapa = {};       // dibujos de cada capa de servicios
+  const cacheServicios = {};  // para no pedir dos veces lo mismo
+
+  // Botones Lista / Mapa
+  document.querySelectorAll('[data-vista]').forEach(b => b.addEventListener('click', () => {
+    const esMapa = b.dataset.vista === 'mapa';
+    document.querySelectorAll('[data-vista]').forEach(x => x.classList.toggle('activa', x === b));
+    $('caja-mapa').hidden = !esMapa;
+    $('lista').hidden = esMapa;
+    if (esMapa) { abrirMapa(); $('mapa').scrollIntoView({behavior:'smooth', block:'center'}); }
+  }));
+
+  // Botones de capas
+  function dibujarBotonesCapas(){
+    $('capas').innerHTML = CAPAS.map(k =>
+      '<button type="button" class="capa' + (k.on ? ' on' : '') + '" data-capa="' + k.id + '" style="color:' + k.c + '"><i style="background:' + k.c + '"></i><span style="color:var(--texto)">' + esc(k[idioma]) + '</span></button>'
+    ).join('');
+  }
+  $('capas').addEventListener('click', e => {
+    const b = e.target.closest('[data-capa]'); if (!b) return;
+    const k = CAPAS.find(x => x.id === b.dataset.capa);
+    k.on = !k.on; b.classList.toggle('on', k.on);
+    cargarServicios();
+  });
+
+  // Carga Leaflet solo cuando se abre el mapa (así la app abre rápido)
+  function cargarLeaflet(){
+    return new Promise((ok, falla) => {
+      if (window.L) return ok();
+      const css = document.createElement('link');
+      css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      document.head.appendChild(css);
+      const js = document.createElement('script');
+      js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+      js.onload = ok; js.onerror = falla;
+      document.head.appendChild(js);
+    });
+  }
+
+  function abrirMapa(){
+    dibujarBotonesCapas();
+    cargarLeaflet().then(() => {
+      if (!mapa){
+        mapa = L.map('mapa', {zoomControl:true}).setView([-33.48, -70.66], 11);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(mapa);
+        capaCasas = L.layerGroup().addTo(mapa);
+        mapa.on('moveend', () => { clearTimeout(abrirMapa.t); abrirMapa.t = setTimeout(cargarServicios, 400); });
+      }
+      setTimeout(() => mapa.invalidateSize(), 50);
+      dibujarCasasEnMapa(true);
+      cargarServicios();
+    }).catch(() => { $('mapa-estado').textContent = textos[idioma].mNoDisponible; });
+  }
+
+  // Dibuja las propiedades filtradas como globos con su precio
+  function dibujarCasasEnMapa(encuadrar){
+    if (!mapa) return;
+    const t = textos[idioma];
+    capaCasas.clearLayers();
+    const visibles = propiedadesFiltradas.filter(p => p.lat && p.lng);
+    visibles.forEach(p => {
+      const icono = L.divIcon({className:'', html:'<div class="precio-pin' + (p.problema ? ' rojo' : '') + '">$' + Math.round(p.precio / 1e6) + ' mill.</div>', iconSize:[80, 28], iconAnchor:[40, 14]});
+      L.marker([p.lat, p.lng], {icon:icono}).addTo(capaCasas)
+        .bindPopup('<b>' + esc(t[p.tipo]) + ' · ' + esc(p.comuna) + '</b><br>' + pesos(p.precio) + '<br>' + p.dorm + ' ' + esc(t.dorm) + ' · ' + p.banos + ' ' + esc(t.banos) + '<br><small>' + esc(p.codigo) + '</small>')
+        .on('click', () => {
+          if (circulo) circulo.remove();
+          circulo = L.circle([p.lat, p.lng], {radius:800, color:'#16346b', weight:2, fillColor:'#ffc845', fillOpacity:.15}).addTo(mapa);
+          mapa.setView([p.lat, p.lng], 15);
+        });
+    });
+    if (encuadrar && visibles.length) mapa.fitBounds(visibles.map(p => [p.lat, p.lng]), {padding:[40, 40], maxZoom:15});
+  }
+
+  // Pide a OpenStreetMap (Overpass) los servicios de las capas encendidas en la zona visible
+  async function cargarServicios(){
+    if (!mapa) return;
+    const t = textos[idioma];
+    const activas = CAPAS.filter(k => k.on);
+    CAPAS.forEach(k => { if (!k.on && capasMapa[k.id]) { capasMapa[k.id].remove(); delete capasMapa[k.id]; } });
+    if (!activas.length) { $('mapa-estado').textContent = ''; return; }
+    if (mapa.getZoom() < 14) { $('mapa-estado').textContent = t.mAcercate; activas.forEach(k => { if (capasMapa[k.id]) { capasMapa[k.id].remove(); delete capasMapa[k.id]; } }); return; }
+    const b = mapa.getBounds();
+    const caja = [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].map(n => n.toFixed(3)).join(',');
+    $('mapa-estado').textContent = t.mCargando;
+    try {
+      for (const k of activas){
+        const clave = k.id + '|' + caja;
+        if (!cacheServicios[clave]){
+          const consulta = '[out:json][timeout:25];(' + k.osm + '(' + caja + '););out center 300;';
+          const r = await fetch('https://overpass-api.de/api/interpreter', {method:'POST', body:'data=' + encodeURIComponent(consulta), headers:{'Content-Type':'application/x-www-form-urlencoded'}});
+          if (!r.ok) throw new Error('overpass ' + r.status);
+          cacheServicios[clave] = (await r.json()).elements;
+        }
+        if (capasMapa[k.id]) capasMapa[k.id].remove();
+        const grupo = L.layerGroup();
+        cacheServicios[clave].forEach(el => {
+          const lat = el.lat || (el.center && el.center.lat), lon = el.lon || (el.center && el.center.lon);
+          if (!lat || !lon) return;
+          const nombre = (el.tags && el.tags.name) || k[idioma];
+          L.circleMarker([lat, lon], {radius:7, color:'#fff', weight:2, fillColor:k.c, fillOpacity:1})
+            .bindPopup('<b>' + esc(nombre) + '</b><br><small>' + esc(k[idioma]) + '</small>').addTo(grupo);
+        });
+        capasMapa[k.id] = grupo.addTo(mapa);
+      }
+      $('mapa-estado').textContent = '';
+    } catch(e) {
+      $('mapa-estado').textContent = t.mError;
+    }
+  }
+
+  let propiedadesFiltradas = [];
   // Aplicar filtros y dibujar las tarjetas
   function mostrarPropiedades(){
     const t = textos[idioma];
@@ -1219,7 +1378,9 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     // DS49: en vez de la lista, se muestra el aviso para evaluar el caso
     const esDS49 = combo === 'ds49';
     $('caja-ds49').hidden = !esDS49;
-    $('lista').hidden = $('contador').hidden = esDS49;
+    const enMapa = !$('caja-mapa').hidden;
+    $('lista').hidden = esDS49 || enMapa;
+    $('contador').hidden = esDS49;
     if (esDS49) { $('vacio').hidden = true; return; }
 
     const lista = propiedades.filter(p =>
@@ -1228,6 +1389,8 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
       sirve(p, combo, conDS1 ? tramo : '')
     );
 
+    propiedadesFiltradas = lista;
+    dibujarCasasEnMapa(false);
     $('contador').textContent = t.encontradas(lista.length);
     $('vacio').hidden = lista.length > 0;
     $('lista').innerHTML = lista.map(p => {
