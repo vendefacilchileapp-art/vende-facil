@@ -1947,7 +1947,8 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
   //    Vacío ('') = todavía no hay pago en línea: se paga después de cotizar por WhatsApp.
   // Por ahora es un solo link de Mercado Pago donde el cliente escribe el monto (la app le muestra cuánto).
   const LINK_MP = 'https://link.mercadopago.cl/vendefacil';
-  const LINKS_PAGO = {municipal:LINK_MP, completa:LINK_MP, tasacion:LINK_MP};
+  // Links con monto fijo por servicio. Si un servicio usa LINK_MP, el cliente escribe el monto.
+  const LINKS_PAGO = {municipal:LINK_MP, completa:'https://mpago.li/2S1zNuM', tasacion:LINK_MP};
 
   // ⚠️ PLAZOS ESTIMADOS (días hábiles). Ajústalos según tu experiencia real.
   const PLAZOS = {
@@ -2063,12 +2064,17 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     const conPago = ['completa', 'municipal', 'tasacion'].map(id => elegidos.find(sv => sv.id === id)).find(Boolean);
     $('pp-pago').hidden = !conPago;
     if (conPago){
-      const link = LINKS_PAGO[conPago.id];
+      // Si pide un solo servicio con precio, usa su link; si pide varios, el link de monto libre
+      const conPrecio = elegidos.filter(sv => PRECIOS[sv.id]);
+      const link = conPrecio.length === 1 ? LINKS_PAGO[conPago.id] : LINK_MP;
+      const montoLibre = link === LINK_MP;
       $('pp-link-pago').hidden = !link;
       if (link) $('pp-link-pago').href = link;
       $('pp-monto').textContent = pesos(total);
       $('pp-pago-nota').textContent = link
-        ? 'Se abre Mercado Pago. Escribe el monto exacto (' + pesos(total) + '), paga con tarjeta o saldo y guarda el comprobante.'
+        ? (montoLibre
+            ? 'Se abre Mercado Pago. Escribe el monto exacto (' + pesos(total) + '), paga y guarda el comprobante.'
+            : 'Se abre Mercado Pago con el monto ya cargado. Paga y guarda el comprobante.')
         : 'El pago en línea estará disponible pronto. Por ahora te enviamos los datos de pago por WhatsApp.';
       $('pp-nota-envio').textContent = 'Empezamos los trámites apenas confirmemos tu pago.';
     } else {
