@@ -247,6 +247,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amarillo
 .chips-cerca a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:20px;background:var(--azul);color:#fff;text-decoration:none;font-size:14px;font-weight:700}
 .cerca .ayuda{display:block;padding-bottom:12px}
 
+/* ---- INSTALAR APP ---- */
+.instalar{margin-top:14px;display:grid;gap:8px;max-width:420px}
+.btn-instalar{display:inline-flex;align-items:center;justify-content:center;gap:10px;justify-self:start;min-height:48px;padding:0 20px;border-radius:26px;border:0;background:#fff;color:#16346b;font:inherit;font-weight:900;font-size:17px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.btn-instalar:focus-visible{outline:3px solid var(--amarillo);outline-offset:3px}
+.instalar-pasos{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 14px;font-size:15px}
+
 /* ---- INFORME VENDE FÁCIL ---- */
 .destacado{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;background:var(--azul);color:#fff;text-decoration:none}
 .destacado strong{display:block;font-size:19px;color:var(--amarillo)}
@@ -342,6 +348,14 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
   <h1 data-texto="titulo">Vende o compra tu casa sin enredos</h1>
   <p class="sub" data-texto="sub">Papeles claros y ayuda en cada paso.</p>
   <div class="etiquetas"><span class="tope" data-texto="zona">Solo Gran Santiago</span></div>
+  <!-- Botón para instalar la app en el celular (se oculta si ya está instalada) -->
+  <div class="instalar" id="instalar-caja" hidden>
+    <button type="button" class="btn-instalar" id="btn-instalar">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+      <span data-texto="instalar">Descargar la app</span>
+    </button>
+    <div class="instalar-pasos" id="instalar-pasos" hidden></div>
+  </div>
 
   <svg class="dibujo" viewBox="0 0 420 220" role="img" aria-label="Casa con la puerta abierta y una llave">
     <ellipse cx="210" cy="214" rx="190" ry="10" fill="#0c2250"/>
@@ -1033,6 +1047,10 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     es:{
       titulo:'Vende o compra tu casa sin enredos', sub:'Papeles claros y ayuda en cada paso.',
       zona:'Solo Gran Santiago',
+      instalar:'Descargar la app',
+      instIos:'En iPhone: toca el botón Compartir (el cuadrado con la flecha hacia arriba) y luego "Agregar a inicio".',
+      instAndroid:'Toca los tres puntitos ⋮ arriba a la derecha de Chrome y luego "Instalar app" o "Agregar a la pantalla principal".',
+      instListo:'¡Listo! Busca el ícono de Vende Fácil en tu celular.',
       vender:'Quiero vender', venderSub:'Publica gratis y te ayudamos con los trámites',
       comprar:'Quiero comprar', comprarSub:'Busca casas y agenda una visita',
       consultas:'¿Tienes dudas? Pregúntanos', pronto:'Esta pantalla la construimos en una próxima lección.',
@@ -1077,6 +1095,10 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     ht:{
       titulo:'Vann oswa achte kay ou san tèt chaje', sub:'Papye ki klè ak èd nan chak etap.',
       zona:'Sèlman Gran Santiago',
+      instalar:'Telechaje app la',
+      instIos:'Sou iPhone: peze bouton Pataje a (kare ak flèch anlè a) epi "Ajoute sou ekran dakèy".',
+      instAndroid:'Peze twa pwen ⋮ anwo adwat nan Chrome epi "Enstale app" oswa "Ajoute sou ekran prensipal".',
+      instListo:'Fini! Chèche ikòn Vende Fácil la sou telefòn ou.',
       vender:'Mwen vle vann', venderSub:'Pibliye gratis, n ap ede w ak demach yo',
       comprar:'Mwen vle achte', comprarSub:'Chèche kay epi pran randevou pou vizite',
       consultas:'Ou gen kesyon? Mande nou', pronto:'N ap fè paj sa a nan yon pwochen leson.',
@@ -1158,6 +1180,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     });
     document.querySelectorAll('[data-idioma]').forEach(b => b.classList.toggle('activo', b.dataset.idioma === nuevo));
     $('aviso').hidden = true;
+    $('instalar-pasos').hidden = true;
     llenarComunasFiltro();
     llenarPagosFiltro();
     mostrarPropiedades();
@@ -1930,6 +1953,29 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
   $('pp-anio').addEventListener('input', () => { if ($('pp-anio').value.length === 4) $('pp-nombre').focus(); });
   $('pp-editar').addEventListener('click', () => { $('pp-resumen').hidden = true; $('form-papeles').hidden = false; });
   mostrarEntidades();
+
+
+  // ---------- Botón "Descargar la app" ----------
+  // Chrome (Android) avisa con "beforeinstallprompt" que se puede instalar: guardamos ese aviso para usarlo al tocar el botón.
+  // En iPhone no existe ese aviso, así que mostramos los pasos para agregarla a inicio.
+  let avisoInstalar = null;
+  const yaInstalada = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  if (!yaInstalada()) $('instalar-caja').hidden = false;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); avisoInstalar = e; if (!yaInstalada()) $('instalar-caja').hidden = false; });
+  window.addEventListener('appinstalled', () => { $('instalar-caja').hidden = true; });
+  $('btn-instalar').addEventListener('click', async () => {
+    const t = textos[idioma];
+    if (avisoInstalar) {
+      avisoInstalar.prompt();
+      const r = await avisoInstalar.userChoice;
+      avisoInstalar = null;
+      if (r.outcome === 'accepted') { $('instalar-pasos').textContent = t.instListo; $('instalar-pasos').hidden = false; }
+      return;
+    }
+    const esIphone = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    $('instalar-pasos').textContent = esIphone ? t.instIos : t.instAndroid;
+    $('instalar-pasos').hidden = false;
+  });
 
   // Registrar el service worker para que la app se pueda instalar (solo funciona en el sitio publicado)
   if ('serviceWorker' in navigator) {
