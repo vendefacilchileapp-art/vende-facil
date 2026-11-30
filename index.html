@@ -163,6 +163,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amarillo
 .etq-pagos span{font-size:13px;font-weight:700;padding:3px 9px;border-radius:14px;background:var(--fondo);border:1px solid var(--borde)}
 /* Propiedad con problemas: marcada en rojo */
 .prop.problema{outline:3px solid #d32f2f;outline-offset:-3px}
+.ventas-sector{background:#eef6ff;border:1px solid #cfe2ff;border-radius:12px;padding:8px 12px;font-size:14px;display:flex;flex-direction:column;gap:4px}
+.vs-rango{font-size:16px;font-weight:700}
+.vs-pos{align-self:flex-start;font-size:13px;font-weight:700;padding:3px 9px;border-radius:14px}
+.vs-dentro{background:#e3f4e6;color:#1b6e2d}.vs-bajo{background:#e3f4e6;color:#1b6e2d}.vs-sobre{background:#fff1dc;color:#9a5a00}
 .alerta{display:flex;gap:8px;align-items:flex-start;background:#d32f2f;color:#fff;font-weight:700;font-size:14px;padding:8px 12px;border-radius:12px}
 .contador{font-weight:900;font-size:18px;margin:22px 0 12px}
 .lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
@@ -1076,7 +1080,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
       ds49Texto:'El DS49 se revisa caso a caso: la vivienda pasa por una oficina técnica y un estudio previo, y la escritura demora más. Escríbenos y evaluamos tu caso.', ds49Boton:'Evaluar mi caso DS49',
       tramoTitulo:'Tu tramo del Subsidio DS1', tramo:'Tramo', hasta:'hasta',
       eligeTramo:'Elige tu tramo para ver solo las casas que te alcanzan.', ds19Nota:'El DS19 solo sirve para proyectos nuevos.',
-      sirve:'Sirve para:', cerca:'¿Qué hay cerca?', vLista:'Lista', vMapa:'Mapa', mCapas:'Mostrar en el mapa', mCirculo:'El círculo punteado muestra lo que está a unos 20 minutos caminando (1,5 km).', mFuente:'Servicios: © colaboradores de OpenStreetMap. Pueden faltar algunos lugares.', mAcercate:'Acércate más en el mapa para ver los servicios.', mCargando:'Cargando servicios…', mError:'No se pudieron cargar los servicios. Intenta de nuevo en un rato.', mNoDisponible:'El mapa funciona en la página publicada: vendefacilchileapp-art.github.io/vende-facil', mVer:'Ver en la lista', mToca:'Toca una casa para ver qué servicios tiene cerca.', mCercaDe:'Lo más cercano a', mNoHay:'No hay a menos de 2 km', mMin:'min caminando', mMicros:'Micros que pasan a menos de 500 m', mSinMicros:'No encontramos recorridos registrados cerca. Revísalo en red.cl.', cercaNota:'Se abre Google Maps con lo más cercano a la propiedad.', tEfectivo:'Efectivo', tCredito:'Crédito', nuevo:'Proyecto nuevo', conProblemas:'Con problemas:',
+      sirve:'Sirve para:', cerca:'¿Qué hay cerca?', vLista:'Lista', vMapa:'Mapa', mCapas:'Mostrar en el mapa', mCirculo:'El círculo punteado muestra lo que está a unos 20 minutos caminando (1,5 km).', mFuente:'Servicios: © colaboradores de OpenStreetMap. Pueden faltar algunos lugares.', mAcercate:'Acércate más en el mapa para ver los servicios.', mCargando:'Cargando servicios…', mError:'No se pudieron cargar los servicios. Intenta de nuevo en un rato.', mNoDisponible:'El mapa funciona en la página publicada: vendefacilchileapp-art.github.io/vende-facil', mVer:'Ver en la lista', mToca:'Toca una casa para ver qué servicios tiene cerca.', mCercaDe:'Lo más cercano a', mNoHay:'No hay a menos de 2 km', mMin:'min caminando', mMicros:'Micros que pasan a menos de 500 m', mSinMicros:'No encontramos recorridos registrados cerca. Revísalo en red.cl.', cercaNota:'Se abre Google Maps con lo más cercano a la propiedad.', tEfectivo:'Efectivo', tCredito:'Crédito', nuevo:'Proyecto nuevo', conProblemas:'Con problemas:', vSector:'Ventas reales en el sector', vComuna:'Ventas reales en la comuna', vEntre:tipo=>(tipo==='Casa'?'Casas parecidas':'Departamentos parecidos')+' se vendieron entre', vY:'y', vMill:'millones', vDentro:'✓ Precio dentro del rango', vBajo:'↓ Precio bajo lo que se vende', vSobre:'↑ Precio sobre lo que se vende', vNota:n=>'Según '+n+' ventas de los últimos 2 años.', vEjemplo:'(Datos de ejemplo por ahora.)',
       encontradas:n => n === 1 ? '1 casa encontrada' : n + ' casas encontradas',
       Casa:'Casa', Departamento:'Departamento', dorm:'dorm.', banos:'baños', utiles:'m² útiles',
       acepta:'Acepta subsidio', visitar:'Quiero visitarla',
@@ -1123,7 +1127,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
       ds49Texto:'Nou egzamine DS49 ka pa ka: kay la dwe pase nan yon biwo teknik ak yon etid anvan, epi siyati a pran plis tan. Ekri nou pou nou egzamine ka ou.', ds49Boton:'Egzamine ka DS49 mwen',
       tramoTitulo:'Tranch ou nan Sibvansyon DS1', tramo:'Tranch', hasta:'jiska',
       eligeTramo:'Chwazi tranch ou pou w wè sèlman kay ou ka achte.', ds19Nota:'DS19 sèlman pou nouvo pwojè.',
-      sirve:'Bon pou:', cerca:'Kisa ki toupre?', vLista:'Lis', vMapa:'Kat', mCapas:'Montre sou kat la', mCirculo:'Sèk pwentiye a montre sa ki anviwon 20 minit a pye (1,5 km).', mFuente:'Sèvis: © kontribitè OpenStreetMap. Kèk kote ka manke.', mAcercate:'Pwoche kat la plis pou w wè sèvis yo.', mCargando:'N ap chaje sèvis yo…', mError:'Nou pa t ka chaje sèvis yo. Eseye ankò pita.', mNoDisponible:'Kat la mache sou paj ki pibliye a: vendefacilchileapp-art.github.io/vende-facil', mVer:'Wè l nan lis la', mToca:'Peze sou yon kay pou w wè ki sèvis ki toupre l.', mCercaDe:'Sa ki pi pre', mNoHay:'Pa genyen nan mwens pase 2 km', mMin:'min a pye', mMicros:'Otobis ki pase nan mwens pase 500 m', mSinMicros:'Nou pa jwenn wout otobis anrejistre toupre. Verifye sou red.cl.', cercaNota:'Google Maps ap louvri ak sa ki pi pre kay la.', tEfectivo:'Kach', tCredito:'Kredi', nuevo:'Nouvo pwojè', conProblemas:'Gen pwoblèm:',
+      sirve:'Bon pou:', cerca:'Kisa ki toupre?', vLista:'Lis', vMapa:'Kat', mCapas:'Montre sou kat la', mCirculo:'Sèk pwentiye a montre sa ki anviwon 20 minit a pye (1,5 km).', mFuente:'Sèvis: © kontribitè OpenStreetMap. Kèk kote ka manke.', mAcercate:'Pwoche kat la plis pou w wè sèvis yo.', mCargando:'N ap chaje sèvis yo…', mError:'Nou pa t ka chaje sèvis yo. Eseye ankò pita.', mNoDisponible:'Kat la mache sou paj ki pibliye a: vendefacilchileapp-art.github.io/vende-facil', mVer:'Wè l nan lis la', mToca:'Peze sou yon kay pou w wè ki sèvis ki toupre l.', mCercaDe:'Sa ki pi pre', mNoHay:'Pa genyen nan mwens pase 2 km', mMin:'min a pye', mMicros:'Otobis ki pase nan mwens pase 500 m', mSinMicros:'Nou pa jwenn wout otobis anrejistre toupre. Verifye sou red.cl.', cercaNota:'Google Maps ap louvri ak sa ki pi pre kay la.', tEfectivo:'Kach', tCredito:'Kredi', nuevo:'Nouvo pwojè', conProblemas:'Gen pwoblèm:', vSector:'Vant reyèl nan zòn nan', vComuna:'Vant reyèl nan komin nan', vEntre:tipo=>(tipo==='Casa'?'Kay':'Apatman')+' ki sanble vann ant', vY:'ak', vMill:'milyon', vDentro:'✓ Pri a nan nivo nòmal', vBajo:'↓ Pri a pi ba pase sa ki vann', vSobre:'↑ Pri a pi wo pase sa ki vann', vNota:n=>'Dapre '+n+' vant nan 2 dènye ane yo.', vEjemplo:'(Done egzanp pou kounye a.)',
       encontradas:n => n + ' kay jwenn',
       Casa:'Kay', Departamento:'Apatman', dorm:'chanm', banos:'twalèt', utiles:'m² itil',
       acepta:'Aksepte sibvansyon', visitar:'Mwen vle vizite l',
@@ -1367,6 +1371,56 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     {codigo:'VF-006', lat:-33.518, lng:-70.693, tipo:'Casa', comuna:'Lo Espejo', sector:'Villa Las Dunas', precio:70000000, utiles:85, dorm:4, banos:2, credito:false, subsidio:false,
      problema:{es:'Deuda de contribuciones', ht:'Dèt kontribisyon'}},
     {codigo:'VF-007', lat:-33.3655, lng:-70.724, tipo:'Departamento', comuna:'Quilicura', sector:'Proyecto nuevo', precio:62000000, utiles:55, dorm:3, banos:2, credito:true, subsidio:true, nuevo:true}
+  ];
+
+  // VENTAS REALES DEL SECTOR (por ahora DATOS DE EJEMPLO).
+  // Cuando lleguen los datos del SII se reemplaza esta lista y se cambia VENTAS_EJEMPLO a false.
+  // Cada venta: [comuna, tipo, latitud, longitud, precio en pesos, 'año-mes']
+  const VENTAS_EJEMPLO = true;
+  const RADIO_VENTAS = 1000;   // metros alrededor de la propiedad
+  const VENTAS = [
+    ['Puente Alto','Casa',-33.6146,-70.6019,35000000,'2025-09'],
+    ['Puente Alto','Casa',-33.6085,-70.5983,32500000,'2025-01'],
+    ['Puente Alto','Casa',-33.6108,-70.6076,32000000,'2026-07'],
+    ['Puente Alto','Casa',-33.6088,-70.5977,32000000,'2026-11'],
+    ['Puente Alto','Casa',-33.6158,-70.6028,38500000,'2025-04'],
+    ['Puente Alto','Casa',-33.6047,-70.6069,31500000,'2025-09'],
+    ['San Bernardo','Casa',-33.5952,-70.6952,50000000,'2025-02'],
+    ['San Bernardo','Casa',-33.5906,-70.7014,58500000,'2026-12'],
+    ['San Bernardo','Casa',-33.5987,-70.7037,49000000,'2026-09'],
+    ['San Bernardo','Casa',-33.5951,-70.6984,55500000,'2025-06'],
+    ['San Bernardo','Casa',-33.5884,-70.6968,53500000,'2025-02'],
+    ['San Bernardo','Casa',-33.5921,-70.6943,58500000,'2026-08'],
+    ['Quilicura','Departamento',-33.3530,-70.7363,41000000,'2025-03'],
+    ['Quilicura','Departamento',-33.3646,-70.7312,48000000,'2025-11'],
+    ['Quilicura','Departamento',-33.3589,-70.7270,38000000,'2025-06'],
+    ['Quilicura','Departamento',-33.3584,-70.7299,47000000,'2025-02'],
+    ['Quilicura','Departamento',-33.3535,-70.7314,49500000,'2026-02'],
+    ['Quilicura','Departamento',-33.3569,-70.7289,38000000,'2026-08'],
+    ['La Pintana','Casa',-33.6321,-70.6356,33000000,'2025-08'],
+    ['La Pintana','Casa',-33.6289,-70.6381,33500000,'2025-05'],
+    ['La Pintana','Casa',-33.6340,-70.6395,31000000,'2025-02'],
+    ['La Pintana','Casa',-33.6319,-70.6411,31500000,'2025-07'],
+    ['La Pintana','Casa',-33.6336,-70.6392,40000000,'2025-11'],
+    ['La Pintana','Casa',-33.6241,-70.6429,40000000,'2025-03'],
+    ['Estación Central','Departamento',-33.4557,-70.6797,67000000,'2026-03'],
+    ['Estación Central','Departamento',-33.4589,-70.6806,68000000,'2025-10'],
+    ['Estación Central','Departamento',-33.4457,-70.6768,75500000,'2026-10'],
+    ['Estación Central','Departamento',-33.4486,-70.6801,77500000,'2026-09'],
+    ['Estación Central','Departamento',-33.4534,-70.6851,71000000,'2026-07'],
+    ['Estación Central','Departamento',-33.4581,-70.6836,63000000,'2025-02'],
+    ['Lo Espejo','Casa',-33.5243,-70.7000,65500000,'2025-09'],
+    ['Lo Espejo','Casa',-33.5199,-70.6996,59500000,'2025-10'],
+    ['Lo Espejo','Casa',-33.5161,-70.6866,66000000,'2026-06'],
+    ['Lo Espejo','Casa',-33.5234,-70.6932,68500000,'2025-08'],
+    ['Lo Espejo','Casa',-33.5238,-70.6986,68500000,'2025-12'],
+    ['Lo Espejo','Casa',-33.5134,-70.6977,63500000,'2025-04'],
+    ['Quilicura','Departamento',-33.3651,-70.7289,70500000,'2026-01'],
+    ['Quilicura','Departamento',-33.3683,-70.7220,66500000,'2025-12'],
+    ['Quilicura','Departamento',-33.3652,-70.7183,68000000,'2025-04'],
+    ['Quilicura','Departamento',-33.3616,-70.7264,61500000,'2025-10'],
+    ['Quilicura','Departamento',-33.3587,-70.7191,67500000,'2025-07'],
+    ['Quilicura','Departamento',-33.3693,-70.7238,66000000,'2025-12']
   ];
 
   // Para escribir textos de forma segura dentro del HTML
@@ -1653,6 +1707,38 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
 
   let propiedadesFiltradas = [];
   // Aplicar filtros y dibujar las tarjetas
+  // Busca ventas del mismo tipo cerca de la propiedad (últimos 2 años).
+  // Si hay pocas cerca, usa la comuna completa.
+  function ventasSector(p){
+    const hoy = new Date();
+    const limite = (hoy.getFullYear() - 2) + '-' + String(hoy.getMonth() + 1).padStart(2, '0');
+    const delTipo = VENTAS.filter(v => v[1] === p.tipo && v[5] >= limite);
+    let lista = delTipo.filter(v => distancia([p.lat, p.lng], [v[2], v[3]]) <= RADIO_VENTAS);
+    let zona = 'sector';
+    if (lista.length < 3){ lista = delTipo.filter(v => v[0] === p.comuna); zona = 'comuna'; }
+    if (lista.length < 3) return null;
+    const precios = lista.map(v => v[4]).sort((a, b) => a - b);
+    // Se descartan los extremos (10% más bajo y más alto) para que no engañen
+    const corte = Math.floor(precios.length * 0.1);
+    const medio = precios.slice(corte, precios.length - corte);
+    return {min: medio[0], max: medio[medio.length - 1], n: lista.length, zona};
+  }
+
+  function cajaVentas(p, t){
+    const r = ventasSector(p);
+    if (!r) return '';
+    const mill = n => '$' + (n / 1e6).toLocaleString('es-CL', {maximumFractionDigits:1}) + ' ' + t.vMill;
+    let pos = 'dentro', txt = t.vDentro;
+    if (p.precio < r.min){ pos = 'bajo'; txt = t.vBajo; }
+    else if (p.precio > r.max){ pos = 'sobre'; txt = t.vSobre; }
+    return '<div class="ventas-sector">' +
+      '<div><b>' + esc(r.zona === 'sector' ? t.vSector : t.vComuna) + '</b></div>' +
+      '<div class="vs-rango">' + esc(t.vEntre(p.tipo)) + ' ' + mill(r.min) + ' ' + esc(t.vY) + ' ' + mill(r.max) + '</div>' +
+      '<span class="vs-pos vs-' + pos + '">' + esc(txt) + '</span>' +
+      '<div class="ayuda">' + esc(t.vNota(r.n)) + (VENTAS_EJEMPLO ? ' ' + esc(t.vEjemplo) : '') + '</div>' +
+    '</div>';
+  }
+
   function mostrarPropiedades(){
     const t = textos[idioma];
     const comuna = $('f-comuna').value;
@@ -1699,6 +1785,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
           '<div class="prop-lugar">' + esc(t[p.tipo]) + ' · ' + esc(p.comuna) + (p.nuevo ? ' · ' + esc(t.nuevo) : '') + '</div>' +
           '<div class="prop-datos"><span>' + p.dorm + ' ' + esc(t.dorm) + '</span><span>' + p.banos + ' ' + esc(t.banos) + '</span><span>' + p.utiles + ' ' + esc(t.utiles) + '</span></div>' +
           (p.problema ? '<div class="alerta"><span aria-hidden="true">⚠</span><span>' + esc(t.conProblemas) + ' ' + esc(p.problema[idioma]) + '</span></div>' : '') +
+          cajaVentas(p, t) +
           '<div class="etq-pagos"><b style="font-size:13px">' + esc(t.sirve) + '</b>' + etiquetas(p, t).map(e => '<span>' + esc(e) + '</span>').join('') + '</div>' +
           '<span class="codigo">' + esc(p.sector) + ' · ' + esc(p.codigo) + '</span>' +
           '<details class="cerca"><summary>' + esc(t.cerca) + '</summary><div class="chips-cerca">' +
