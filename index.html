@@ -167,6 +167,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amarillo
 .vs-rango{font-size:16px;font-weight:700}
 .vs-pos{align-self:flex-start;font-size:13px;font-weight:700;padding:3px 9px;border-radius:14px}
 .vs-dentro{background:#e3f4e6;color:#1b6e2d}.vs-bajo{background:#e3f4e6;color:#1b6e2d}.vs-sobre{background:#fff1dc;color:#9a5a00}
+.monto-pagar{font-size:18px;margin:4px 0 10px}.monto-pagar b{font-size:22px}
 .alerta{display:flex;gap:8px;align-items:flex-start;background:#d32f2f;color:#fff;font-weight:700;font-size:14px;padding:8px 12px;border-radius:12px}
 .contador{font-weight:900;font-size:18px;margin:22px 0 12px}
 .lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
@@ -799,10 +800,11 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     <h2 style="margin:0">Tu orden de servicio</h2>
     <pre id="pp-texto"></pre>
 
-    <!-- Pago: solo para carpeta municipal e Informe Vende Fácil -->
+    <!-- Pago: servicios con precio fijo (Informe, carpeta municipal, tasación) -->
     <div class="pasos-pago" id="pp-pago" hidden>
       <h3>Paso 1: paga tu orden</h3>
-      <a class="enviar" id="pp-link-pago" href="#" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Pagar en línea</a>
+      <p class="monto-pagar">Monto a pagar: <b id="pp-monto"></b></p>
+      <a class="enviar" id="pp-link-pago" href="#" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Pagar en línea</a>
       <p class="nota" id="pp-pago-nota"></p>
       <h3>Paso 2: envía tu orden con el comprobante</h3>
     </div>
@@ -1942,7 +1944,9 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
 
   // ⚠️ LINKS DE PAGO: pega aquí el link que te da tu pasarela (Mercado Pago, Flow, Khipu, etc.)
   //    Vacío ('') = todavía no hay pago en línea: se paga después de cotizar por WhatsApp.
-  const LINKS_PAGO = {municipal:'', completa:'', tasacion:''};
+  // Por ahora es un solo link de Mercado Pago donde el cliente escribe el monto (la app le muestra cuánto).
+  const LINK_MP = 'https://link.mercadopago.cl/vendefacil';
+  const LINKS_PAGO = {municipal:LINK_MP, completa:LINK_MP, tasacion:LINK_MP};
 
   // ⚠️ PLAZOS ESTIMADOS (días hábiles). Ajústalos según tu experiencia real.
   const PLAZOS = {
@@ -1994,7 +1998,8 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     if (completa.checked) muni.checked = false;
     muni.disabled = completa.checked;
     muni.closest('label').classList.toggle('incluido', completa.checked);
-    $('caja-otros').hidden = !document.querySelector('[name=servicio-pp][value=otros]').checked;
+    const otros = document.querySelector('[name=servicio-pp][value=otros]');
+    $('caja-otros').hidden = !(otros && otros.checked);
     // Si pide el Informe Vende Fácil, no necesita los enlaces del paso 2
     $('links-docs').closest('fieldset').classList.toggle('opaco', completa.checked);
     // Total (solo si hay precios definidos)
@@ -2047,8 +2052,10 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
       v('pp-otros') && elegidos.some(sv => sv.id === 'otros') ? 'Detalle: ' + v('pp-otros') : null
     ].filter(l => typeof l === 'string');
     const pagable = elegidos.some(sv => PRECIOS[sv.id] && LINKS_PAGO[sv.id]);
+    const total = elegidos.reduce((suma, sv) => suma + (PRECIOS[sv.id] || 0), 0);
     const mensaje = 'Hola Vende Fácil, quiero crear una orden de servicio "Papeles al día":\n\n' + lineas.join('\n') +
-      (pagable ? '\n\nYa pagué: adjunto el comprobante.' : '');
+      (total ? '\nTotal: ' + pesos(total) : '') +
+      (pagable ? '\n\nYa pagué con Mercado Pago: adjunto el comprobante.' : '');
     $('pp-texto').textContent = mensaje;
 
     // ¿Requiere pago? (servicios con precio fijo: Informe, carpeta municipal, tasación)
@@ -2058,8 +2065,9 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
       const link = LINKS_PAGO[conPago.id];
       $('pp-link-pago').hidden = !link;
       if (link) $('pp-link-pago').href = link;
+      $('pp-monto').textContent = pesos(total);
       $('pp-pago-nota').textContent = link
-        ? 'Pago seguro en la página de la pasarela. Guarda el comprobante.'
+        ? 'Se abre Mercado Pago. Escribe el monto exacto (' + pesos(total) + '), paga con tarjeta o saldo y guarda el comprobante.'
         : 'El pago en línea estará disponible pronto. Por ahora te enviamos los datos de pago por WhatsApp.';
       $('pp-nota-envio').textContent = 'Empezamos los trámites apenas confirmemos tu pago.';
     } else {
