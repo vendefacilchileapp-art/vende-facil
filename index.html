@@ -2074,7 +2074,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
       $('pp-pago-nota').textContent = link
         ? (montoLibre
             ? 'Se abre la página de pago. Escribe el monto exacto (' + pesos(total) + '), paga y guarda el comprobante.'
-            : 'Se abre Flow con el monto ya cargado. Paga con transferencia o tarjeta y guarda el comprobante.')
+            : 'No necesitas cuenta en Flow: solo escribe tu correo y elige cómo pagar (transferencia o tarjeta). El monto ya viene cargado. Guarda el comprobante.')
         : 'El pago en línea estará disponible pronto. Por ahora te enviamos los datos de pago por WhatsApp.';
       $('pp-nota-envio').textContent = 'Empezamos los trámites apenas confirmemos tu pago.';
     } else {
