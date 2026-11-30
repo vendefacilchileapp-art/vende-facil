@@ -1938,11 +1938,11 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
   dibujarEnlacesDocs();
 
   // ⚠️ PRECIOS de cada servicio en pesos. 0 = "valor por confirmar" (se cotiza por WhatsApp)
-  const PRECIOS = {municipal:60000, completa:100000, tasacion:0};
+  const PRECIOS = {municipal:60000, completa:100000, tasacion:100000};
 
   // ⚠️ LINKS DE PAGO: pega aquí el link que te da tu pasarela (Mercado Pago, Flow, Khipu, etc.)
   //    Vacío ('') = todavía no hay pago en línea: se paga después de cotizar por WhatsApp.
-  const LINKS_PAGO = {municipal:'', completa:''};
+  const LINKS_PAGO = {municipal:'', completa:'', tasacion:''};
 
   // ⚠️ PLAZOS ESTIMADOS (días hábiles). Ajústalos según tu experiencia real.
   const PLAZOS = {
@@ -1961,7 +1961,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
       ['No deuda de aseo', '1 a 5 días'],
       ['Carpeta municipal lista', 'aprox. 5 a 15 días']
     ],
-    tasacion: [['Tasación certificada', 'según la agenda del tasador, aprox. 5 a 10 días']]
+    tasacion: [['Tasación certificada Serviu (DS1 tramos 1, 2 y 3)', 'según la agenda del tasador, aprox. 5 a 10 días']]
   };
 
   const DOCS_MUNICIPALES = ['Certificado de número','Certificado de afectación a utilidad pública','Certificado de vivienda social',
@@ -1973,7 +1973,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
   const servicios = [
     {id:'completa',  n:'Informe Vende Fácil (completo)', d:'Resumen claro con semáforo + toda la documentación adjunta: Conservador, escrituras, SII, Tesorería, Serviu, municipales, luz y agua.', incluye:['Resumen con semáforo: ¿se puede vender y con qué se puede pagar?', ...DOCS_OTROS, 'Copia de escritura (Conservador o Archivo Judicial)', 'Deudas de luz y agua (no incluye gas ni gastos comunes)', ...DOCS_MUNICIPALES, 'Ventas reales cerca y qué hay cerca']},
     {id:'municipal', n:'Carpeta municipal completa', d:'Los 7 certificados municipales en una sola orden.', incluye:DOCS_MUNICIPALES},
-    {id:'tasacion',  n:'Tasación certificada para subsidio', d:'La pide el Serviu para comprar con subsidio.', incluye:[]},
+    {id:'tasacion',  n:'Tasación certificada Serviu para subsidio DS1', d:'La pide el Serviu para comprar con subsidio DS1 en los tramos 1, 2 y 3.', incluye:[]},
     {id:'otros',     n:'Posesión efectiva y otros trámites', d:'Herencias y casos especiales: los revisamos y te cotizamos.', incluye:[]}
   ];
   // Los precios son TODO INCLUIDO: ya contienen lo que cobran Conservador, municipalidades, etc.
@@ -2045,13 +2045,13 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
       ...elegidos.map(sv => '• ' + sv.n + ' (' + precioTexto(sv.id) + ')'),
       v('pp-otros') && elegidos.some(sv => sv.id === 'otros') ? 'Detalle: ' + v('pp-otros') : null
     ].filter(l => typeof l === 'string');
-    const pagable = elegidos.some(sv => (sv.id === 'completa' || sv.id === 'municipal') && LINKS_PAGO[sv.id]);
+    const pagable = elegidos.some(sv => PRECIOS[sv.id] && LINKS_PAGO[sv.id]);
     const mensaje = 'Hola Vende Fácil, quiero crear una orden de servicio "Papeles al día":\n\n' + lineas.join('\n') +
       (pagable ? '\n\nYa pagué: adjunto el comprobante.' : '');
     $('pp-texto').textContent = mensaje;
 
-    // ¿Requiere pago? (carpeta municipal o Informe Vende Fácil)
-    const conPago = elegidos.find(sv => sv.id === 'completa') || elegidos.find(sv => sv.id === 'municipal');
+    // ¿Requiere pago? (servicios con precio fijo: Informe, carpeta municipal, tasación)
+    const conPago = ['completa', 'municipal', 'tasacion'].map(id => elegidos.find(sv => sv.id === id)).find(Boolean);
     $('pp-pago').hidden = !conPago;
     if (conPago){
       const link = LINKS_PAGO[conPago.id];
