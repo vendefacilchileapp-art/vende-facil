@@ -806,7 +806,8 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
       <p class="monto-pagar">Monto a pagar: <b id="pp-monto"></b></p>
       <a class="enviar" id="pp-link-pago" href="#" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Pagar en línea</a>
       <p class="nota" id="pp-pago-nota"></p>
-      <h3>Paso 2: envía tu orden con el comprobante</h3>
+      <h3 id="pp-paso2">Paso 2: envía tu orden con el comprobante</h3>
+      <p class="nota" id="pp-espera" hidden>Cuando termines de pagar, vuelve aquí: aparecerá el botón para enviarnos tu orden.</p>
     </div>
     <a class="whatsapp" id="pp-whatsapp" href="#">Enviar orden por WhatsApp</a>
     <p class="nota" id="pp-nota-envio">Te respondemos con el valor y el plazo antes de empezar.</p>
@@ -1994,6 +1995,14 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
   ).join('');
 
   // Reglas: el Informe Vende Fácil (id 'completa') ya incluye la municipal; "otros" abre un cuadro de texto
+  function mostrarPaso2(visible){
+    $('pp-paso2').hidden = !visible;
+    $('pp-whatsapp').hidden = !visible;
+    $('pp-nota-envio').hidden = !visible;
+    $('pp-espera').hidden = visible;
+  }
+  $('pp-link-pago').addEventListener('click', () => setTimeout(() => mostrarPaso2(true), 800));
+
   function actualizarServicios(){
     const completa = document.querySelector('[name=servicio-pp][value=completa]');
     const muni = document.querySelector('[name=servicio-pp][value=municipal]');
@@ -2077,7 +2086,10 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
             : 'No necesitas cuenta en Flow: solo escribe tu correo y elige cómo pagar (transferencia o tarjeta). El monto ya viene cargado. Guarda el comprobante.')
         : 'El pago en línea estará disponible pronto. Por ahora te enviamos los datos de pago por WhatsApp.';
       $('pp-nota-envio').textContent = 'Empezamos los trámites apenas confirmemos tu pago.';
+      // Con pago en línea, el botón de WhatsApp aparece recién después de tocar "Pagar en línea"
+      mostrarPaso2(!link);
     } else {
+      mostrarPaso2(true);
       $('pp-nota-envio').textContent = 'Te respondemos con el valor y el plazo antes de empezar.';
     }
 
