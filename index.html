@@ -1974,7 +1974,8 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     {id:'completa',  n:'Informe Vende Fácil (completo)', d:'Resumen claro con semáforo + toda la documentación adjunta: Conservador, escrituras, SII, Tesorería, Serviu, municipales, luz y agua.', incluye:['Resumen con semáforo: ¿se puede vender y con qué se puede pagar?', ...DOCS_OTROS, 'Copia de escritura (Conservador o Archivo Judicial)', 'Deudas de luz y agua (no incluye gas ni gastos comunes)', ...DOCS_MUNICIPALES, 'Ventas reales cerca y qué hay cerca']},
     {id:'municipal', n:'Carpeta municipal completa', d:'Los 7 certificados municipales en una sola orden.', incluye:DOCS_MUNICIPALES},
     {id:'tasacion',  n:'Tasación certificada Serviu para subsidio DS1', d:'La pide el Serviu para comprar con subsidio DS1 en los tramos 1, 2 y 3.', incluye:[]},
-    {id:'otros',     n:'Posesión efectiva y otros trámites', d:'Herencias y casos especiales: los revisamos y te cotizamos.', incluye:[]}
+    // De momento sin "Posesión efectiva y otros trámites". Para volver a mostrarlo, quita las dos barras:
+    // {id:'otros',     n:'Posesión efectiva y otros trámites', d:'Herencias y casos especiales: los revisamos y te cotizamos.', incluye:[]}
   ];
   // Los precios son TODO INCLUIDO: ya contienen lo que cobran Conservador, municipalidades, etc.
   const precioTexto = id => PRECIOS[id] ? pesos(PRECIOS[id]) + ' · todo incluido' : (id === 'otros' ? 'A cotizar' : 'Valor por confirmar');
