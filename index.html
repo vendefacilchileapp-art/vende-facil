@@ -240,6 +240,48 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amarillo
 .chips-cerca a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:20px;background:var(--azul);color:#fff;text-decoration:none;font-size:14px;font-weight:700}
 .cerca .ayuda{display:block;padding-bottom:12px}
 
+/* ---- INFORME VENDE FÁCIL ---- */
+.destacado{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;background:var(--azul);color:#fff;text-decoration:none}
+.destacado strong{display:block;font-size:19px;color:var(--amarillo)}
+.destacado small{font-size:14px;opacity:.9}
+.destacado>span:nth-child(2){flex:1}
+.sem-mini{display:grid;gap:3px;background:#0c2250;padding:5px;border-radius:10px;flex:none}
+.sem-mini i{width:12px;height:12px;border-radius:50%;display:block}
+.sem-mini .v{background:#2e7d32}.sem-mini .a{background:#ffc845}.sem-mini .r{background:#d32f2f}
+.informe{display:grid;gap:16px}
+.inf-ficha{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--tarjeta);border-radius:16px;padding:16px}
+.inf-ficha b{font-size:19px;display:block}
+.inf-ficha small{display:block;color:var(--suave);font-size:14px}
+.inf-precio{font-size:24px;font-weight:900;white-space:nowrap}
+.inf-precio small{display:block}
+.inf-precio small{font-size:13px;color:var(--suave);font-weight:700}
+.inf-resultado{display:flex;gap:16px;align-items:center;border-radius:18px;padding:18px;border:3px solid}
+.inf-resultado.amarillo{border-color:#f2b705;background:light-dark(#fff8e1,#3a3212)}
+.inf-resultado b{font-size:20px;display:block;line-height:1.2}
+.inf-resultado span{font-size:15px}
+.semaforo{display:grid;gap:6px;background:#16223a;padding:8px;border-radius:14px;flex:none}
+.semaforo i{width:22px;height:22px;border-radius:50%;background:#3d4a63;display:block}
+.semaforo i:nth-child(1).on{background:#d32f2f}.semaforo i:nth-child(2).on{background:#ffc845;box-shadow:0 0 12px #ffc845}.semaforo i:nth-child(3).on{background:#2e7d32}
+.inf-resumen{display:flex;flex-wrap:wrap;gap:8px}
+.inf-resumen span,.inf-pagos span{font-weight:700;font-size:14px;padding:6px 12px;border-radius:20px}
+.ok{--c:#2e7d32}.obs{--c:#c78a00}.mal{--c:#d32f2f}.info{--c:#16346b}
+.inf-resumen span,.inf-pagos span{color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.inf-pagos{display:flex;flex-wrap:wrap;gap:8px}
+.inf-bloque{border:2px solid var(--tarjeta);border-radius:16px;padding:14px 16px}
+.inf-bloque h2{font-size:19px;margin:0 0 8px}
+.inf-bloque h2 small{display:block;font-size:13px;color:var(--suave);font-weight:400}
+.inf-bloque ul{list-style:none;margin:0;padding:0}
+.inf-bloque li{display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:10px;padding:10px 0;border-bottom:1px solid var(--borde)}
+.inf-bloque li:last-child{border-bottom:0}
+.inf-bloque li::before{grid-row:span 2;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:14px;background:var(--c)}
+.inf-bloque li.ok::before{content:"✓"}.inf-bloque li.obs::before{content:"!"}.inf-bloque li.mal::before{content:"✕"}.inf-bloque li.info::before{content:"$"}
+.inf-bloque li span{color:var(--suave);font-size:15px}
+.inf-cerca li{grid-template-columns:28px minmax(0,1fr) auto;align-items:center}
+.inf-cerca li::before{display:none}
+.inf-cerca i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900;font-size:12px}
+.inf-cerca span{font-weight:900;color:var(--texto)!important;white-space:nowrap}
+.inf-mapa{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:12px}
+
 /* ---- FINANCIAMIENTO ---- */
 .entidades{display:grid;gap:10px}
 .entidad{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border:2px solid var(--tarjeta);border-radius:14px}
@@ -324,6 +366,12 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     <a class="boton" href="#comprar">
       <span class="icono"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span>
       <span><strong data-texto="comprar">Quiero comprar</strong><small data-texto="comprarSub">Busca casas y agenda una visita</small></span>
+    </a>
+    <!-- Producto estrella -->
+    <a class="destacado" href="#informe">
+      <span class="sem-mini" aria-hidden="true"><i class="v"></i><i class="a"></i><i class="r"></i></span>
+      <span><strong>Informe Vende Fácil</strong><small>¿Se puede vender esta casa y con qué se puede pagar? Mira un ejemplo</small></span>
+      <span aria-hidden="true">→</span>
     </a>
     <a class="preguntar" href="#consultas"><span data-texto="consultas">¿Tienes dudas? Pregúntanos</span><span aria-hidden="true">→</span></a>
     <p class="aviso" id="aviso" hidden></p>
@@ -844,6 +892,123 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
 </main>
 </div>
 
+<!-- ================= PANTALLA 8: INFORME VENDE FÁCIL (ejemplo) ================= -->
+<div id="pantalla-informe" hidden>
+<header class="cabecera chica">
+  <div class="barra">
+    <div class="izq"><button class="atras" type="button" aria-label="Volver atrás"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><a class="logo" href="#" aria-label="Vende Fácil, inicio">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="11" fill="#ffc845"/>
+        <path d="M8 19 L20 9 L32 19 V31 H8 Z" fill="#16346b"/>
+        <circle cx="16" cy="23" r="3.6" fill="none" stroke="#ffc845" stroke-width="2.4"/>
+        <path d="M19.5 23 H27 M24 23 V26.5 M27 23 V25.5" stroke="#ffc845" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <div>Vende <span>Fácil</span></div>
+    </a></div></div>
+  <a class="volver" href="#">← Volver al inicio</a>
+  <h1>Informe Vende Fácil</h1>
+  <p class="sub">¿Se puede vender esta casa y con qué se puede pagar? Todo en un solo informe.</p>
+</header>
+
+<main class="seccion informe">
+  <p class="nota" style="margin-top:20px">Ejemplo con datos ficticios.</p>
+
+  <!-- Ficha de la propiedad -->
+  <section class="inf-ficha">
+    <div>
+      <b>Casa · Puente Alto</b>
+      <small>Bajos de Mena · Rol 1234-56 · Inscripción Fs 5521 Nº 8034 año 2019</small>
+      <small>3 dormitorios · 1 baño · 52 m² útiles · 98 m² totales</small>
+    </div>
+    <div class="inf-precio">$38.000.000<small>≈ 917 UF</small></div>
+  </section>
+
+  <!-- Resultado general: semáforo -->
+  <section class="inf-resultado amarillo">
+    <div class="semaforo" aria-hidden="true"><i></i><i class="on"></i><i></i></div>
+    <div>
+      <b>Se puede vender, con 1 observación</b>
+      <span>Hay una deuda de aseo municipal que se debe pagar antes de firmar.</span>
+    </div>
+  </section>
+
+  <!-- Resumen rápido -->
+  <div class="inf-resumen">
+    <span class="ok">✓ 9 en orden</span><span class="obs">! 1 observación</span><span class="mal">✕ 0 problemas</span>
+  </div>
+
+  <section class="inf-bloque">
+    <h2>1. Dueño y papeles <small>Conservador de Bienes Raíces de Puente Alto</small></h2>
+    <ul>
+      <li class="ok"><b>Dueño actual</b><span>Inscrita a nombre de 1 propietario desde 2019.</span></li>
+      <li class="ok"><b>Hipotecas</b><span>No tiene hipotecas vigentes.</span></li>
+      <li class="ok"><b>Embargos y prohibiciones</b><span>Sin embargos ni prohibiciones vigentes (incluye prohibiciones Serviu).</span></li>
+      <li class="ok"><b>Herencias</b><span>No requiere posesión efectiva: el dueño está vivo y firma.</span></li>
+    </ul>
+  </section>
+
+  <section class="inf-bloque">
+    <h2>2. Deudas <small>Tesorería y Municipalidad</small></h2>
+    <ul>
+      <li class="ok"><b>Contribuciones</b><span>Al día (vivienda exenta).</span></li>
+      <li class="obs"><b>Derechos de aseo</b><span>Deuda de $86.400. Se paga en la municipalidad antes de la escritura.</span></li>
+    </ul>
+  </section>
+
+  <section class="inf-bloque">
+    <h2>3. Municipalidad <small>Dirección de Obras de Puente Alto</small></h2>
+    <ul>
+      <li class="ok"><b>Recepción final</b><span>Construcción aprobada.</span></li>
+      <li class="ok"><b>Edificación</b><span>52 m² aprobados, coincide con lo construido.</span></li>
+      <li class="ok"><b>Vivienda social y DFL2</b><span>Acogida a ambos: tiene beneficios en impuestos y trámites.</span></li>
+      <li class="ok"><b>Utilidad pública y expropiación</b><span>No está afecta.</span></li>
+    </ul>
+  </section>
+
+  <section class="inf-bloque">
+    <h2>4. ¿Con qué se puede comprar?</h2>
+    <div class="inf-pagos">
+      <span class="ok">✓ Efectivo</span>
+      <span class="ok">✓ Crédito hipotecario</span>
+      <span class="ok">✓ Subsidio DS1 · tramos 1, 2, 3 y 4</span>
+      <span class="ok">✓ Crédito + Subsidio DS1</span>
+      <span class="obs">! Subsidio DS49 · evaluar caso</span>
+      <span class="mal">✕ Subsidio DS19 · solo proyectos nuevos</span>
+    </div>
+  </section>
+
+  <section class="inf-bloque">
+    <h2>5. ¿Qué hay cerca? <small>Caminando desde la casa</small></h2>
+    <ul class="inf-cerca">
+      <li><i style="background:#d32f2f">M</i><b>Metro</b><span>500 m · 6 min</span></li>
+      <li><i style="background:#f57c00">P</i><b>Paradero</b><span>60 m · 1 min</span></li>
+      <li><i style="background:#2e7d32">+</i><b>CESFAM</b><span>450 m · 6 min</span></li>
+      <li><i style="background:#1565c0">E</i><b>Escuela</b><span>310 m · 4 min</span></li>
+      <li><i style="background:#00838f">S</i><b>Supermercado</b><span>280 m · 4 min</span></li>
+      <li><i style="background:#8d6e63">F</i><b>Feria</b><span>810 m · 10 min</span></li>
+    </ul>
+    <div class="recorridos" style="margin-top:10px"><span>210</span><span>213e</span><span>F05</span></div>
+    <a class="secundario inf-mapa" href="#comprar">Ver en el mapa</a>
+  </section>
+
+  <section class="inf-bloque">
+    <h2>6. Valor de referencia</h2>
+    <ul>
+      <li class="info"><b>Avalúo fiscal (SII)</b><span>$24.150.000</span></li>
+      <li class="info"><b>Precio publicado</b><span>$38.000.000 (≈ 917 UF)</span></li>
+    </ul>
+  </section>
+
+  <p class="nota">Fuentes: Conservador de Bienes Raíces, SII, Tesorería, Municipalidad y OpenStreetMap. El informe muestra la información disponible a la fecha en que se emite; no reemplaza el estudio de títulos de un abogado.</p>
+
+  <div class="contacto" style="margin-top:8px">
+    <strong>Pide el informe de tu casa</strong>
+    <span class="ayuda">Viene incluido en la Carpeta completa / Estudio de títulos.</span>
+    <a class="enviar" href="#papeles" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Pedir mi informe</a>
+  </div>
+</main>
+</div>
+
 <footer>© 2026 Vende Fácil</footer>
 
 <!-- ========== 3) JAVASCRIPT: EL COMPORTAMIENTO ========== -->
@@ -1012,10 +1177,11 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     $('pantalla-consultas').hidden = hash !== '#consultas';
     $('pantalla-papeles').hidden = hash !== '#papeles';
     $('pantalla-financiamiento').hidden = hash !== '#financiamiento';
+    $('pantalla-informe').hidden = hash !== '#informe';
     const caso = hash.slice(1);
     $('pantalla-caso').hidden = !CASOS[caso];
     if (CASOS[caso]) prepararCaso(caso);
-    $('pantalla-inicio').hidden = ['#publicar','#comprar','#consultas','#papeles','#financiamiento'].includes(hash) || !!CASOS[caso];
+    $('pantalla-inicio').hidden = ['#publicar','#comprar','#consultas','#papeles','#financiamiento','#informe'].includes(hash) || !!CASOS[caso];
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', mostrarPantalla);
