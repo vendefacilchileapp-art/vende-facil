@@ -205,7 +205,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amarillo
 #mapa{height:min(70vh,560px);border-radius:16px;overflow:hidden;background:var(--tarjeta);z-index:0}
 .capas{display:flex;flex-wrap:wrap;gap:8px}
 .capa{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:20px;border:2px solid var(--borde);background:var(--fondo);color:inherit;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
-.capa i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.capa i{width:20px;height:20px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:inline-grid;place-items:center;font-style:normal;font-size:11px;font-weight:900;color:#fff}
+.capa i b{transform:rotate(45deg);font-weight:900}
+
 .capa.on{border-color:currentColor;background:var(--tarjeta)}
 .precio-pin{background:var(--azul);color:#fff;font:700 13px 'Nunito',sans-serif;padding:4px 8px;border-radius:14px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.35);border:2px solid #fff;text-align:center}
 .precio-pin.rojo{background:#d32f2f}
@@ -1233,15 +1235,15 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
   // Usa Leaflet (librería gratis de mapas), calles de OpenStreetMap y servicios desde Overpass (datos de OpenStreetMap).
   // Cada capa: qué buscar en OpenStreetMap y de qué color se pinta.
   const CAPAS = [
-    {id:'metro',  c:'#d32f2f', on:true,  osm:'nwr["railway"="station"]["station"="subway"]', ...CERCA[0]},
-    {id:'micro',  c:'#f57c00', on:false, osm:'node["highway"="bus_stop"]', ...CERCA[1]},
-    {id:'cesfam', c:'#2e7d32', on:true,  osm:'nwr["name"~"CESFAM|Cesfam|CESCOF|SAPU|SAR"]', ...CERCA[2]},
-    {id:'hosp',   c:'#c2185b', on:false, osm:'nwr["amenity"="hospital"]', ...CERCA[3]},
-    {id:'escuela',c:'#1565c0', on:false, osm:'nwr["amenity"="school"]', ...CERCA[4]},
-    {id:'univ',   c:'#6a1b9a', on:false, osm:'nwr["amenity"~"university|college"]', ...CERCA[5]},
-    {id:'super',  c:'#00838f', on:true,  osm:'nwr["shop"="supermarket"]', ...CERCA[6]},
-    {id:'feria',  c:'#8d6e63', on:false, osm:'nwr["amenity"="marketplace"]', ...CERCA[7]},
-    {id:'mall',   c:'#455a64', on:false, osm:'nwr["shop"="mall"]', ...CERCA[8]}
+    {id:'metro', letra:'M',  c:'#d32f2f', on:true,  osm:'nwr["railway"="station"]["station"="subway"]', ...CERCA[0]},
+    {id:'micro', letra:'P',  c:'#f57c00', on:false, osm:'node["highway"="bus_stop"]', ...CERCA[1]},
+    {id:'cesfam', letra:'+', c:'#2e7d32', on:true,  osm:'nwr["name"~"CESFAM|Cesfam|CESCOF|SAPU|SAR"]', ...CERCA[2]},
+    {id:'hosp', letra:'H',   c:'#c2185b', on:false, osm:'nwr["amenity"="hospital"]', ...CERCA[3]},
+    {id:'escuela', letra:'E',c:'#1565c0', on:false, osm:'nwr["amenity"="school"]', ...CERCA[4]},
+    {id:'univ', letra:'U',   c:'#6a1b9a', on:false, osm:'nwr["amenity"~"university|college"]', ...CERCA[5]},
+    {id:'super', letra:'S',  c:'#00838f', on:true,  osm:'nwr["shop"="supermarket"]', ...CERCA[6]},
+    {id:'feria', letra:'F',  c:'#8d6e63', on:false, osm:'nwr["amenity"="marketplace"]', ...CERCA[7]},
+    {id:'mall', letra:'C',   c:'#455a64', on:false, osm:'nwr["shop"="mall"]', ...CERCA[8]}
   ];
   let mapa = null, capaCasas = null, circulo = null;
   const capasMapa = {};       // dibujos de cada capa de servicios
@@ -1259,7 +1261,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
   // Botones de capas
   function dibujarBotonesCapas(){
     $('capas').innerHTML = CAPAS.map(k =>
-      '<button type="button" class="capa' + (k.on ? ' on' : '') + '" data-capa="' + k.id + '" style="color:' + k.c + '"><i style="background:' + k.c + '"></i><span style="color:var(--texto)">' + esc(k[idioma]) + '</span></button>'
+      '<button type="button" class="capa' + (k.on ? ' on' : '') + '" data-capa="' + k.id + '" style="color:' + k.c + '"><i style="background:' + k.c + '"><b>' + k.letra + '</b></i><span style="color:var(--texto)">' + esc(k[idioma]) + '</span></button>'
     ).join('');
   }
   $('capas').addEventListener('click', e => {
@@ -1308,7 +1310,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     const visibles = propiedadesFiltradas.filter(p => p.lat && p.lng);
     visibles.forEach(p => {
       const icono = L.divIcon({className:'', html:'<div class="precio-pin' + (p.problema ? ' rojo' : '') + '">$' + Math.round(p.precio / 1e6) + ' mill.</div>', iconSize:[80, 28], iconAnchor:[40, 14]});
-      L.marker([p.lat, p.lng], {icon:icono}).addTo(capaCasas)
+      L.marker([p.lat, p.lng], {icon:icono, zIndexOffset:1000}).addTo(capaCasas) // las casas siempre encima de los servicios
         .bindPopup('<b>' + esc(t[p.tipo]) + ' · ' + esc(p.comuna) + '</b><br>' + pesos(p.precio) + '<br>' + p.dorm + ' ' + esc(t.dorm) + ' · ' + p.banos + ' ' + esc(t.banos) + '<br><small>' + esc(p.codigo) + '</small>')
         .on('click', () => {
           if (circulo) circulo.remove();
@@ -1317,6 +1319,17 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
         });
     });
     if (encuadrar && visibles.length) mapa.fitBounds(visibles.map(p => [p.lat, p.lng]), {padding:[40, 40], maxZoom:15});
+  }
+
+  // Pin (gota) del color de la capa, con su letra adentro. Se crea una vez por capa y se reutiliza.
+  const pinesCache = {};
+  function pinServicio(k){
+    if (!pinesCache[k.id]) pinesCache[k.id] = L.divIcon({
+      className:'',
+      html:'<svg width="28" height="38" viewBox="0 0 28 38" aria-hidden="true"><path d="M14 37C14 37 2 22.5 2 14a12 12 0 0 1 24 0c0 8.5-12 23-12 23z" fill="' + k.c + '" stroke="#fff" stroke-width="2"/><text x="14" y="19" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="13" fill="#fff">' + k.letra + '</text></svg>',
+      iconSize:[28, 38], iconAnchor:[14, 37], popupAnchor:[0, -32]
+    });
+    return pinesCache[k.id];
   }
 
   // Pide a OpenStreetMap (Overpass) los servicios de las capas encendidas en la zona visible
@@ -1345,7 +1358,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
           const lat = el.lat || (el.center && el.center.lat), lon = el.lon || (el.center && el.center.lon);
           if (!lat || !lon) return;
           const nombre = (el.tags && el.tags.name) || k[idioma];
-          L.circleMarker([lat, lon], {radius:7, color:'#fff', weight:2, fillColor:k.c, fillOpacity:1})
+          L.marker([lat, lon], {icon:pinServicio(k)})
             .bindPopup('<b>' + esc(nombre) + '</b><br><small>' + esc(k[idioma]) + '</small>').addTo(grupo);
         });
         capasMapa[k.id] = grupo.addTo(mapa);
