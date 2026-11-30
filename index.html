@@ -404,7 +404,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     <!-- Producto estrella -->
     <a class="destacado" href="#informe">
       <span class="sem-mini" aria-hidden="true"><i class="v"></i><i class="a"></i><i class="r"></i></span>
-      <span><strong>Informe Vende Fácil</strong><small>¿Se puede vender esta casa y con qué se puede pagar? Mira un ejemplo</small></span>
+      <span><strong>Informe Vende Fácil</strong><small>Resumen con semáforo + toda la documentación · $100.000 todo incluido. Mira un ejemplo</small></span>
       <span aria-hidden="true">→</span>
     </a>
     <a class="preguntar" href="#consultas"><span data-texto="consultas">¿Tienes dudas? Pregúntanos</span><span aria-hidden="true">→</span></a>
@@ -799,7 +799,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     <h2 style="margin:0">Tu orden de servicio</h2>
     <pre id="pp-texto"></pre>
 
-    <!-- Pago: solo para carpeta municipal y carpeta completa -->
+    <!-- Pago: solo para carpeta municipal e Informe Vende Fácil -->
     <div class="pasos-pago" id="pp-pago" hidden>
       <h3>Paso 1: paga tu orden</h3>
       <a class="enviar" id="pp-link-pago" href="#" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Pagar en línea</a>
@@ -941,7 +941,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     </a></div></div>
   <a class="volver" href="#">← Volver al inicio</a>
   <h1>Informe Vende Fácil</h1>
-  <p class="sub">¿Se puede vender esta casa y con qué se puede pagar? Todo en un solo informe.</p>
+  <p class="sub">¿Se puede vender esta casa y con qué se puede pagar? Un resumen claro con semáforo y toda la documentación adjunta.</p>
 </header>
 
 <main class="seccion informe">
@@ -1038,7 +1038,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
 
   <div class="contacto" style="margin-top:8px">
     <strong>Pide el informe de tu casa</strong>
-    <span class="ayuda"><b>Desde $60.000.</b> Incluye los certificados del Conservador (dominio vigente e hipotecas y gravámenes) y los certificados municipales. Si la escritura no está en los índices del Conservador y hay que pedirla al Archivo Judicial, ese costo se cotiza aparte.</span>
+    <span class="ayuda"><b>$100.000 · todo incluido.</b> Recibes este resumen con semáforo y, adjunta, toda la documentación: certificados del Conservador, escritura (aunque haya que pedirla al Archivo Judicial), SII, Tesorería, Serviu, certificados municipales y deudas de luz y agua.</span>
     <a class="enviar" href="#papeles" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Pedir mi informe</a>
   </div>
 </main>
@@ -1952,7 +1952,8 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
       ['Avalúo fiscal (SII) y deuda de contribuciones (TGR)', 'el mismo día'],
       ['No expropiación (Serviu)', '5 a 10 días'],
       ['Certificados municipales', '5 a 15 días según la municipalidad'],
-      ['Carpeta completa lista', 'aprox. 10 a 20 días']
+      ['Escritura (si hay que pedirla al Archivo Judicial)', '5 a 15 días'],
+      ['Informe Vende Fácil listo', 'aprox. 10 a 20 días']
     ],
     municipal: [
       ['Número, utilidad pública, vivienda social y DFL2', '3 a 10 días'],
@@ -1970,7 +1971,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
 
   // Servicios que se pueden contratar en la orden
   const servicios = [
-    {id:'completa',  n:'Carpeta completa / Estudio de títulos', d:'Conseguimos TODO por ti: Conservador, SII, Tesorería, Serviu y municipales.', incluye:[...DOCS_OTROS, ...DOCS_MUNICIPALES]},
+    {id:'completa',  n:'Informe Vende Fácil (completo)', d:'Resumen claro con semáforo + toda la documentación adjunta: Conservador, escrituras, SII, Tesorería, Serviu, municipales, luz y agua.', incluye:['Resumen con semáforo: ¿se puede vender y con qué se puede pagar?', ...DOCS_OTROS, 'Copia de escritura (Conservador o Archivo Judicial)', 'Deudas de luz y agua (no incluye gas ni gastos comunes)', ...DOCS_MUNICIPALES, 'Ventas reales cerca y qué hay cerca']},
     {id:'municipal', n:'Carpeta municipal completa', d:'Los 7 certificados municipales en una sola orden.', incluye:DOCS_MUNICIPALES},
     {id:'tasacion',  n:'Tasación certificada para subsidio', d:'La pide el Serviu para comprar con subsidio.', incluye:[]},
     {id:'otros',     n:'Posesión efectiva y otros trámites', d:'Herencias y casos especiales: los revisamos y te cotizamos.', incluye:[]}
@@ -1985,7 +1986,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     '<span class="precio-serv">' + esc(precioTexto(sv.id)) + '</span></span></label>'
   ).join('');
 
-  // Reglas: la carpeta completa ya incluye la municipal; "otros" abre un cuadro de texto
+  // Reglas: el Informe Vende Fácil (id 'completa') ya incluye la municipal; "otros" abre un cuadro de texto
   function actualizarServicios(){
     const completa = document.querySelector('[name=servicio-pp][value=completa]');
     const muni = document.querySelector('[name=servicio-pp][value=municipal]');
@@ -1993,7 +1994,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     muni.disabled = completa.checked;
     muni.closest('label').classList.toggle('incluido', completa.checked);
     $('caja-otros').hidden = !document.querySelector('[name=servicio-pp][value=otros]').checked;
-    // Si pide la carpeta completa, no necesita los enlaces del paso 2
+    // Si pide el Informe Vende Fácil, no necesita los enlaces del paso 2
     $('links-docs').closest('fieldset').classList.toggle('opaco', completa.checked);
     // Total (solo si hay precios definidos)
     const elegidos = [...document.querySelectorAll('[name=servicio-pp]:checked')].map(c => c.value);
@@ -2049,7 +2050,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
       (pagable ? '\n\nYa pagué: adjunto el comprobante.' : '');
     $('pp-texto').textContent = mensaje;
 
-    // ¿Requiere pago? (carpeta municipal o carpeta completa)
+    // ¿Requiere pago? (carpeta municipal o Informe Vende Fácil)
     const conPago = elegidos.find(sv => sv.id === 'completa') || elegidos.find(sv => sv.id === 'municipal');
     $('pp-pago').hidden = !conPago;
     if (conPago){
