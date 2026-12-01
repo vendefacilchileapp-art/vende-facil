@@ -2684,7 +2684,8 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
       fotos && 'Fotos: tengo ' + fotos + ', te las envío por aquí.'
     ].filter(l => typeof l === 'string' && l !== ''); // quita las líneas vacías
 
-    const mensaje = 'Hola Vende Fácil, quiero publicar mi propiedad:\n\n' + lineas.join('\n');
+    const tomada = servicios.some(x => /tomada u ocupada/i.test(x));
+    const mensaje = (tomada ? '🚨 PROPIEDAD TOMADA U OCUPADA 🚨\n' : '') + 'Hola Vende Fácil, quiero publicar mi propiedad:\n\n' + lineas.join('\n');
     $('texto-resumen').textContent = mensaje;
     $('enviar-whatsapp').href = 'https://wa.me/' + NUMERO_WHATSAPP + '?text=' + encodeURIComponent(mensaje);
     // Datos para la base de datos
@@ -2744,7 +2745,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
       $('pub-codigo').textContent = codigo;
       $('publicada').hidden = false;
       boton.hidden = true; estado.hidden = true;
-      const msg = 'Hola Vende Fácil, publiqué mi propiedad. Mi número es ' + codigo + '.\n\n' +
+      const msg = (lineasPublicar.some(l => /tomada u ocupada/i.test(l)) ? '🚨 PROPIEDAD TOMADA U OCUPADA 🚨\n' : '') + 'Hola Vende Fácil, publiqué mi propiedad. Mi número es ' + codigo + '.\n\n' +
         lineasPublicar.filter(l => !l.startsWith('Fotos:')).join('\n') + (fotos.length ? '\nFotos: ' + fotos.length + ' subidas en la app.' : '');
       $('texto-resumen').textContent = msg;
       $('enviar-whatsapp').href = 'https://wa.me/' + NUMERO_WHATSAPP + '?text=' + encodeURIComponent(msg);

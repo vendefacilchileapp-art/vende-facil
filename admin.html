@@ -28,6 +28,11 @@ button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 16p
 .tabs button{background:#fff;border:2px solid var(--borde);color:var(--azul);padding:8px 14px}
 .tabs button.activo{background:var(--azul);color:#fff;border-color:var(--azul)}
 .tarjeta{background:#fff;border:2px solid var(--borde);border-radius:16px;margin-bottom:16px;overflow:hidden}
+.tarjeta.roja{border:3px solid #c62828 !important;background:#fff5f5}
+.banda-roja{background:#c62828;color:#fff;font-weight:800;padding:10px 14px;font-size:16px}
+.alerta-panel{background:#ffebee;border:2px solid #c62828;color:#8e0000;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-weight:700}
+.alerta-panel button{margin:6px 6px 0 0;background:#c62828;color:#fff;border:0;padding:6px 12px}
+.tabs .punto-rojo{display:inline-block;width:10px;height:10px;border-radius:50%;background:#c62828;margin-left:4px}
 .tarjeta.pendiente{border-color:var(--amarillo)}
 .fotos{display:flex;gap:6px;overflow-x:auto;background:#e9edf5;padding:6px}
 .fotos img{height:150px;border-radius:8px;flex:none}
@@ -94,6 +99,7 @@ button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 16p
       <button data-estado="vendida">Vendidas <span id="n-vendida"></span></button>
       <button data-estado="guia">📘 Guía legal</button>
     </div>
+    <div id="alerta-tomadas"></div>
     <div id="lista"></div>
   <!-- Guía legal (solo para el administrador) -->
   <div id="guia" class="caja guia" hidden>
@@ -286,19 +292,35 @@ button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 16p
     const {data, error} = await bd.from('publicaciones').select('*').order('creada', {ascending:false});
     if (error){ $('lista').innerHTML = '<p class="vacio">No se pudo cargar: ' + esc(error.message) + '</p>'; return; }
     filas = data;
-    ['pendiente','aprobada','rechazada','vendida'].forEach(e => $('n-' + e).textContent = '(' + filas.filter(f => f.estado === e).length + ')');
+    ['pendiente','aprobada','rechazada','vendida'].forEach(e => {
+      const n = filas.filter(f => f.estado === e).length, r = filas.filter(f => f.estado === e && esTomada(f)).length;
+      $('n-' + e).innerHTML = '(' + n + ')' + (r ? '<span class="punto-rojo" title="Tomada u ocupada"></span>' : '');
+    });
+    alertaTomadas();
     mostrar();
   }
   document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('activo', x === b));
     estadoVista = b.dataset.estado;
     const esGuia = estadoVista === 'guia';
-    $('guia').hidden = !esGuia; $('lista').hidden = esGuia;
+    $('guia').hidden = !esGuia; $('lista').hidden = esGuia; $('alerta-tomadas').hidden = esGuia;
     if (!esGuia) mostrar();
   }));
 
+  // ⚠️ Propiedades que el dueño marcó como tomadas u ocupadas
+  const esTomada = f => (f.servicios || []).some(x => /tomada u ocupada/i.test(x)) || f.problema === 'ocupada';
+  function alertaTomadas(){
+    const r = filas.filter(f => esTomada(f) && f.estado !== 'rechazada' && f.estado !== 'vendida');
+    $('alerta-tomadas').innerHTML = r.length ? '<div class="alerta-panel">🚨 ' + r.length + (r.length === 1 ? ' propiedad marcada' : ' propiedades marcadas') +
+      ' como <b>tomada u ocupada</b>. Revísala antes de aprobar.<br>' +
+      r.map(f => '<button data-ir="' + f.id + '" data-est="' + f.estado + '">' + esc(f.codigo) + ' · ' + esc(f.comuna) + '</button>').join('') + '</div>' : '';
+    $('alerta-tomadas').querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => {
+      document.querySelector('#tabs button[data-estado="' + b.dataset.est + '"]').click();
+      const t = $('t-' + b.dataset.ir); if (t) t.scrollIntoView({behavior:'smooth', block:'start'});
+    }));
+  }
   function mostrar(){
-    const lista = filas.filter(f => f.estado === estadoVista);
+    const lista = filas.filter(f => f.estado === estadoVista).sort((a, b) => esTomada(b) - esTomada(a));
     if (!lista.length){ $('lista').innerHTML = '<p class="vacio">No hay publicaciones aquí.</p>'; return; }
     $('lista').innerHTML = lista.map(tarjeta).join('');
     lista.forEach(f => conectar(f));
@@ -309,7 +331,8 @@ button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 16p
     const fecha = new Date(f.creada);
     const tel = String(f.telefono || '').replace(/\D/g, '');
     const probOtro = f.problema && !(f.problema in PROBLEMAS);
-    return '<div class="tarjeta ' + f.estado + '" id="t-' + id + '">' +
+    return '<div class="tarjeta ' + f.estado + (esTomada(f) ? ' roja' : '') + '" id="t-' + id + '">' +
+      (esTomada(f) ? '<div class="banda-roja">🚨 El dueño indica que la propiedad está TOMADA U OCUPADA</div>' : '') +
       (f.fotos && f.fotos.length ? '<div class="fotos">' + f.fotos.map(u => '<a href="' + esc(u) + '" target="_blank"><img src="' + esc(u) + '" alt="" loading="lazy"></a>').join('') + '</div>' : '') +
       '<div class="cuerpo">' +
         '<div class="cab"><span class="codigo">' + esc(f.codigo) + '</span><span class="chip ' + f.estado + '">' + esc(f.estado) + '</span>' +
