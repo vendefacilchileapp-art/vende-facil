@@ -174,6 +174,25 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amarillo
 .adjuntar b{display:block}.adjuntar small{color:#5b6478;word-break:break-all}
 .adjuntar.listo{border-style:solid;border-color:#2e7d32;background:#e3f4e6}
 .adjuntar:focus-within{outline:3px solid var(--amarillo)}
+.link-sii{display:inline-block;margin-top:6px;font-weight:700;font-size:15px}
+.prop-img{position:relative}
+.fotos-prop{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;aspect-ratio:16/9;background:#e9edf5}
+.fotos-prop img{flex:none;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}
+.n-fotos{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;font-weight:700;padding:3px 9px;border-radius:12px}
+.prop.verif{border-color:#2e7d32}
+.sin-verificar{align-self:flex-start;font-size:13px;font-weight:700;color:#5b6478;background:#eef0f4;padding:3px 9px;border-radius:12px}
+.verificada{border:1px solid #b7dfbf;background:#f1faf2;border-radius:12px;padding:8px 12px}
+.verificada summary{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;cursor:pointer;list-style:none}
+.verificada summary::-webkit-details-marker{display:none}
+.verificada summary:after{content:'▾';margin-left:auto;font-size:13px;font-weight:700;color:var(--azul)}
+.verificada[open] summary:after{content:'▴'}
+.sello{background:#2e7d32;color:#fff;font-weight:800;font-size:14px;padding:4px 10px;border-radius:14px}
+.v-res{font-size:14px;font-weight:700}.v-res.ok{color:#1b6e2d}.v-res.obs{color:#9a5a00}
+.verificada ul{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px;font-size:15px}
+.verificada li.ok{color:#1b6e2d}.verificada li.obs{color:#9a5a00;font-weight:700}
+.precio-pin.verif{background:#2e7d32;color:#fff}
+.aviso-aprox{background:#fff8e1;border-radius:10px;padding:6px 10px}
+#publicar-vacio{margin-top:10px}
 .alerta{display:flex;gap:8px;align-items:flex-start;background:#d32f2f;color:#fff;font-weight:700;font-size:14px;padding:8px 12px;border-radius:12px}
 .contador{font-weight:900;font-size:18px;margin:22px 0 12px}
 .lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
@@ -521,7 +540,6 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
           <span class="ayuda">Tu propiedad se inscribe en el</span>
           <strong id="tu-cbr-nombre"></strong>
           <span class="ayuda" id="tu-cbr-nota" hidden>Si tu inscripción es antigua, puede estar en el Conservador de San Miguel: revisa la última página de tu escritura.</span>
-          <a id="tu-cbr-link" href="#">Ir a su página para pedir el dominio vigente ↗</a>
         </div>
         <span class="ayuda">Trabajamos en las comunas de los Conservadores de Santiago, San Miguel, Pedro Aguirre Cerda, Puente Alto y San Bernardo.</span>
       </div>
@@ -529,6 +547,12 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
         <label for="direccion">Dirección (calle y número)</label>
         <input id="direccion" name="direccion" autocomplete="street-address">
         <span class="ayuda">No se publica completa: los compradores solo ven la comuna y el sector.</span>
+      </div>
+      <div class="campo">
+        <label for="rol">Rol de avalúo (si lo sabes)</label>
+        <input id="rol" name="rol" inputmode="numeric" placeholder="Ej.: 1234-56">
+        <span class="ayuda">Aparece en el pago de contribuciones.</span>
+        <a class="link-sii" href="https://www4.sii.cl/mapasui/internet/#/contenido/index.html" target="_blank" rel="noopener">¿No lo conoces? Búscalo con tu dirección en el mapa del SII ↗</a>
       </div>
       <div class="campo">
         <label for="precio">Precio de venta en pesos <span class="req">*</span></label>
@@ -670,6 +694,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     <div class="capas" id="capas"></div>
     <p class="ayuda" id="mapa-estado" aria-live="polite"></p>
     <div id="mapa"></div>
+    <p class="ayuda aviso-aprox" data-texto="mAprox">📍 La ubicación es aproximada (unos 300 m): el punto no marca la casa exacta, para cuidar al dueño.</p>
     <p class="ayuda" data-texto="mCirculo">El círculo punteado muestra lo que está a unos 20 minutos caminando (1,5 km).</p>
     <div class="cerca-caja" id="cerca-caja" hidden>
       <h3 id="cerca-titulo"></h3>
@@ -683,6 +708,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
   <div class="vacio" id="vacio" hidden>
     <p data-texto="vacio">No hay casas con estos filtros.</p>
     <button class="secundario" id="quitar" type="button" data-texto="quitar">Quitar filtros</button>
+    <a class="boton vender" id="publicar-vacio" href="#publicar" hidden data-texto="pubVacio">¿Quieres vender? Publica gratis</a>
   </div>
   <p class="nota" data-texto="ejemploProp">Propiedades de ejemplo para probar la pantalla.</p>
 </main>
@@ -764,6 +790,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
         <label for="pp-rol">Rol de avalúo (si lo sabes)</label>
         <input id="pp-rol" inputmode="numeric" placeholder="Ej.: 1234-56">
         <span class="ayuda">Aparece en el pago de contribuciones. Si no lo sabes, lo buscamos con la dirección.</span>
+        <a class="link-sii" href="https://www4.sii.cl/mapasui/internet/#/contenido/index.html" target="_blank" rel="noopener">¿No lo conoces? Búscalo con tu dirección en el mapa del SII ↗</a>
       </div>
       <!-- Inscripción en 3 casillas, como la fecha de nacimiento en las apps -->
       <div class="campo">
@@ -1111,7 +1138,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
       ds49Texto:'El DS49 se revisa caso a caso: la vivienda pasa por una oficina técnica y un estudio previo, y la escritura demora más. Escríbenos y evaluamos tu caso.', ds49Boton:'Evaluar mi caso DS49',
       tramoTitulo:'Tu tramo del Subsidio DS1', tramo:'Tramo', hasta:'hasta',
       eligeTramo:'Elige tu tramo para ver solo las casas que te alcanzan.', ds19Nota:'El DS19 solo sirve para proyectos nuevos.',
-      sirve:'Sirve para:', cerca:'¿Qué hay cerca?', vLista:'Lista', vMapa:'Mapa', mCapas:'Mostrar en el mapa', mCirculo:'El círculo punteado muestra lo que está a unos 20 minutos caminando (1,5 km).', mFuente:'Servicios: © colaboradores de OpenStreetMap. Pueden faltar algunos lugares.', mAcercate:'Acércate más en el mapa para ver los servicios.', mCargando:'Cargando servicios…', mError:'No se pudieron cargar los servicios. Intenta de nuevo en un rato.', mNoDisponible:'El mapa funciona en la página publicada: vendefacilchileapp-art.github.io/vende-facil', mVer:'Ver en la lista', mToca:'Toca una casa para ver qué servicios tiene cerca.', mCercaDe:'Lo más cercano a', mNoHay:'No hay a menos de 2 km', mMin:'min caminando', mMicros:'Micros que pasan a menos de 500 m', mSinMicros:'No encontramos recorridos registrados cerca. Revísalo en red.cl.', cercaNota:'Se abre Google Maps con lo más cercano a la propiedad.', tEfectivo:'Efectivo', tCredito:'Crédito', nuevo:'Proyecto nuevo', conProblemas:'Con problemas:', infCard:'Resumen con semáforo + toda la documentación · $100.000 todo incluido. Mira un ejemplo', vSector:'Ventas reales en el sector', vComuna:'Ventas reales en la comuna', vEntre:tipo=>(tipo==='Casa'?'Casas parecidas':'Departamentos parecidos')+' se vendieron entre', vY:'y', vMill:'millones', vDentro:'✓ Precio dentro del rango', vBajo:'↓ Precio bajo lo que se vende', vSobre:'↑ Precio sobre lo que se vende', vNota:n=>'Según '+n+' ventas de los últimos 2 años.', vEjemplo:'(Datos de ejemplo por ahora.)',
+      sirve:'Sirve para:', cerca:'¿Qué hay cerca?', vLista:'Lista', vMapa:'Mapa', mCapas:'Mostrar en el mapa', mCirculo:'El círculo punteado muestra lo que está a unos 20 minutos caminando (1,5 km).', mFuente:'Servicios: © colaboradores de OpenStreetMap. Pueden faltar algunos lugares.', mAcercate:'Acércate más en el mapa para ver los servicios.', mCargando:'Cargando servicios…', mError:'No se pudieron cargar los servicios. Intenta de nuevo en un rato.', mNoDisponible:'El mapa funciona en la página publicada: vendefacilchileapp-art.github.io/vende-facil', mVer:'Ver en la lista', mToca:'Toca una casa para ver qué servicios tiene cerca.', mCercaDe:'Lo más cercano a', mNoHay:'No hay a menos de 2 km', mMin:'min caminando', mMicros:'Micros que pasan a menos de 500 m', mSinMicros:'No encontramos recorridos registrados cerca. Revísalo en red.cl.', cercaNota:'Se abre Google Maps con lo más cercano a la propiedad.', tEfectivo:'Efectivo', tCredito:'Crédito', nuevo:'Proyecto nuevo', conProblemas:'Con problemas:', sinVerificar:'Sin verificar', verificada:'Verificada por Vende Fácil', vTodo:'Papeles en orden', vObs:n=>n+(n>1?' observaciones':' observación'), vRevisado:'Revisado en', sinProps:'Pronto publicaremos las primeras propiedades.', pubVacio:'¿Quieres vender? Publica gratis', mAprox:'📍 La ubicación es aproximada (unos 300 m): el punto no marca la casa exacta, para cuidar al dueño.', infCard:'Resumen con semáforo + toda la documentación · $100.000 todo incluido. Mira un ejemplo', vSector:'Ventas reales en el sector', vComuna:'Ventas reales en la comuna', vEntre:tipo=>(tipo==='Casa'?'Casas parecidas':'Departamentos parecidos')+' se vendieron entre', vY:'y', vMill:'millones', vDentro:'✓ Precio dentro del rango', vBajo:'↓ Precio bajo lo que se vende', vSobre:'↑ Precio sobre lo que se vende', vNota:n=>'Según '+n+' ventas de los últimos 2 años.', vEjemplo:'(Datos de ejemplo por ahora.)',
       encontradas:n => n === 1 ? '1 casa encontrada' : n + ' casas encontradas',
       Casa:'Casa', Departamento:'Departamento', dorm:'dorm.', banos:'baños', utiles:'m² útiles',
       acepta:'Acepta subsidio', visitar:'Quiero visitarla',
@@ -1158,7 +1185,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
       ds49Texto:'Nou egzamine DS49 ka pa ka: kay la dwe pase nan yon biwo teknik ak yon etid anvan, epi siyati a pran plis tan. Ekri nou pou nou egzamine ka ou.', ds49Boton:'Egzamine ka DS49 mwen',
       tramoTitulo:'Tranch ou nan Sibvansyon DS1', tramo:'Tranch', hasta:'jiska',
       eligeTramo:'Chwazi tranch ou pou w wè sèlman kay ou ka achte.', ds19Nota:'DS19 sèlman pou nouvo pwojè.',
-      sirve:'Bon pou:', cerca:'Kisa ki toupre?', vLista:'Lis', vMapa:'Kat', mCapas:'Montre sou kat la', mCirculo:'Sèk pwentiye a montre sa ki anviwon 20 minit a pye (1,5 km).', mFuente:'Sèvis: © kontribitè OpenStreetMap. Kèk kote ka manke.', mAcercate:'Pwoche kat la plis pou w wè sèvis yo.', mCargando:'N ap chaje sèvis yo…', mError:'Nou pa t ka chaje sèvis yo. Eseye ankò pita.', mNoDisponible:'Kat la mache sou paj ki pibliye a: vendefacilchileapp-art.github.io/vende-facil', mVer:'Wè l nan lis la', mToca:'Peze sou yon kay pou w wè ki sèvis ki toupre l.', mCercaDe:'Sa ki pi pre', mNoHay:'Pa genyen nan mwens pase 2 km', mMin:'min a pye', mMicros:'Otobis ki pase nan mwens pase 500 m', mSinMicros:'Nou pa jwenn wout otobis anrejistre toupre. Verifye sou red.cl.', cercaNota:'Google Maps ap louvri ak sa ki pi pre kay la.', tEfectivo:'Kach', tCredito:'Kredi', nuevo:'Nouvo pwojè', conProblemas:'Gen pwoblèm:', infCard:'Rezime ak limyè trafik + tout papye yo · $100.000 tout enkli. Gade yon egzanp (an panyòl)', vSector:'Vant reyèl nan zòn nan', vComuna:'Vant reyèl nan komin nan', vEntre:tipo=>(tipo==='Casa'?'Kay':'Apatman')+' ki sanble vann ant', vY:'ak', vMill:'milyon', vDentro:'✓ Pri a nan nivo nòmal', vBajo:'↓ Pri a pi ba pase sa ki vann', vSobre:'↑ Pri a pi wo pase sa ki vann', vNota:n=>'Dapre '+n+' vant nan 2 dènye ane yo.', vEjemplo:'(Done egzanp pou kounye a.)',
+      sirve:'Bon pou:', cerca:'Kisa ki toupre?', vLista:'Lis', vMapa:'Kat', mCapas:'Montre sou kat la', mCirculo:'Sèk pwentiye a montre sa ki anviwon 20 minit a pye (1,5 km).', mFuente:'Sèvis: © kontribitè OpenStreetMap. Kèk kote ka manke.', mAcercate:'Pwoche kat la plis pou w wè sèvis yo.', mCargando:'N ap chaje sèvis yo…', mError:'Nou pa t ka chaje sèvis yo. Eseye ankò pita.', mNoDisponible:'Kat la mache sou paj ki pibliye a: vendefacilchileapp-art.github.io/vende-facil', mVer:'Wè l nan lis la', mToca:'Peze sou yon kay pou w wè ki sèvis ki toupre l.', mCercaDe:'Sa ki pi pre', mNoHay:'Pa genyen nan mwens pase 2 km', mMin:'min a pye', mMicros:'Otobis ki pase nan mwens pase 500 m', mSinMicros:'Nou pa jwenn wout otobis anrejistre toupre. Verifye sou red.cl.', cercaNota:'Google Maps ap louvri ak sa ki pi pre kay la.', tEfectivo:'Kach', tCredito:'Kredi', nuevo:'Nouvo pwojè', conProblemas:'Gen pwoblèm:', sinVerificar:'Poko verifye', verificada:'Vende Fácil verifye l', vTodo:'Papye yo an lòd', vObs:n=>n+(n>1?' obsèvasyon':' obsèvasyon'), vRevisado:'Revize nan', sinProps:'Byento n ap pibliye premye kay yo.', pubVacio:'Ou vle vann? Pibliye gratis', mAprox:'📍 Kote a se apeprè (anviwon 300 m): pwen an pa make kay la egzakteman, pou pwoteje mèt kay la.', infCard:'Rezime ak limyè trafik + tout papye yo · $100.000 tout enkli. Gade yon egzanp (an panyòl)', vSector:'Vant reyèl nan zòn nan', vComuna:'Vant reyèl nan komin nan', vEntre:tipo=>(tipo==='Casa'?'Kay':'Apatman')+' ki sanble vann ant', vY:'ak', vMill:'milyon', vDentro:'✓ Pri a nan nivo nòmal', vBajo:'↓ Pri a pi ba pase sa ki vann', vSobre:'↑ Pri a pi wo pase sa ki vann', vNota:n=>'Dapre '+n+' vant nan 2 dènye ane yo.', vEjemplo:'(Done egzanp pou kounye a.)',
       encontradas:n => n + ' kay jwenn',
       Casa:'Kay', Departamento:'Apatman', dorm:'chanm', banos:'twalèt', utiles:'m² itil',
       acepta:'Aksepte sibvansyon', visitar:'Mwen vle vizite l',
@@ -1411,17 +1438,16 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
   //   problema: si tiene un problema, se escribe aquí y la tarjeta se marca en rojo
   // El programa calcula SOLO qué combinaciones sirven, según estos datos y el precio.
   //   lat, lng: ubicación en el mapa (en Google Maps: mantén presionada la casa y copia los dos números)
+  //   fotos: lista de fotos, ej. ['fotos/vf-008-1.jpg', 'fotos/vf-008-2.jpg'] (si no hay, se muestra un dibujo)
+  //   verificada: si Vende Fácil revisó los papeles. Ej.:
+  //     verificada:{fecha:'2026-12', estado:{titulos:1, posesion:0, prohibicion:1, hipoteca:1, contribuciones:1, recepcion:1}}
+  //     1 = en orden · 0 = falta o tiene observación (se muestra al comprador)
+  // ⚠️ La ubicación se muestra APROXIMADA (se corre unos 150-300 m) para cuidar al dueño.
   const propiedades = [
-    {codigo:'VF-001', lat:-33.6097, lng:-70.604, tipo:'Casa', comuna:'Puente Alto', sector:'Bajos de Mena', precio:38000000, utiles:52, dorm:3, banos:1, credito:true, subsidio:true},
-    {codigo:'VF-002', lat:-33.5925, lng:-70.6996, tipo:'Casa', comuna:'San Bernardo', sector:'Cerca de la plaza', precio:58000000, utiles:60, dorm:3, banos:1, credito:true, subsidio:true},
-    {codigo:'VF-003', lat:-33.3597, lng:-70.731, tipo:'Departamento', comuna:'Quilicura', sector:'Cerca de Av. Matta', precio:45000000, utiles:48, dorm:2, banos:1, credito:true, subsidio:true},
-    {codigo:'VF-004', lat:-33.6305, lng:-70.638, tipo:'Casa', comuna:'La Pintana', sector:'El Castillo', precio:36000000, utiles:45, dorm:2, banos:1, credito:false, subsidio:false,
-     problema:{es:'Posesión efectiva pendiente', ht:'Papye eritaj la poko fini'}},
-    {codigo:'VF-005', lat:-33.452, lng:-70.6795, tipo:'Departamento', comuna:'Estación Central', sector:'Cerca del metro', precio:75000000, utiles:50, dorm:2, banos:2, credito:true, subsidio:true},
-    {codigo:'VF-006', lat:-33.518, lng:-70.693, tipo:'Casa', comuna:'Lo Espejo', sector:'Villa Las Dunas', precio:70000000, utiles:85, dorm:4, banos:2, credito:false, subsidio:false,
-     problema:{es:'Deuda de contribuciones', ht:'Dèt kontribisyon'}},
-    {codigo:'VF-007', lat:-33.3655, lng:-70.724, tipo:'Departamento', comuna:'Quilicura', sector:'Proyecto nuevo', precio:62000000, utiles:55, dorm:3, banos:2, credito:true, subsidio:true, nuevo:true}
+    // Aquí van las propiedades reales publicadas
   ];
+  // Casa de ejemplo que usa el Informe Vende Fácil (no aparece en la lista)
+  const INFORME_EJEMPLO = {codigo:'VF-001', lat:-33.6097, lng:-70.604, tipo:'Casa', comuna:'Puente Alto', sector:'Bajos de Mena', precio:38000000, utiles:52, dorm:3, banos:1, credito:true, subsidio:true};
 
   // VENTAS REALES DEL SECTOR (por ahora DATOS DE EJEMPLO).
   // Cuando lleguen los datos del SII se reemplaza esta lista y se cambia VENTAS_EJEMPLO a false.
@@ -1472,6 +1498,43 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     ['Quilicura','Departamento',-33.3587,-70.7191,67500000,'2025-07'],
     ['Quilicura','Departamento',-33.3693,-70.7238,66000000,'2025-12']
   ];
+
+  // Corre cada pin entre 150 y 300 m en una dirección fija según su código (siempre igual para la misma casa)
+  function aproximar(p){
+    if (!p.lat || p.aprox) return;
+    let h = 0; for (const c of p.codigo) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    const ang = (h % 360) * Math.PI / 180, dist = 150 + (h % 151);
+    p.lat += dist * Math.cos(ang) / 111320;
+    p.lng += dist * Math.sin(ang) / (111320 * Math.cos(p.lat * Math.PI / 180));
+    p.aprox = true;
+  }
+  propiedades.forEach(aproximar);
+
+  // Revisión de papeles de una propiedad verificada: qué dice si está en orden (1) o no (0)
+  const REVISION = {
+    titulos:       {es:['Títulos en orden', 'Títulos con observaciones'],               ht:['Papye tit yo an lòd', 'Papye tit yo gen obsèvasyon']},
+    posesion:      {es:['Sin herencias pendientes', 'Falta la posesión efectiva'],      ht:['Pa gen eritaj ki poko fini', 'Papye eritaj la (posesión efectiva) manke']},
+    prohibicion:   {es:['Sin prohibiciones ni embargos', 'Tiene prohibición o embargo'], ht:['Pa gen entèdiksyon ni sezi', 'Gen entèdiksyon oswa sezi']},
+    hipoteca:      {es:['Sin hipotecas', 'Tiene hipoteca (se paga al vender)'],         ht:['Pa gen ipotèk', 'Gen ipotèk (yo peye l lè yo vann)']},
+    contribuciones:{es:['Contribuciones al día', 'Debe contribuciones'],                ht:['Kontribisyon yo ajou', 'Li dwe kontribisyon']},
+    recepcion:     {es:['Con recepción final', 'Sin recepción final'],                  ht:['Gen resepsyon final', 'Pa gen resepsyon final']}
+  };
+  function cajaVerificada(p, t){
+    if (!p.verificada) return '<span class="sin-verificar">' + esc(t.sinVerificar) + '</span>';
+    const est = p.verificada.estado || {};
+    const items = Object.keys(REVISION).filter(k => k in est);
+    const faltan = items.filter(k => !est[k]).length;
+    return '<details class="verificada"><summary><span class="sello">✓ ' + esc(t.verificada) + '</span>' +
+      '<span class="v-res ' + (faltan ? 'obs' : 'ok') + '">' + esc(faltan ? t.vObs(faltan) : t.vTodo) + '</span></summary>' +
+      '<ul>' + items.map(k => '<li class="' + (est[k] ? 'ok' : 'obs') + '">' + (est[k] ? '✓ ' : '! ') + esc(REVISION[k][idioma][est[k] ? 0 : 1]) + '</li>').join('') + '</ul>' +
+      '<span class="ayuda">' + esc(t.vRevisado) + ' ' + esc(p.verificada.fecha || '') + '</span></details>';
+  }
+  // Fotos reales (si hay) o el dibujo
+  function imagenProp(p, i){
+    if (!p.fotos || !p.fotos.length) return dibujo(p, i);
+    return '<div class="fotos-prop">' + p.fotos.map((f, n) => '<img src="' + esc(f) + '" alt="" loading="lazy">').join('') + '</div>' +
+      (p.fotos.length > 1 ? '<span class="n-fotos">📷 ' + p.fotos.length + '</span>' : '');
+  }
 
   // Para escribir textos de forma segura dentro del HTML
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1665,7 +1728,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     const visibles = propiedadesFiltradas.filter(p => p.lat && p.lng);
     visibles.forEach(p => {
       const elegida = casaElegida && casaElegida.codigo === p.codigo;
-      const icono = L.divIcon({className:'', html:'<div class="precio-pin' + (p.problema ? ' rojo' : '') + (elegida ? ' elegida' : '') + '">$' + Math.round(p.precio / 1e6) + ' mill.</div>', iconSize:[80, 28], iconAnchor:[40, 14]});
+      const icono = L.divIcon({className:'', html:'<div class="precio-pin' + (p.problema ? ' rojo' : '') + (p.verificada ? ' verif' : '') + (elegida ? ' elegida' : '') + '">' + (p.verificada ? '✓ ' : '') + '$' + Math.round(p.precio / 1e6) + ' mill.</div>', iconSize:[80, 28], iconAnchor:[40, 14]});
       L.marker([p.lat, p.lng], {icon:icono, zIndexOffset:1000}).addTo(capaCasas)
         .bindTooltip(esc(t[p.tipo]) + ' · ' + esc(p.comuna) + ' · ' + p.dorm + ' ' + esc(t.dorm), {direction:'top', offset:[0, -14]})
         .on('click', () => elegirCasa(p));
@@ -1818,22 +1881,28 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
       (!comuna || p.comuna === comuna) &&
       p.dorm >= dormMin &&
       sirve(p, combo, conDS1 ? tramo : '')
-    );
+    ).sort((a, b) => (b.verificada ? 1 : 0) - (a.verificada ? 1 : 0));   // verificadas primero
 
     propiedadesFiltradas = lista;
     dibujarCasasEnMapa(false);
     $('contador').textContent = t.encontradas(lista.length);
     $('vacio').hidden = lista.length > 0;
+    // Si todavía no hay ninguna propiedad publicada
+    const ninguna = propiedades.length === 0;
+    $('vacio').querySelector('p').textContent = ninguna ? t.sinProps : t.vacio;
+    $('quitar').hidden = ninguna;
+    $('publicar-vacio').hidden = !ninguna;
     $('lista').innerHTML = lista.map(p => {
       const i = propiedades.indexOf(p);
       const mensaje = 'Hola Vende Fácil, quiero visitar la propiedad ' + p.codigo + ' (' + p.tipo + ' en ' + p.comuna + ', ' + pesos(p.precio) + ').' +
         (combo ? ' Pagaría con: ' + textos.es[combo] + (conDS1 && tramo ? ' (tramo ' + tramo + ')' : '') + '.' : '');
-      return '<article class="prop' + (p.problema ? ' problema' : '') + '">' + dibujo(p, i) +
+      return '<article class="prop' + (p.problema ? ' problema' : '') + (p.verificada ? ' verif' : '') + '"><div class="prop-img">' + imagenProp(p, i) + '</div>' +
         '<div class="prop-cuerpo">' +
           '<div class="prop-precio">' + pesos(p.precio) + '</div>' +
           '<div class="codigo">≈ ' + Math.round(enUF(p)).toLocaleString('es-CL') + ' UF</div>' +
           '<div class="prop-lugar">' + esc(t[p.tipo]) + ' · ' + esc(p.comuna) + (p.nuevo ? ' · ' + esc(t.nuevo) : '') + '</div>' +
           '<div class="prop-datos"><span>' + p.dorm + ' ' + esc(t.dorm) + '</span><span>' + p.banos + ' ' + esc(t.banos) + '</span><span>' + p.utiles + ' ' + esc(t.utiles) + '</span></div>' +
+          cajaVerificada(p, t) +
           (p.problema ? '<div class="alerta"><span aria-hidden="true">⚠</span><span>' + esc(t.conProblemas) + ' ' + esc(p.problema[idioma]) + '</span></div>' : '') +
           cajaVentas(p, t) +
           '<div class="etq-pagos"><b style="font-size:13px">' + esc(t.sirve) + '</b>' + etiquetas(p, t).map(e => '<span>' + esc(e) + '</span>').join('') + '</div>' +
@@ -1867,7 +1936,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
   (function informeMercado(){
     const caja = $('inf-mercado');
     if (!caja) return;
-    const p = propiedades[0];            // el informe de ejemplo es la casa VF-001
+    const p = INFORME_EJEMPLO;
     const t = textos.es;
     const r = ventasSector(p);
     if (!r){ caja.innerHTML = '<p class="ayuda">Todavía no hay suficientes ventas cerca para comparar.</p>'; return; }
@@ -2211,7 +2280,6 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     if (!clave) { $('tu-cbr').hidden = true; return; }
     const cbr = CONSERVADORES[clave];
     $('tu-cbr-nombre').textContent = 'Conservador de Bienes Raíces de ' + cbr.nombre;
-    $('tu-cbr-link').href = cbr.web;
     $('tu-cbr-nota').hidden = clave !== 'pac';
     $('tu-cbr').hidden = false;
   }
@@ -2319,6 +2387,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
       'Tipo: ' + tipo,
       'Comuna: ' + v('comuna'),
       v('direccion') && 'Dirección: ' + v('direccion'),
+      v('rol') && 'Rol: ' + v('rol'),
       'Precio: ' + precio,
       (v('terreno') || v('construido')) && 'Superficie: ' + (v('terreno') || '–') + ' m² totales / ' + (v('construido') || '–') + ' m² útiles',
       (v('dormitorios') || v('banos')) && 'Dormitorios: ' + (v('dormitorios') || '–') + ' · Baños: ' + (v('banos') || '–'),
