@@ -59,6 +59,12 @@ button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 16p
 .guia li{margin:6px 0;line-height:1.45}
 .guia p{line-height:1.5}
 .guia .check{list-style:none;padding-left:0}.guia .check li:before{content:'☐ ';font-weight:900;color:var(--azul)}
+.cerca-adm{border:1px solid var(--borde);border-radius:12px;padding:10px 12px;margin-top:12px;background:#f7f9fd}
+.fila-cerca{display:grid;grid-template-columns:1.3fr 1.3fr .7fr;gap:6px;align-items:center;margin:6px 0}
+.fila-cerca .chk{display:flex;gap:6px;align-items:center;font-weight:600;margin:0;font-size:14px}
+.fila-cerca .chk input{width:auto}
+.fila-cerca i{flex:none;width:22px;height:22px;border-radius:50%;color:#fff;font-style:normal;font-weight:900;display:grid;place-items:center;font-size:12px}
+.fila-cerca input:not([type]){padding:6px 8px;font-size:14px}
 .confirmar{background:#fde4e4;border-radius:10px;padding:10px;margin-top:8px}
 </style>
 </head>
@@ -227,6 +233,13 @@ button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 16p
     hipoteca:'Hipotecas', contribuciones:'Contribuciones', recepcion:'Recepción final'};
   const PROBLEMAS = {'':'Sin problema', posesion:'Posesión efectiva pendiente', contribuciones:'Deuda de contribuciones',
     prohibicion:'Tiene prohibición o embargo', ocupada:'Ocupada por terceros', recepcion:'Sin recepción final', otro:'Otro (escribir)'};
+  // Servicios que el administrador puede marcar como cercanos (mismos colores que la app)
+  const SERVICIOS = [
+    {t:'metro', l:'M', c:'#d32f2f', n:'Metro'}, {t:'micro', l:'P', c:'#f57c00', n:'Paradero de micro'},
+    {t:'cesfam', l:'+', c:'#2e7d32', n:'CESFAM'}, {t:'hosp', l:'H', c:'#c2185b', n:'Hospital'},
+    {t:'escuela', l:'E', c:'#1565c0', n:'Escuela o liceo'}, {t:'univ', l:'U', c:'#6a1b9a', n:'Universidad'},
+    {t:'super', l:'S', c:'#00838f', n:'Supermercado'}, {t:'mall', l:'C', c:'#455a64', n:'Mall'}
+  ];
   const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 
   // Lee coordenadas desde un link de Google Maps o "-33.61, -70.60"
@@ -322,6 +335,12 @@ button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 16p
           '<label><input type="checkbox" id="credito-' + id + '"' + (f.credito ? ' checked' : '') + '> Crédito hipotecario</label>' +
           '<label><input type="checkbox" id="subsidio-' + id + '"' + (f.subsidio ? ' checked' : '') + '> Subsidio DS1</label>' +
           '<label><input type="checkbox" id="nuevo-' + id + '"' + (f.nuevo ? ' checked' : '') + '> Proyecto nuevo (DS19)</label></div>' +
+        '<div class="cerca-adm"><label style="margin-top:0">📍 Cerca de esta casa <span class="ayuda">(marca solo lo que de verdad queda cerca; lo ven los compradores)</span></label>' +
+          SERVICIOS.map(sv => { const c = (f.cerca || []).find(x => x.t === sv.t) || null;
+            return '<div class="fila-cerca"><label class="chk"><input type="checkbox" id="cc-' + sv.t + '-' + id + '"' + (c ? ' checked' : '') + '><i style="background:' + sv.c + '">' + sv.l + '</i>' + sv.n + '</label>' +
+              '<input id="cn-' + sv.t + '-' + id + '" placeholder="Nombre (opcional)" value="' + esc(c ? c.n : '') + '">' +
+              '<input id="cm-' + sv.t + '-' + id + '" inputmode="numeric" placeholder="min a pie" value="' + esc(c && c.min ? c.min : '') + '"></div>'; }).join('') +
+        '</div>' +
         '<label>Problema (se marca en rojo)</label><select id="prob-' + id + '">' +
           Object.entries(PROBLEMAS).map(([k, t]) => '<option value="' + k + '"' + ((probOtro ? 'otro' : (f.problema || '')) === k ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>' +
         '<input id="prob-txt-' + id + '" placeholder="Describe el problema" value="' + esc(probOtro ? f.problema : '') + '"' + (probOtro ? '' : ' hidden') + ' style="margin-top:6px">' +
@@ -365,6 +384,10 @@ button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 16p
     d.problema = p === 'otro' ? ($('prob-txt-' + id).value.trim() || null) : (p || null);
     const c = leerCoordenadas($('ubic-' + id).value);
     if (c){ const a = aproximar(f.codigo, c[0], c[1]); d.lat = a[0]; d.lng = a[1]; }
+    d.cerca = SERVICIOS.filter(sv => $('cc-' + sv.t + '-' + id).checked).map(sv => {
+      const min = parseInt($('cm-' + sv.t + '-' + id).value, 10);
+      return {t:sv.t, n:$('cn-' + sv.t + '-' + id).value.trim().slice(0, 60), min:isNaN(min) ? null : min};
+    });
     if ($('verif-' + id).checked){
       const estado = {};
       Object.keys(REVISION).forEach(k => { const v = $('rv-' + k + '-' + id).value; if (v !== '') estado[k] = Number(v); });

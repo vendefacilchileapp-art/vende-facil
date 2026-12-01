@@ -40,7 +40,8 @@ create table if not exists public.publicaciones (
   subsidio     boolean default false,
   nuevo        boolean default false,
   problema     text,
-  verificada   jsonb                  -- {"fecha":"dic 2026","estado":{"titulos":1,"posesion":0,...}}
+  verificada   jsonb,                 -- {"fecha":"dic 2026","estado":{"titulos":1,"posesion":0,...}}
+  cerca        jsonb                  -- servicios cercanos que marca el administrador [{"t":"metro","n":"…","min":10}]
 );
 
 alter table public.publicaciones enable row level security;
@@ -86,7 +87,7 @@ grant execute on function public.publicar(jsonb) to anon, authenticated;
 -- Solo publicaciones APROBADAS y solo datos públicos (sin nombre, teléfono, dirección ni rol)
 create or replace view public.propiedades_publicas as
   select codigo, tipo, comuna, sector, precio, utiles, terreno, dorm, banos, fotos,
-         lat, lng, credito, subsidio, nuevo, problema, verificada, creada
+         lat, lng, credito, subsidio, nuevo, problema, verificada, creada, cerca
   from public.publicaciones
   where estado = 'aprobada';
 grant select on public.propiedades_publicas to anon, authenticated;
