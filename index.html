@@ -2615,7 +2615,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
   // Servicio de corretaje: precio fijo en UF ($2.000.000 al valor de la UF de hoy)
   const CORRETAJE_UF = 48.27;
   $('corretaje-uf').textContent = CORRETAJE_UF.toLocaleString('es-CL') + ' UF';
-  $('corretaje-nota').textContent = 'Corretaje: ' + CORRETAJE_UF.toLocaleString('es-CL') + ' UF (hoy ≈ ' + pesos(Math.round(CORRETAJE_UF * VALOR_UF / 1000) * 1000) + '). Se paga solo el día de la firma de la escritura, si la venta se concreta. No pagas nada antes.';
+  $('corretaje-nota').innerHTML = '🎁 <b>Incluye gratis el Informe Vende Fácil completo</b> (valor $100.000).<br>Corretaje: ' + CORRETAJE_UF.toLocaleString('es-CL') + ' UF (hoy ≈ ' + pesos(Math.round(CORRETAJE_UF * VALOR_UF / 1000) * 1000) + '). Se paga solo el día de la firma de la escritura, si la venta se concreta. No pagas nada antes.';
   const marcado = v => form.querySelector('[name=servicio][value="' + v + '"]').checked;
   function mostrarPorQue(){
     $('sub-papeles').hidden = !marcado('Papeles al día');
@@ -2655,7 +2655,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     const v = id => $(id).value.trim();
     const tipo = form.querySelector('[name=tipo]:checked').value;
     const servicios = [...form.querySelectorAll('[name=servicio]:checked')].map(c => {
-      if (c.value === 'Servicio de corretaje') return 'Servicio de corretaje (' + CORRETAJE_UF.toLocaleString('es-CL') + ' UF)';
+      if (c.value === 'Servicio de corretaje') return 'Servicio de corretaje (' + CORRETAJE_UF.toLocaleString('es-CL') + ' UF, incluye Informe completo gratis)';
       if (c.value === 'Papeles al día') return 'Papeles al día: ' + (form.querySelector('[name=sub-papeles]:checked') || {}).value;
       if (c.value === 'Tengo un problema con mi propiedad'){
         const prob = [...form.querySelectorAll('[name=sub-problema]:checked')].map(x => x.value);
