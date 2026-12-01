@@ -252,6 +252,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amarillo
 .prop-datos span{white-space:nowrap}
 .insignia{justify-self:start;background:var(--amarillo);color:var(--azul);font-weight:700;font-size:14px;padding:3px 10px;border-radius:20px}
 .codigo{font-size:13px;color:var(--suave)}
+.cod-oculto{display:block;text-align:right;font-size:10px;color:#b8c0cc;margin-top:6px;letter-spacing:.5px}
 .prop .whatsapp{margin-top:auto;font-size:17px;min-height:48px}
 .caja-ds49{background:var(--tarjeta);border-radius:20px;padding:20px;margin-top:22px;display:grid;gap:14px}
 .caja-ds49 p{margin:0;font-size:17px}
@@ -2057,7 +2058,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
           (p.problema ? '<div class="alerta"><span aria-hidden="true">⚠</span><span>' + esc(t.conProblemas) + ' ' + esc(p.problema[idioma]) + '</span></div>' : '') +
           cajaVentas(p, t) +
           '<div class="etq-pagos"><b style="font-size:13px">' + esc(t.sirve) + '</b>' + etiquetas(p, t).map(e => '<span>' + esc(e) + '</span>').join('') + '</div>' +
-          '<span class="codigo">' + esc(p.sector) + ' · ' + esc(p.codigo) + '</span>' +
+          (p.sector ? '<span class="codigo">' + esc(p.sector) + '</span>' : '') +
           // Servicios cercanos: solo los que marcó el administrador
           (p.cerca && p.cerca.length ? '<div class="cerca-fija"><b>📍 ' + esc(t.cercaCasa) + '</b><ul>' + p.cerca.map(c => {
               const k = CAPAS.find(x => x.id === c.t); if (!k) return '';
@@ -2065,6 +2066,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
                 (c.n ? ' · ' + esc(c.n) : '') + (c.min ? '<br><small>' + c.min + ' ' + esc(t.mMin) + '</small>' : '') + '</span></li>';
             }).join('') + '</ul></div>' : '') +
           '<a class="whatsapp" href="https://wa.me/' + NUMERO_WHATSAPP + '?text=' + encodeURIComponent(mensaje) + '">' + esc(t.visitar) + '</a>' +
+          '<small class="cod-oculto">' + esc(p.codigo) + '</small>' +
         '</div></article>';
     }).join('');
   }
