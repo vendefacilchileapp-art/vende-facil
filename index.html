@@ -80,6 +80,16 @@ h1{font-size:clamp(30px,7vw,44px);line-height:1.08;margin:26px 0 8px;text-wrap:b
 .portada-puntos{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:7px}
 .portada-puntos button{width:9px;height:9px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.5);cursor:pointer}
 .portada-puntos button.activo{background:#ffc845;width:22px;border-radius:5px}
+/* Con fotos: la portada pasa a ser el fondo de la cabecera (bajo el logo, idiomas y título) */
+.cabecera.con-fotos{position:relative;overflow:hidden;padding-bottom:34px;min-height:360px}
+.cabecera.con-fotos>*:not(.portada){position:relative;z-index:1}
+.cabecera.con-fotos .portada{position:absolute;inset:0;margin:0;max-width:none;border-radius:0;box-shadow:none;z-index:0}
+.cabecera.con-fotos .portada::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(22,52,107,.92) 0,rgba(22,52,107,.45) 32%,rgba(22,52,107,.35) 55%,rgba(22,52,107,.9) 100%)}
+.cabecera.con-fotos .portada-pista{height:100%}
+.cabecera.con-fotos .portada-foto{aspect-ratio:auto;height:100%}
+.cabecera.con-fotos .portada-foto figcaption{display:none}
+.cabecera.con-fotos .portada-puntos{bottom:12px;z-index:2}
+.cabecera.con-fotos h1,.cabecera.con-fotos .sub{text-shadow:0 2px 12px rgba(0,0,0,.55)}
 
 /* ---- Secciones ---- */
 .seccion{max-width:720px;margin:0 auto;padding:0 max(5vw,18px) 32px}
@@ -2962,6 +2972,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
         (f.frase ? '<figcaption>' + esc(f.frase) + '</figcaption>' : '') + '</figure>').join('');
       $('portada-puntos').innerHTML = fotos.length > 1 ? fotos.map((_, i) => '<button type="button" aria-label="Foto ' + (i + 1) + '"' + (i ? '' : ' class="activo"') + '></button>').join('') : '';
       $('portada').hidden = false;
+      $('portada').closest('.cabecera').classList.add('con-fotos');
       document.querySelector('#pantalla-inicio .dibujo').style.display = 'none';
       const pista = $('portada-pista'), puntos = [...$('portada-puntos').children];
       const actual = () => Math.round(pista.scrollLeft / pista.clientWidth);
