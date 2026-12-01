@@ -1359,7 +1359,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
   const LEASING = [
     // Ejemplo: {n:'Nombre de la entidad', web:'https://...', wsp:'56912345678'},
     // ⚠️ Falta confirmar la página web oficial y el WhatsApp de cada sociedad.
-    {n:'Unidad', web:'https://unidadleasing.cl/simulador/', wsp:''},
+    {n:'Unidad', web:'https://unidadleasing.cl/simulador/', wsp:'', logo:'iconos/logo-unidad.png'},
     {n:'Concreces',                            web:'https://concreces.cl/', wsp:''},
     {n:'Leasing Austral',                      web:'https://leasingaustral.cl/', wsp:''},
     {n:'Buena Casa',                           web:'https://buenacasa.cl/', wsp:''},
@@ -1375,7 +1375,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     if (!e.web) return '<div class="ent-cab"><span class="ent-logo">' + ini + '</span><b>' + esc(e.n) + '</b></div>';
     const dominio = new URL(e.web).hostname;
     return '<a class="ent-cab" href="' + esc(e.web) + '" target="_blank" rel="noopener">' +
-      '<span class="ent-logo"><img src="https://www.google.com/s2/favicons?domain=' + esc(dominio) + '&sz=128" alt="" loading="lazy" ' +
+      '<span class="ent-logo"><img src="' + esc(e.logo || ('https://www.google.com/s2/favicons?domain=' + dominio + '&sz=128')) + '" alt="" loading="lazy" ' +
       'onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'ent-ini\',textContent:' + esc(JSON.stringify(iniciales(e.n))) + '}))"></span>' +
       '<b>' + esc(e.n) + '</b><span class="ent-ir" aria-hidden="true">↗</span></a>';
   }
