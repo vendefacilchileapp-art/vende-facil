@@ -194,7 +194,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amarillo
 .aviso-aprox{background:#fff8e1;border-radius:10px;padding:6px 10px}
 #publicar-vacio{margin-top:10px}
 .publicada{display:flex;gap:12px;align-items:flex-start;background:#e3f4e6;border:2px solid #2e7d32;border-radius:14px;padding:14px;margin:10px 0}
-.publicada p{margin:4px 0}.publicada strong{font-size:20px;color:var(--azul)}
+.publicada p{margin:4px 0}
+#copiar-pub{margin-top:8px;width:auto}.publicada strong{font-size:20px;color:var(--azul)}
 .pub-ok{flex:none;width:36px;height:36px;border-radius:50%;background:#2e7d32;color:#fff;display:grid;place-items:center;font-weight:900;font-size:20px}
 .alerta{display:flex;gap:8px;align-items:flex-start;background:#d32f2f;color:#fff;font-weight:700;font-size:14px;padding:8px 12px;border-radius:12px}
 .contador{font-weight:900;font-size:18px;margin:22px 0 12px}
@@ -598,13 +599,16 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     </fieldset>
 
     <fieldset>
-      <legend>4. ¿Qué servicios necesitas?</legend>
+      <legend>4. Servicios adicionales</legend>
+      <span class="ayuda">Opcional. Marca si necesitas ayuda con algo más.</span>
       <div class="chips">
-        <label class="chip"><input type="checkbox" name="servicio" value="Papeles al día (certificados y tasación)"><span>Papeles al día</span></label>
-        <label class="chip"><input type="checkbox" name="servicio" value="Compradores"><span>Buscar compradores</span></label>
-        <label class="chip"><input type="checkbox" name="servicio" value="Compra rápida al contado"><span>Venta rápida al contado</span></label>
+        <label class="chip"><input type="checkbox" name="servicio" value="Papeles al día"><span>Papeles al día</span></label>
         <label class="chip"><input type="checkbox" name="servicio" value="Asesoría profesional"><span>Asesoría profesional</span></label>
-        <label class="chip"><input type="checkbox" name="servicio" value="Problema con la propiedad (tomada, deudas, herederos)"><span>Tengo un problema con mi propiedad</span></label>
+        <label class="chip"><input type="checkbox" name="servicio" value="Tengo un problema con mi propiedad"><span>Tengo un problema con mi propiedad</span></label>
+      </div>
+      <div class="campo" id="caja-por-que" hidden>
+        <label for="por-que">¿Por qué lo necesitas? Cuéntanos</label>
+        <textarea id="por-que" name="por-que" placeholder="Ej.: me falta la posesión efectiva de mi papá, o la casa tiene una deuda de contribuciones"></textarea>
       </div>
       <div class="campo">
         <label for="comentarios">Comentarios</label>
@@ -627,7 +631,8 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
       <span class="pub-ok" aria-hidden="true">✓</span>
       <div><b>¡Recibimos tu publicación!</b>
       <p>Tu número es <strong id="pub-codigo"></strong>. Guárdalo: con él te atendemos.</p>
-      <p class="ayuda">La revisamos y te avisamos por WhatsApp cuando esté publicada.</p></div>
+      <p class="ayuda">La revisamos y te avisamos por WhatsApp cuando esté publicada.</p>
+      <button class="secundario" id="copiar-pub" type="button">📋 Copiar mi número y los datos</button></div>
     </div>
     <a class="whatsapp" id="enviar-whatsapp" href="#">Enviar por WhatsApp</a>
     <p class="nota" id="nota-fotos-wsp">Al abrir WhatsApp, adjunta también las fotos en el mismo chat.</p>
@@ -2393,6 +2398,10 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
   }
   cargarBorrador();
   mostrarConservador();
+  // Si marca un servicio adicional, se pide el porqué
+  function mostrarPorQue(){ $('caja-por-que').hidden = !form.querySelector('[name=servicio]:checked'); }
+  form.querySelectorAll('[name=servicio]').forEach(c => c.addEventListener('change', mostrarPorQue));
+  mostrarPorQue();
   form.addEventListener('input', guardarBorrador);
   form.addEventListener('change', guardarBorrador);
 
@@ -2437,7 +2446,8 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
       'Precio: ' + precio,
       (v('terreno') || v('construido')) && 'Superficie: ' + (v('terreno') || '–') + ' m² totales / ' + (v('construido') || '–') + ' m² útiles',
       (v('dormitorios') || v('banos')) && 'Dormitorios: ' + (v('dormitorios') || '–') + ' · Baños: ' + (v('banos') || '–'),
-      servicios.length && 'Servicios: ' + servicios.join(', '),
+      servicios.length && 'Servicios adicionales: ' + servicios.join(', '),
+      servicios.length && v('por-que') && 'Por qué: ' + v('por-que'),
       v('comentarios') && 'Comentarios: ' + v('comentarios'),
       fotos && 'Fotos: tengo ' + fotos + ', te las envío por aquí.'
     ].filter(l => typeof l === 'string' && l !== ''); // quita las líneas vacías
@@ -2447,7 +2457,8 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     $('enviar-whatsapp').href = 'https://wa.me/' + NUMERO_WHATSAPP + '?text=' + encodeURIComponent(mensaje);
     // Datos para la base de datos
     datosPublicar = {
-      nombre:v('nombre'), telefono:v('telefono'), direccion:v('direccion'), rol:v('rol'), comentarios:v('comentarios'),
+      nombre:v('nombre'), telefono:v('telefono'), direccion:v('direccion'), rol:v('rol'),
+      comentarios:[servicios.length && v('por-que') ? 'Por qué necesita ' + servicios.join(', ') + ': ' + v('por-que') : '', v('comentarios')].filter(Boolean).join('\n'),
       servicios, tipo, comuna:v('comuna'), precio:Number(v('precio').replace(/\D/g, '')),
       terreno:v('terreno').replace(',', '.'), utiles:v('construido').replace(',', '.'), dorm:v('dormitorios'), banos:v('banos')
     };
@@ -2499,6 +2510,14 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
       $('nota-fotos-wsp').hidden = false;
       boton.disabled = false; boton.textContent = 'Intentar de nuevo';
     }
+  });
+
+  // Copiar el número de publicación y los datos
+  $('copiar-pub').addEventListener('click', async () => {
+    const texto = 'Mi publicación en Vende Fácil: ' + $('pub-codigo').textContent + '\n\n' + $('texto-resumen').textContent;
+    try { await navigator.clipboard.writeText(texto); $('copiar-pub').textContent = '✓ ¡Copiado!'; }
+    catch(e) { $('copiar-pub').textContent = 'No se pudo copiar: anota tu número'; }
+    setTimeout(() => $('copiar-pub').textContent = '📋 Copiar mi número y los datos', 2500);
   });
 
   // Volver a editar
