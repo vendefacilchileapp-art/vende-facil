@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Simulador cripto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: mesa de noche de un analista, sobria, sin promesas
+   IDEA: la libreta de apuestas de práctica: cada ronda de 5 min es una fila
+   PICTURE: la curva del saldo virtual, grande, contra la línea de "al azar"
+   COLOUR/TYPE: plum-black, blanco, rosa para la estrategia, dusk para el azar; Inter Tight 300 + Inter
+   LAYOUT: cifras arriba, curva grande, controles, luego la libreta */
+:root{--bg:#1a0f1f;--ink:#fff;--suave:#bfb0cc;--rosa:#ff8fa3;--dusk:#8f7aa8;--linea:#3a2a42;--verde:#7fe0a8;--rojo:#ff6b6b;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font:300 clamp(32px,6vw,52px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 8px;text-wrap:balance}
+p.sub{color:var(--suave);margin:0 0 22px;max-width:62ch}
+.cifras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.cifra b{display:block;font:600 clamp(24px,4.5vw,36px)/1.1 "Inter Tight",Inter,sans-serif;white-space:nowrap}
+.cifra span{color:var(--suave);font-size:14px}
+.pos{color:var(--verde)}.neg{color:var(--rojo)}
+.fig{position:relative;height:min(46vh,380px);border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.leyenda{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--suave);margin:10px 0 0}
+.leyenda i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:26px 0 16px}
+label{display:block;font-size:14px;color:var(--suave)}
+select,input{width:100%;margin-top:4px;font:16px Inter,sans-serif;color:var(--ink);background:#26182c;border:1px solid var(--linea);border-radius:10px;padding:11px 12px;min-height:44px}
+select:focus,input:focus,button:focus{outline:3px solid var(--rosa);outline-offset:2px}
+.botones{display:flex;gap:12px;flex-wrap:wrap}
+button{font:600 16px Inter,sans-serif;min-height:48px;padding:0 22px;border-radius:12px;border:0;cursor:pointer;background:var(--rosa);color:#1a0f1f}
+button.sec{background:transparent;color:var(--ink);border:1px solid var(--dusk)}
+button:disabled{opacity:.5;cursor:default}
+.estado{margin:14px 0 0;color:var(--suave);font-size:15px;min-height:24px}
+.ayuda{background:#26182c;border-radius:14px;padding:16px 18px;color:var(--suave);font-size:15px;margin-top:22px}
+.ayuda b{color:var(--ink)}
+h2{font:600 22px/1.2 "Inter Tight",Inter,sans-serif;margin:34px 0 10px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--linea);text-align:right;white-space:nowrap}
+th{color:var(--suave);font-weight:600}
+td:first-child,th:first-child{text-align:left}
+.aviso{font-size:13px;color:var(--dusk);margin-top:28px}
+@media(max-width:600px){.cifras{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1 id="titulo">¿Le ganarías al azar?</h1>
+  <p class="sub">Simulador de práctica con dinero <b>ficticio</b>: cada 5 minutos apuesta si la cripto sube o baja, como en Polymarket, y compara tu estrategia con tirar una moneda. Usa precios reales de Binance.</p>
+
+  <div class="cifras">
+    <div class="cifra"><b id="c-saldo">—</b><span>Saldo virtual (parte en US$1.000)</span></div>
+    <div class="cifra"><b id="c-acierto">—</b><span>Aciertos</span></div>
+    <div class="cifra"><b id="c-rondas">—</b><span>Rondas jugadas</span></div>
+    <div class="cifra"><b id="c-azar">—</b><span>Saldo si fuera al azar</span></div>
+  </div>
+
+  <div class="fig"><svg id="grafico" role="img" aria-label="Evolución del saldo virtual"></svg></div>
+  <div class="leyenda"><span><i style="background:var(--rosa)"></i>Tu estrategia</span><span><i style="background:var(--dusk)"></i>Al azar (moneda)</span><span><i style="background:var(--linea)"></i>Saldo inicial</span></div>
+
+  <div class="ctrl">
+    <label>Cripto
+      <select id="moneda"><option value="BTCUSDT">Bitcoin (BTC)</option><option value="ETHUSDT">Ethereum (ETH)</option><option value="XRPUSDT" selected>XRP</option><option value="SOLUSDT">Solana (SOL)</option></select></label>
+    <label>Estrategia
+      <select id="estrategia">
+        <option value="momento">Seguir la racha (si subió, apuesto a que sube)</option>
+        <option value="contra">Contra la racha (si subió, apuesto a que baja)</option>
+        <option value="siempre-sube">Siempre "sube"</option>
+        <option value="azar">Moneda al aire</option>
+      </select></label>
+    <label>Velas para mirar (racha)
+      <input id="velas" type="number" min="1" max="10" value="2" inputmode="numeric"></label>
+    <label>Apuesta por ronda (US$)
+      <input id="apuesta" type="number" min="1" max="500" value="10" inputmode="decimal"></label>
+    <label>Precio por acción (¢)
+      <input id="precio" type="number" min="40" max="70" value="51" inputmode="numeric"></label>
+  </div>
+  <div class="botones">
+    <button id="probar" type="button">Probar con los últimos 3,5 días</button>
+    <button id="envivo" class="sec" type="button">Jugar en vivo</button>
+  </div>
+  <p class="estado" id="estado" aria-live="polite">Elige una estrategia y toca "Probar".</p>
+
+  <div class="ayuda">
+    <b>Cómo funciona.</b> Cada ronda compras acciones de "sube" o "baja" a <b>51¢</b> (incluye la comisión del mercado). Si aciertas, cada acción paga US$1; si fallas, pierdes lo apostado. Por eso no basta con acertar la mitad: con 51¢ necesitas acertar <b>más del 51%</b> solo para no perder.
+    <br><br><b>Probar</b> repasa unas 1.000 rondas pasadas en segundos. <b>Jugar en vivo</b> apuesta de mentira cada 5 minutos mientras dejas la página abierta.
+  </div>
+
+  <h2>Libreta de rondas</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Hora</th><th>Apuesta</th><th>Resultado</th><th>Ganó</th><th>Saldo</th></tr></thead>
+    <tbody id="libreta"><tr><td colspan="5" style="text-align:left;color:var(--suave)">Todavía no hay rondas.</td></tr></tbody>
+  </table></div>
+
+  <p class="aviso">Práctica con dinero ficticio. No es una recomendación de inversión: un resultado pasado bueno no asegura nada a futuro.</p>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const API = 'https://data-api.binance.vision/api/v3/klines';
+const usd = n => (n < 0 ? '-' : '') + 'US$' + Math.abs(n).toLocaleString('es-CL', {minimumFractionDigits:2, maximumFractionDigits:2});
+const hora = t => new Date(t).toLocaleString('es-CL', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
+let curva = [], curvaAzar = [], rondas = [], vivo = null;
+
+async function traerVelas(simbolo, cuantas){
+  const q = '?symbol=' + simbolo + '&interval=5m&limit=' + cuantas;
+  let r;
+  try { r = await fetch(API + q); } catch (e) { r = null; }
+  if (!r || !r.ok) r = await fetch('https://api.binance.com/api/v3/klines' + q);   // respaldo
+  if (!r.ok) throw new Error('Binance respondió ' + r.status);
+  // [abre, apertura, máx, mín, cierre, …, cierra]
+  return (await r.json()).map(k => ({t:k[0], a:+k[1], c:+k[4], fin:k[6]}));
+}
+
+// ¿Qué apuesta la estrategia mirando las velas anteriores? 1 = sube, -1 = baja
+function decidir(estr, previas){
+  if (estr === 'azar') return Math.random() < .5 ? 1 : -1;
+  if (estr === 'siempre-sube') return 1;
+  const cambio = previas[previas.length - 1].c - previas[0].a;
+  const racha = cambio >= 0 ? 1 : -1;
+  return estr === 'momento' ? racha : -racha;
+}
+
+function jugarRonda(saldo, lado, vela, apuesta, precio){
+  const real = vela.c >= vela.a ? 1 : -1;
+  const monto = Math.min(apuesta, Math.max(saldo, 0));
+  const gana = lado === real;
+  const neto = monto === 0 ? 0 : gana ? monto / precio - monto : -monto;
+  return {gana, neto, real, monto};
+}
+
+function parametros(){
+  return {
+    sim: $('moneda').value, estr: $('estrategia').value,
+    n: Math.min(10, Math.max(1, parseInt($('velas').value) || 2)),
+    apuesta: Math.max(1, parseFloat($('apuesta').value) || 10),
+    precio: Math.min(.7, Math.max(.4, (parseFloat($('precio').value) || 51) / 100))
+  };
+}
+
+async function probar(){
+  pararVivo();
+  const p = parametros();
+  $('probar').disabled = true;
+  $('estado').textContent = 'Trayendo precios de Binance…';
+  try {
+    const velas = await traerVelas(p.sim, 1000);
+    let s = 1000, sa = 1000;
+    curva = [s]; curvaAzar = [sa]; rondas = [];
+    for (let i = p.n; i < velas.length - 1; i++){
+      const lado = decidir(p.estr, velas.slice(i - p.n, i));
+      const r = jugarRonda(s, lado, velas[i], p.apuesta, p.precio);
+      s += r.neto; curva.push(s);
+      const ra = jugarRonda(sa, Math.random() < .5 ? 1 : -1, velas[i], p.apuesta, p.precio);
+      sa += ra.neto; curvaAzar.push(sa);
+      rondas.push({t:velas[i].t, lado, ...r, saldo:s});
+    }
+    $('estado').textContent = 'Listo: ' + rondas.length + ' rondas desde el ' + hora(velas[0].t) + ' · Prueba otra estrategia o cripto para comparar.';
+    pintar();
+  } catch (e) {
+    $('estado').textContent = 'No se pudieron traer los precios (' + e.message + '). Revisa tu conexión e intenta de nuevo.';
+  }
+  $('probar').disabled = false;
+}
+
+// En vivo: al cerrar cada vela de 5 min, se resuelve la apuesta y se hace la siguiente
+let pendiente = null, saldoVivo = 1000, saldoAzarVivo = 1000;
+async function tic(){
+  const p = parametros();
+  try {
+    const velas = await traerVelas(p.sim, p.n + 2);
+    const cerradas = velas.filter(v => v.fin < Date.now());
+    const actual = velas[velas.length - 1];
+    if (pendiente){
+      const v = cerradas.find(x => x.t === pendiente.t);
+      if (v){
+        const r = jugarRonda(saldoVivo, pendiente.lado, v, p.apuesta, p.precio);
+        saldoVivo += r.neto; curva.push(saldoVivo);
+        const ra = jugarRonda(saldoAzarVivo, pendiente.azar, v, p.apuesta, p.precio);
+        saldoAzarVivo += ra.neto; curvaAzar.push(saldoAzarVivo);
+        rondas.push({t:v.t, lado:pendiente.lado, ...r, saldo:saldoVivo});
+        pendiente = null; pintar();
+      }
+    }
+    if (!pendiente){
+      const previas = cerradas.slice(-p.n);
+      pendiente = {t:actual.t, lado:decidir(p.estr, previas), azar:Math.random() < .5 ? 1 : -1};
+    }
+    const falta = Math.max(0, Math.round((actual.fin - Date.now()) / 1000));
+    $('estado').textContent = 'En vivo · apuesta actual: ' + (pendiente.lado === 1 ? '▲ sube' : '▼ baja') + ' · se resuelve en ' + Math.floor(falta / 60) + ':' + String(falta % 60).padStart(2, '0') + '. Deja la página abierta.';
+  } catch (e) {
+    $('estado').textContent = 'Sin conexión con Binance, reintento en unos segundos…';
+  }
+}
+function empezarVivo(){
+  if (vivo) return pararVivo();
+  curva = [1000]; curvaAzar = [1000]; rondas = []; saldoVivo = saldoAzarVivo = 1000; pendiente = null;
+  pintar(); tic(); vivo = setInterval(tic, 10000);
+  $('envivo').textContent = 'Detener'; $('probar').disabled = true;
+}
+function pararVivo(){
+  if (vivo) clearInterval(vivo);
+  vivo = null; $('envivo').textContent = 'Jugar en vivo'; $('probar').disabled = false;
+}
+
+function pintar(){
+  const s = curva[curva.length - 1] ?? 1000, sa = curvaAzar[curvaAzar.length - 1] ?? 1000;
+  const g = rondas.filter(r => r.gana).length;
+  $('c-saldo').textContent = usd(s); $('c-saldo').className = s >= 1000 ? 'pos' : 'neg';
+  $('c-azar').textContent = usd(sa); $('c-azar').className = sa >= 1000 ? 'pos' : 'neg';
+  $('c-rondas').textContent = rondas.length.toLocaleString('es-CL');
+  $('c-acierto').textContent = rondas.length ? Math.round(g / rondas.length * 1000) / 10 + '%' : '—';
+  $('titulo').textContent = !rondas.length ? '¿Le ganarías al azar?' : s > sa ? 'Esta vez le ganaste al azar' : 'El azar te ganó esta vez';
+  $('libreta').innerHTML = rondas.length ? rondas.slice(-40).reverse().map(r =>
+    '<tr><td>' + hora(r.t) + '</td><td>' + (r.lado === 1 ? '▲ sube' : '▼ baja') + '</td><td>' + (r.real === 1 ? '▲ subió' : '▼ bajó') +
+    '</td><td class="' + (r.gana ? 'pos' : 'neg') + '">' + (r.neto >= 0 ? '+' : '') + usd(r.neto) + '</td><td>' + usd(r.saldo) + '</td></tr>').join('')
+    : '<tr><td colspan="5" style="text-align:left;color:var(--suave)">Todavía no hay rondas.</td></tr>';
+  dibujar();
+}
+
+const svg = $('grafico');
+function dibujar(){
+  const W = svg.clientWidth, H = svg.clientHeight, pad = 8;
+  if (!W || !H) return;
+  const todos = curva.concat(curvaAzar, [1000]);
+  const min = Math.min(...todos), max = Math.max(...todos), rango = (max - min) || 1;
+  const n = Math.max(curva.length, 2);
+  const x = i => pad + i / (n - 1) * (W - pad * 2);
+  const y = v => pad + (1 - (v - min) / rango) * (H - pad * 2);
+  const linea = arr => arr.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join('');
+  const area = curva.length > 1 ? linea(curva) + 'L' + x(curva.length - 1).toFixed(1) + ' ' + y(1000) + 'L' + x(0) + ' ' + y(1000) + 'Z' : '';
+  svg.innerHTML =
+    '<defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8fa3" stop-opacity=".35"/><stop offset="1" stop-color="#ff8fa3" stop-opacity="0"/></linearGradient></defs>' +
+    '<line x1="0" x2="' + W + '" y1="' + y(1000) + '" y2="' + y(1000) + '" stroke="#3a2a42" stroke-dasharray="4 6"/>' +
+    (area ? '<path d="' + area + '" fill="url(#gr)"/>' : '') +
+    (curvaAzar.length > 1 ? '<path d="' + linea(curvaAzar) + '" fill="none" stroke="#8f7aa8" stroke-width="1.6"/>' : '') +
+    (curva.length > 1 ? '<path d="' + linea(curva) + '" fill="none" stroke="#ff8fa3" stroke-width="2.6"/>' : '') +
+    (curva.length < 2 ? '<text x="' + W / 2 + '" y="' + H / 2 + '" fill="#bfb0cc" font-size="15" text-anchor="middle">Aquí aparecerá la curva de tu saldo</text>' : '');
+}
+const ro = new ResizeObserver(dibujar); ro.observe(svg);
+
+$('probar').addEventListener('click', probar);
+$('envivo').addEventListener('click', empezarVivo);
+pintar();
+}
+</script>
+</body>
+</html>
