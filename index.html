@@ -252,6 +252,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amarillo
 .prop-datos span{white-space:nowrap}
 .insignia{justify-self:start;background:var(--amarillo);color:var(--azul);font-weight:700;font-size:14px;padding:3px 10px;border-radius:20px}
 .codigo{font-size:13px;color:var(--suave)}
+.chip.apagado{opacity:.4}
+.chip.apagado span{text-decoration:line-through}
 .cod-oculto{display:block;text-align:right;font-size:10px;color:#b8c0cc;margin-top:6px;letter-spacing:.5px}
 .prop .whatsapp{margin-top:auto;font-size:17px;min-height:48px}
 .caja-ds49{background:var(--tarjeta);border-radius:20px;padding:20px;margin-top:22px;display:grid;gap:14px}
@@ -647,10 +649,10 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
       <span class="ayuda">Opcional. Marca si necesitas ayuda con algo más.</span>
       <div class="chips">
         <label class="chip"><input type="checkbox" name="servicio" value="Servicio de corretaje"><span>Servicio de corretaje · <b id="corretaje-uf"></b></span></label>
-        <label class="chip"><input type="checkbox" name="servicio" value="Papeles al día"><span>Papeles al día</span></label>
+        <label class="chip" id="chip-papeles"><input type="checkbox" name="servicio" value="Papeles al día"><span>Papeles al día</span></label>
         <label class="chip"><input type="checkbox" name="servicio" value="Tengo un problema con mi propiedad"><span>Tengo un problema con mi propiedad</span></label>
       </div>
-      <span class="ayuda" id="corretaje-nota"></span>
+      <div class="sub-opciones" id="corretaje-nota" hidden></div>
       <!-- Al marcar "Papeles al día" -->
       <div class="sub-opciones" id="sub-papeles" hidden>
         <b>¿Qué necesitas?</b>
@@ -2618,9 +2620,21 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
   // Servicio de corretaje: precio fijo en UF ($2.000.000 al valor de la UF de hoy)
   const CORRETAJE_UF = 48.27;
   $('corretaje-uf').textContent = CORRETAJE_UF.toLocaleString('es-CL') + ' UF';
-  $('corretaje-nota').innerHTML = '🎁 <b>Incluye gratis el Informe Vende Fácil completo</b> (valor $100.000).<br>Corretaje: ' + CORRETAJE_UF.toLocaleString('es-CL') + ' UF (hoy ≈ ' + pesos(Math.round(CORRETAJE_UF * VALOR_UF / 1000) * 1000) + '). Se paga solo el día de la firma de la escritura, si la venta se concreta. No pagas nada antes.';
+  const CORR_PROMESA = 500000, CORR_ESCRITURA = 1500000;
+  const ufTexto = n => (Math.round(n / VALOR_UF * 100) / 100).toLocaleString('es-CL', {minimumFractionDigits:2, maximumFractionDigits:2});
+  $('corretaje-nota').innerHTML =
+    '<b>Incluye</b><ul style="margin:4px 0 10px;padding-left:20px"><li>Corretaje</li><li>Documentos al día (previa revisión)</li><li>Estudio de títulos</li></ul>' +
+    '<b>Valor total: ' + CORRETAJE_UF.toLocaleString('es-CL') + ' UF</b> (hoy ≈ ' + pesos(CORR_PROMESA + CORR_ESCRITURA) + ')' +
+    '<ol style="margin:6px 0 8px;padding-left:20px">' +
+      '<li><b>' + ufTexto(CORR_PROMESA) + ' UF</b> (hoy ≈ ' + pesos(CORR_PROMESA) + ') a la firma de la <b>promesa</b>.</li>' +
+      '<li><b>' + ufTexto(CORR_ESCRITURA) + ' UF</b> (hoy ≈ ' + pesos(CORR_ESCRITURA) + ') a la firma de la <b>escritura</b>.</li></ol>' +
+    '<small>No pagas nada antes de la promesa. Los documentos incluidos dependen de una revisión previa de la propiedad.</small>';
   const marcado = v => form.querySelector('[name=servicio][value="' + v + '"]').checked;
   function mostrarPorQue(){
+    // El corretaje ya incluye los papeles al día: no se pueden marcar los dos
+    const corr = marcado('Servicio de corretaje'), pap = form.querySelector('[name=servicio][value="Papeles al día"]');
+    if (corr) pap.checked = false;
+    pap.disabled = corr; $('chip-papeles').classList.toggle('apagado', corr);
     $('sub-papeles').hidden = !marcado('Papeles al día');
     $('sub-problema').hidden = !marcado('Tengo un problema con mi propiedad');
     $('corretaje-nota').hidden = !marcado('Servicio de corretaje');
@@ -2658,7 +2672,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     const v = id => $(id).value.trim();
     const tipo = form.querySelector('[name=tipo]:checked').value;
     const servicios = [...form.querySelectorAll('[name=servicio]:checked')].map(c => {
-      if (c.value === 'Servicio de corretaje') return 'Servicio de corretaje (' + CORRETAJE_UF.toLocaleString('es-CL') + ' UF, incluye Informe completo gratis)';
+      if (c.value === 'Servicio de corretaje') return 'Servicio de corretaje (' + CORRETAJE_UF.toLocaleString('es-CL') + ' UF: ' + ufTexto(CORR_PROMESA) + ' UF en promesa + ' + ufTexto(CORR_ESCRITURA) + ' UF en escritura; incluye documentos y estudio de títulos)';
       if (c.value === 'Papeles al día') return 'Papeles al día: ' + (form.querySelector('[name=sub-papeles]:checked') || {}).value;
       if (c.value === 'Tengo un problema con mi propiedad'){
         const prob = [...form.querySelectorAll('[name=sub-problema]:checked')].map(x => x.value);
