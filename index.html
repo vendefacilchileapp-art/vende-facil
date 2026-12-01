@@ -846,12 +846,6 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
   <!-- Las preguntas se arman con JavaScript desde una lista -->
   <div id="preguntas"></div>
   <p class="vacio" id="sin-resultados" hidden data-texto="qNada">No encontramos esa pregunta.</p>
-  <!-- Búsqueda en sitios oficiales (abre Google filtrado solo a sitios del Estado y Conservadores) -->
-  <div class="oficial" id="caja-oficial" hidden>
-    <p id="oficial-texto"></p>
-    <a class="enviar" id="link-oficial" href="#" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none"><span aria-hidden="true" style="margin-right:8px">🔎</span><span id="oficial-boton"></span></a>
-    <small id="oficial-sitios"></small>
-  </div>
 
   <div class="contacto" style="margin-top:24px">
     <strong data-texto="qOtra">¿No encontraste tu respuesta?</strong>
@@ -922,13 +916,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     </fieldset>
 
     <fieldset>
-      <legend>2. Documentos que pides tú directo</legend>
-      <p class="ayuda" style="margin:0">Estos se piden en línea en cada institución, con estos enlaces:</p>
-      <div class="enlaces" id="links-docs"></div>
-    </fieldset>
-
-    <fieldset>
-      <legend><span id="num-serv">3</span>. Servicios que hacemos por ti</legend>
+      <legend>2. Servicios que hacemos por ti</legend>
       <p class="ayuda" style="margin:0 0 8px">Elige <b>un servicio</b> por orden. Si necesitas otro, crea una orden nueva.</p>
       <div id="servicios-pp"></div>
       <div class="campo" id="caja-otros" hidden>
@@ -939,7 +927,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     </fieldset>
 
     <fieldset>
-      <legend><span id="num-datos">4</span>. Tus datos</legend>
+      <legend>3. Tus datos</legend>
       <div class="campo">
         <label for="pp-nombre">Nombre o apodo <span class="req">*</span></label>
         <input id="pp-nombre" autocomplete="name">
@@ -2356,9 +2344,6 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
         ht:'Pibliye kay ou gratis. Sèvis yo: Dosye minisipal $60.000, Rapò Vende Fácil konplè $100.000 ak Evalyasyon Serviu pou DS1 $100.000, ou ka peye yo sou entènèt. Kourtaj la se 48,27 UF epi ou peye l an de pati: nan pwomès la ak nan escritura a.'}}
   ];
 
-  // Sitios oficiales donde busca el botón "Buscar en sitios oficiales"
-  const SITIOS_OFICIALES = ['conservador.cl','cbrsanmiguel.cl','cbrsanbernardo.cl','cbrpuentealto.cl','sii.cl','minvu.gob.cl','chileatiende.gob.cl','registrocivil.cl','tgr.cl','bcn.cl'];
-
   // Quita tildes y mayúsculas para que la búsqueda encuentre "subsidio" aunque escriban "SUBSÍDIO"
   const normal = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
@@ -2375,15 +2360,6 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
         '</section>';
     }).join('');
     $('sin-resultados').hidden = encontradas.length > 0;
-    // Botón para buscar la duda en sitios oficiales
-    const texto = $('buscar').value.trim();
-    $('caja-oficial').hidden = texto.length < 3;
-    if (texto.length >= 3){
-      $('oficial-texto').textContent = encontradas.length ? t.ofiTexto : t.ofiTextoNada;
-      $('oficial-boton').textContent = t.ofiBoton;
-      $('oficial-sitios').textContent = t.ofiSitios;
-      $('link-oficial').href = 'https://www.google.com/search?q=' + encodeURIComponent(texto + ' (' + SITIOS_OFICIALES.map(d => 'site:' + d).join(' OR ') + ')');
-    }
   }
   $('buscar').addEventListener('input', mostrarPreguntas);
   $('whatsapp-consulta').href = 'https://wa.me/' + NUMERO_WHATSAPP + '?text=' + encodeURIComponent('Hola Vende Fácil, tengo una consulta:');
@@ -2391,24 +2367,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
 
   // ============ PANTALLA "PAPELES AL DÍA" (orden de servicio) ============
   // Documentos que el cliente pide directo: solo enlazamos (cada institución cobra o es gratis)
-  function dibujarEnlacesDocs(){
-    const clave = COMUNA_CBR[$('pp-comuna').value];
-    const cbr = clave ? CONSERVADORES[clave] : null;
-    const items = [
-      cbr
-        ? {sigla:'CBR', web:cbr.web, n:'Conservador de Bienes Raíces de ' + cbr.nombre, d:'Dominio vigente, hipotecas y gravámenes, y copias de inscripción.'}
-        : {sigla:'CBR', web:'', n:'Conservador de Bienes Raíces', d:'Elige la comuna arriba para ver cuál es el tuyo.'},
-      {sigla:'TGR', web:'https://www.tgr.cl', n:'Tesorería General de la República', d:'Certificado de deuda de contribuciones.'},
-      {sigla:'SERVIU', web:'https://serviumetropolitana.minvu.gob.cl', n:'Serviu Metropolitano', d:'Certificado de no expropiación.'},
-      {sigla:'SII', web:'https://www.sii.cl', n:'Servicio de Impuestos Internos', d:'Certificado de avalúo fiscal (gratis).'}
-    ];
-    $('links-docs').innerHTML = items.map(i =>
-      (i.web ? '<a href="' + esc(i.web) + '">' : '<div class="enlace-off">') +
-      '<span class="sigla">' + esc(i.sigla) + '</span><div><b>' + esc(i.n) + '</b><small>' + esc(i.d) + '</small></div>' +
-      (i.web ? '<span aria-hidden="true">↗</span></a>' : '</div>')
-    ).join('');
-  }
-  dibujarEnlacesDocs();
+
 
   // ⚠️ PRECIOS de cada servicio en pesos. 0 = "valor por confirmar" (se cotiza por WhatsApp)
   const PRECIOS = {municipal:60000, completa:100000, tasacion:100000};
@@ -2512,8 +2471,6 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     const otros = document.querySelector('[name=servicio-pp][value=otros]');
     $('caja-otros').hidden = !(otros && otros.checked);
     // Si pide el Informe Vende Fácil, no necesita los enlaces del paso 2
-    $('links-docs').closest('fieldset').hidden = completa.checked;
-    $('num-serv').textContent = completa.checked ? 2 : 3; $('num-datos').textContent = completa.checked ? 3 : 4;
     // Total (solo si hay precios definidos)
     const elegidos = [...document.querySelectorAll('[name=servicio-pp]:checked')].map(c => c.value);
     const total = elegidos.reduce((t, id) => t + (PRECIOS[id] || 0), 0);
@@ -2531,7 +2488,6 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     const clave = COMUNA_CBR[$('pp-comuna').value];
     $('pp-cbr').hidden = !clave;
     if (clave) $('pp-cbr').textContent = 'Los documentos del Conservador se piden en el de ' + CONSERVADORES[clave].nombre + '.';
-    dibujarEnlacesDocs();
   });
 
   // Enviar: revisar y armar el resumen
