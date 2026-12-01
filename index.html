@@ -677,7 +677,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
       <legend>4. Servicios adicionales</legend>
       <span class="ayuda">Opcional. Marca si necesitas ayuda con algo más.</span>
       <div class="chips">
-        <label class="chip"><input type="checkbox" name="servicio" value="Servicio de corretaje"><span>Servicio de corretaje · <b id="corretaje-uf"></b></span></label>
+        <label class="chip" id="chip-corretaje"><input type="checkbox" name="servicio" value="Servicio de corretaje"><span>Servicio de corretaje · <b id="corretaje-uf"></b></span></label>
         <label class="chip" id="chip-papeles"><input type="checkbox" name="servicio" value="Papeles al día"><span>Papeles al día</span></label>
         <label class="chip"><input type="checkbox" name="servicio" value="Tengo un problema con mi propiedad"><span>Tengo un problema con mi propiedad</span></label>
       </div>
@@ -2662,8 +2662,11 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
   function mostrarPorQue(){
     // El corretaje ya incluye los papeles al día: no se pueden marcar los dos
     const corr = marcado('Servicio de corretaje'), pap = form.querySelector('[name=servicio][value="Papeles al día"]');
+    const cor = form.querySelector('[name=servicio][value="Servicio de corretaje"]');
     if (corr) pap.checked = false;
     pap.disabled = corr; $('chip-papeles').classList.toggle('apagado', corr);
+    // Y al revés: si marca Papeles al día, no puede marcar corretaje
+    cor.disabled = pap.checked; $('chip-corretaje').classList.toggle('apagado', pap.checked);
     $('sub-papeles').hidden = !marcado('Papeles al día');
     $('sub-problema').hidden = !marcado('Tengo un problema con mi propiedad');
     $('corretaje-nota').hidden = !marcado('Servicio de corretaje');
