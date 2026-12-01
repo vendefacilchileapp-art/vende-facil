@@ -227,6 +227,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amarillo
 .gal-foto img{max-width:100%;max-height:100%;object-fit:contain}
 .gal-flecha{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.18);color:#fff;border:0;width:48px;height:48px;border-radius:50%;font-size:30px;line-height:1;cursor:pointer}
 .gal-flecha.izq{left:10px}.gal-flecha.der{right:10px}
+.sub-opciones{display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid var(--borde);border-radius:12px;padding:12px;margin:8px 0}
+.sub-opciones .opcion{display:flex;gap:10px;align-items:center;min-height:40px;font-size:16px}
+.sub-opciones .opcion input{width:22px;height:22px;flex:none}
 .alerta{display:flex;gap:8px;align-items:flex-start;background:#d32f2f;color:#fff;font-weight:700;font-size:14px;padding:8px 12px;border-radius:12px}
 .contador{font-weight:900;font-size:18px;margin:22px 0 12px}
 .lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
@@ -632,9 +635,24 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
       <legend>4. Servicios adicionales</legend>
       <span class="ayuda">Opcional. Marca si necesitas ayuda con algo más.</span>
       <div class="chips">
+        <label class="chip"><input type="checkbox" name="servicio" value="Servicio de corretaje"><span>Servicio de corretaje · <b id="corretaje-uf"></b></span></label>
         <label class="chip"><input type="checkbox" name="servicio" value="Papeles al día"><span>Papeles al día</span></label>
-        <label class="chip"><input type="checkbox" name="servicio" value="Asesoría profesional"><span>Asesoría profesional</span></label>
         <label class="chip"><input type="checkbox" name="servicio" value="Tengo un problema con mi propiedad"><span>Tengo un problema con mi propiedad</span></label>
+      </div>
+      <span class="ayuda" id="corretaje-nota"></span>
+      <!-- Al marcar "Papeles al día" -->
+      <div class="sub-opciones" id="sub-papeles" hidden>
+        <b>¿Qué necesitas?</b>
+        <label class="opcion"><input type="radio" name="sub-papeles" value="Carpeta municipal" checked><span>Carpeta municipal · $60.000</span></label>
+        <label class="opcion"><input type="radio" name="sub-papeles" value="Informe Vende Fácil completo"><span>Informe Vende Fácil completo · $100.000</span></label>
+      </div>
+      <!-- Al marcar "Tengo un problema" -->
+      <div class="sub-opciones" id="sub-problema" hidden>
+        <b>¿Qué problema tienes?</b>
+        <label class="opcion"><input type="checkbox" name="sub-problema" value="Prohibición Serviu"><span>Tengo una prohibición Serviu</span></label>
+        <label class="opcion"><input type="checkbox" name="sub-problema" value="Regularizar títulos"><span>Necesito regularizar los títulos</span></label>
+        <label class="opcion"><input type="checkbox" name="sub-problema" value="Deudas de servicios (luz, agua)"><span>Tengo deudas de servicios (luz, agua)</span></label>
+        <label class="opcion"><input type="checkbox" name="sub-problema" value="Otro problema"><span>Otro problema</span></label>
       </div>
       <div class="campo" id="caja-por-que" hidden>
         <label for="por-que">¿Por qué lo necesitas? Cuéntanos</label>
@@ -2583,7 +2601,17 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
   cargarBorrador();
   mostrarConservador();
   // Si marca un servicio adicional, se pide el porqué
-  function mostrarPorQue(){ $('caja-por-que').hidden = !form.querySelector('[name=servicio]:checked'); }
+  // Servicio de corretaje: precio fijo en UF ($2.000.000 al valor de la UF de hoy)
+  const CORRETAJE_UF = 48.27;
+  $('corretaje-uf').textContent = CORRETAJE_UF.toLocaleString('es-CL') + ' UF';
+  $('corretaje-nota').textContent = 'Corretaje: ' + CORRETAJE_UF.toLocaleString('es-CL') + ' UF (hoy ≈ ' + pesos(Math.round(CORRETAJE_UF * VALOR_UF / 1000) * 1000) + ').';
+  const marcado = v => form.querySelector('[name=servicio][value="' + v + '"]').checked;
+  function mostrarPorQue(){
+    $('sub-papeles').hidden = !marcado('Papeles al día');
+    $('sub-problema').hidden = !marcado('Tengo un problema con mi propiedad');
+    $('corretaje-nota').hidden = !marcado('Servicio de corretaje');
+    $('caja-por-que').hidden = !(marcado('Papeles al día') || marcado('Tengo un problema con mi propiedad'));
+  }
   form.querySelectorAll('[name=servicio]').forEach(c => c.addEventListener('change', mostrarPorQue));
   mostrarPorQue();
   form.addEventListener('input', guardarBorrador);
@@ -2615,7 +2643,15 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
 
     const v = id => $(id).value.trim();
     const tipo = form.querySelector('[name=tipo]:checked').value;
-    const servicios = [...form.querySelectorAll('[name=servicio]:checked')].map(c => c.value);
+    const servicios = [...form.querySelectorAll('[name=servicio]:checked')].map(c => {
+      if (c.value === 'Servicio de corretaje') return 'Servicio de corretaje (' + CORRETAJE_UF.toLocaleString('es-CL') + ' UF)';
+      if (c.value === 'Papeles al día') return 'Papeles al día: ' + (form.querySelector('[name=sub-papeles]:checked') || {}).value;
+      if (c.value === 'Tengo un problema con mi propiedad'){
+        const prob = [...form.querySelectorAll('[name=sub-problema]:checked')].map(x => x.value);
+        return 'Problema' + (prob.length ? ': ' + prob.join(', ') : ' con la propiedad');
+      }
+      return c.value;
+    });
     const precio = '$' + v('precio');
     const fotos = $('fotos').files.length;
 
