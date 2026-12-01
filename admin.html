@@ -27,6 +27,12 @@ button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 16p
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .tabs button{background:#fff;border:2px solid var(--borde);color:var(--azul);padding:8px 14px}
 .tabs button.activo{background:var(--azul);color:#fff;border-color:var(--azul)}
+.msj{background:#fff;border:2px solid var(--borde);border-radius:14px;padding:14px;margin-bottom:12px}
+.msj.nuevo{border-color:var(--azul);background:#f2f6ff}
+.msj .cab-msj{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px}
+.msj p{white-space:pre-wrap;margin:8px 0 12px;font-size:16px}
+.msj .acciones{display:flex;gap:8px;flex-wrap:wrap}
+.burbuja{display:inline-block;background:#c62828;color:#fff;border-radius:10px;padding:0 7px;font-size:13px;margin-left:2px}
 .tarjeta{background:#fff;border:2px solid var(--borde);border-radius:16px;margin-bottom:16px;overflow:hidden}
 .tarjeta.roja{border:3px solid #c62828 !important;background:#fff5f5}
 .banda-roja{background:#c62828;color:#fff;font-weight:800;padding:10px 14px;font-size:16px}
@@ -97,10 +103,12 @@ button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 16p
       <button data-estado="aprobada">Publicadas <span id="n-aprobada"></span></button>
       <button data-estado="rechazada">Rechazadas <span id="n-rechazada"></span></button>
       <button data-estado="vendida">Vendidas <span id="n-vendida"></span></button>
+      <button data-estado="mensajes">✉️ Mensajes <span id="n-mensajes"></span></button>
       <button data-estado="guia">📘 Guía legal</button>
     </div>
     <div id="alerta-tomadas"></div>
     <div id="lista"></div>
+    <div id="mensajes" hidden></div>
   <!-- Guía legal (solo para el administrador) -->
   <div id="guia" class="caja guia" hidden>
     <h1>Guía legal: comprar y vender una propiedad en Chile</h1>
@@ -298,13 +306,52 @@ button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 16p
     });
     alertaTomadas();
     mostrar();
+    cargarMensajes();
   }
+
+  // ---------- Mensajes del formulario "Escríbenos" (Consultas) ----------
+  let mensajes = [];
+  async function cargarMensajes(){
+    const {data, error} = await bd.from('mensajes').select('*').order('creada', {ascending:false});
+    if (error){ $('mensajes').innerHTML = '<p class="vacio">No se pudieron cargar los mensajes: ' + esc(error.message) + '</p>'; return; }
+    mensajes = data;
+    const nuevos = mensajes.filter(m => !m.leido).length;
+    $('n-mensajes').innerHTML = nuevos ? '<span class="burbuja">' + nuevos + '</span>' : '(' + mensajes.length + ')';
+    pintarMensajes();
+  }
+  function pintarMensajes(){
+    if (!mensajes.length){ $('mensajes').innerHTML = '<p class="vacio">Todavía no hay mensajes.</p>'; return; }
+    $('mensajes').innerHTML = mensajes.map(m => {
+      const f = new Date(m.creada), c = String(m.contacto || ''), tel = c.replace(/\D/g, '');
+      const link = /@/.test(c) ? '<a href="mailto:' + esc(c) + '">' + esc(c) + '</a>'
+        : tel.length >= 8 ? '<a href="https://wa.me/' + (tel.length === 9 ? '56' + tel : tel) + '?text=' + encodeURIComponent('Hola ' + m.nombre + ', te escribimos de Vende Fácil por tu consulta.') + '" target="_blank">' + esc(c) + '</a>' : esc(c);
+      return '<div class="msj' + (m.leido ? '' : ' nuevo') + '"><div class="cab-msj"><b>' + esc(m.nombre) + '</b> · ' + link +
+        (m.idioma === 'ht' ? ' · <span class="chip">Creole</span>' : '') +
+        '<span class="ayuda" style="margin-left:auto">' + f.toLocaleDateString('es-CL') + ' ' + f.toLocaleTimeString('es-CL', {hour:'2-digit', minute:'2-digit'}) + '</span></div>' +
+        '<p>' + esc(m.mensaje) + '</p><div class="acciones">' +
+        '<button type="button" data-leido="' + m.id + '">' + (m.leido ? 'Marcar como nuevo' : '✓ Marcar como leído') + '</button>' +
+        '<button type="button" class="peligro" data-borrar-msj="' + m.id + '">Borrar</button></div></div>';
+    }).join('');
+  }
+  $('mensajes').addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.leido){
+      const m = mensajes.find(x => x.id == b.dataset.leido);
+      const {error} = await bd.from('mensajes').update({leido: !m.leido}).eq('id', m.id);
+      if (!error) cargarMensajes();
+    } else if (b.dataset.borrarMsj){
+      if (b.dataset.confirmar !== '1'){ b.dataset.confirmar = '1'; b.textContent = '¿Seguro? Toca de nuevo'; return; }
+      const {error} = await bd.from('mensajes').delete().eq('id', b.dataset.borrarMsj);
+      if (!error) cargarMensajes();
+    }
+  });
   document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('activo', x === b));
     estadoVista = b.dataset.estado;
-    const esGuia = estadoVista === 'guia';
-    $('guia').hidden = !esGuia; $('lista').hidden = esGuia; $('alerta-tomadas').hidden = esGuia;
-    if (!esGuia) mostrar();
+    const esGuia = estadoVista === 'guia', esMsj = estadoVista === 'mensajes';
+    $('guia').hidden = !esGuia; $('mensajes').hidden = !esMsj;
+    $('lista').hidden = esGuia || esMsj; $('alerta-tomadas').hidden = esGuia || esMsj;
+    if (!esGuia && !esMsj) mostrar();
   }));
 
   // ⚠️ Propiedades que el dueño marcó como tomadas u ocupadas

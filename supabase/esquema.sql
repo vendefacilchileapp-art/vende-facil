@@ -107,3 +107,36 @@ create policy fotos_subir on storage.objects for insert to anon, authenticated
 drop policy if exists fotos_borrar on storage.objects;
 create policy fotos_borrar on storage.objects for delete to authenticated
   using (bucket_id = 'fotos' and public.es_admin());
+
+-- ============ MENSAJES DE CONSULTAS (formulario "Escríbenos") ============
+create table if not exists public.mensajes (
+  id bigint generated always as identity primary key,
+  creada timestamptz not null default now(),
+  nombre text not null,
+  contacto text not null,
+  mensaje text not null,
+  idioma text,
+  leido boolean not null default false
+);
+alter table public.mensajes enable row level security;
+revoke all on public.mensajes from anon;
+grant select, update, delete on public.mensajes to authenticated;
+drop policy if exists admin_mensajes on public.mensajes;
+create policy admin_mensajes on public.mensajes for all to authenticated using (public.es_admin()) with check (public.es_admin());
+
+create or replace function public.enviar_mensaje(d jsonb) returns bigint
+language plpgsql security definer set search_path = public as $$
+declare nuevo bigint;
+begin
+  if coalesce(length(trim(d->>'nombre')),0) not between 1 and 80
+     or coalesce(length(trim(d->>'contacto')),0) not between 5 and 120
+     or coalesce(length(trim(d->>'mensaje')),0) not between 5 and 2000 then
+    raise exception 'Datos inválidos';
+  end if;
+  insert into public.mensajes(nombre, contacto, mensaje, idioma)
+  values (trim(d->>'nombre'), trim(d->>'contacto'), trim(d->>'mensaje'), left(d->>'idioma', 5))
+  returning id into nuevo;
+  return nuevo;
+end $$;
+revoke all on function public.enviar_mensaje(jsonb) from public;
+grant execute on function public.enviar_mensaje(jsonb) to anon, authenticated;
