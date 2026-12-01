@@ -44,6 +44,9 @@ create table if not exists public.publicaciones (
 );
 
 alter table public.publicaciones enable row level security;
+-- El panel (usuario conectado) necesita estos permisos; las reglas de abajo limitan al administrador
+grant select, update, delete on public.publicaciones to authenticated;
+revoke all on public.publicaciones from anon;
 
 -- Solo el administrador puede leer, cambiar y borrar todo
 drop policy if exists admin_todo on public.publicaciones;
