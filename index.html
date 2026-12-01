@@ -130,6 +130,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amarillo
 .inscripcion label{display:grid;gap:4px}
 .inscripcion small{font-size:14px;color:var(--suave);font-weight:700}
 .inscripcion input{text-align:center;font-size:18px;font-weight:700;padding:12px 6px}
+.rol-doble{display:flex;align-items:center;gap:8px}
+.rol-doble input{text-align:center;font-size:18px;font-weight:700;padding:12px 6px}
+.rol-doble .r1{flex:1.4}.rol-doble .r2{flex:1}
+.rol-doble b{font-size:24px;color:var(--suave)}
 .tu-cbr{display:grid;gap:4px;background:var(--tarjeta);border-left:5px solid var(--amarillo);border-radius:10px;padding:12px 14px}
 .tu-cbr strong{font-size:17px}
 .tu-cbr a{color:inherit;font-weight:700;min-height:32px;display:inline-flex;align-items:center}
@@ -592,8 +596,8 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
         <span class="ayuda">No se publica completa: los compradores solo ven la comuna, el sector y un punto aproximado en el mapa (a unos 300 m, no la casa exacta).</span>
       </div>
       <div class="campo">
-        <label for="rol">Rol de avalúo (si lo sabes)</label>
-        <input id="rol" name="rol" inputmode="numeric" placeholder="Ej.: 1234-56">
+        <label for="rol-a">Rol de avalúo (si lo sabes)</label>
+        <div class="rol-doble" role="group" aria-label="Rol de avalúo"><input class="r1" id="rol-a" inputmode="numeric" placeholder="1234" aria-label="Rol, primera parte"><b aria-hidden="true">–</b><input class="r2" id="rol-b" inputmode="numeric" maxlength="4" placeholder="56" aria-label="Rol, segunda parte"></div><input type="hidden" id="rol" name="rol">
         <span class="ayuda">Aparece en el pago de contribuciones.</span>
         <a class="link-sii" href="https://www4.sii.cl/mapasui/internet/#/contenido/index.html" target="_blank" rel="noopener">¿No lo conoces? Búscalo con tu dirección en el mapa del SII ↗</a>
       </div>
@@ -858,8 +862,8 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
         <input id="pp-direccion" autocomplete="street-address">
       </div>
       <div class="campo">
-        <label for="pp-rol">Rol de avalúo (si lo sabes)</label>
-        <input id="pp-rol" inputmode="numeric" placeholder="Ej.: 1234-56">
+        <label for="pp-rol-a">Rol de avalúo (si lo sabes)</label>
+        <div class="rol-doble" role="group" aria-label="Rol de avalúo"><input class="r1" id="pp-rol-a" inputmode="numeric" placeholder="1234" aria-label="Rol, primera parte"><b aria-hidden="true">–</b><input class="r2" id="pp-rol-b" inputmode="numeric" maxlength="4" placeholder="56" aria-label="Rol, segunda parte"></div><input type="hidden" id="pp-rol" name="pp-rol">
         <span class="ayuda">Aparece en el pago de contribuciones. Si no lo sabes, lo buscamos con la dirección.</span>
         <a class="link-sii" href="https://www4.sii.cl/mapasui/internet/#/contenido/index.html" target="_blank" rel="noopener">¿No lo conoces? Búscalo con tu dirección en el mapa del SII ↗</a>
       </div>
@@ -2801,6 +2805,19 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
       mostrarPropiedades();
     } catch (e) {}
   }
+  // Rol en dos casillas (ej. 124-09): se junta en el campo oculto
+  ['rol','pp-rol'].forEach(id => {
+    const a = $(id + '-a'), b = $(id + '-b'), h = $(id);
+    if (!a || !b || !h) return;
+    const juntar = () => {
+      a.value = a.value.replace(/\D/g, '').slice(0, 5); b.value = b.value.replace(/\D/g, '');
+      h.value = a.value && b.value ? a.value + '-' + b.value : (a.value || '');
+    };
+    a.addEventListener('input', () => { if (/[-–\s]/.test(a.value)) { const [x, y] = a.value.split(/[-–\s]+/); a.value = x; b.value = y || ''; b.focus(); } juntar(); if (a.value.length >= 5) b.focus(); });
+    b.addEventListener('input', juntar);
+    b.addEventListener('keydown', e => { if (e.key === 'Backspace' && !b.value) a.focus(); });
+  });
+
   cargarPropiedades();
 }
 </script>
