@@ -52,6 +52,14 @@ body{margin:0;background:var(--fondo);color:var(--texto);font:17px/1.5 'Nunito',
 .izq{display:flex;align-items:center;gap:10px}
 .atras{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
 .atras:focus-visible{outline:3px solid var(--amarillo);outline-offset:2px}
+#splash{position:fixed;inset:0;z-index:9999;background:#16346b;display:grid;place-items:center;transition:opacity .45s}
+#splash.fuera{opacity:0;pointer-events:none}
+.splash-centro{text-align:center;animation:splashEntra .7s ease-out}
+.splash-centro svg{filter:drop-shadow(0 8px 24px rgba(0,0,0,.25))}
+.splash-nombre{margin-top:18px;font-size:40px;font-weight:900;color:#fff;letter-spacing:-.5px}
+.splash-nombre span{color:#ffc845}
+.splash-lema{margin-top:6px;font-size:16px;color:#c8d3ea;font-weight:600}
+@keyframes splashEntra{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
 .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;color:#fff;text-decoration:none}
 .logo span{color:var(--amarillo)}
 .idiomas{display:flex;background:rgba(255,255,255,.12);border-radius:30px;padding:4px}
@@ -421,6 +429,27 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
 
 <!-- ========== 1) HTML: LA ESTRUCTURA ========== -->
 <body>
+<!-- Pantalla de bienvenida con el logo (dura unos 2 segundos) -->
+<div id="splash" aria-hidden="true">
+  <div class="splash-centro">
+    <svg width="132" height="132" viewBox="0 0 40 40">
+      <rect width="40" height="40" rx="11" fill="#ffc845"/>
+      <path d="M8 19 L20 9 L32 19 V31 H8 Z" fill="#16346b"/>
+      <circle cx="16" cy="23" r="3.6" fill="none" stroke="#ffc845" stroke-width="2.4"/>
+      <path d="M19.5 23 H27 M24 23 V26.5 M27 23 V25.5" stroke="#ffc845" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>
+    <div class="splash-nombre">Vende <span>Fácil</span></div>
+    <div class="splash-lema">Tu casa, sin enredos</div>
+  </div>
+</div>
+<script>
+  (function(){
+    var s = document.getElementById('splash'), visto = false;
+    try { visto = sessionStorage.getItem('vf-splash') === '1'; sessionStorage.setItem('vf-splash', '1'); } catch (e) {}
+    if (visto) { s.remove(); return; }
+    setTimeout(function(){ s.classList.add('fuera'); setTimeout(function(){ s.remove(); }, 450); }, 2000);
+  })();
+</script>
 
 <!-- ===================== PANTALLA 1: INICIO ===================== -->
 <div id="pantalla-inicio">
