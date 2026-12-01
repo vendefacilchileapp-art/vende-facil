@@ -1102,7 +1102,6 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
       <li><i style="background:#2e7d32">+</i><b>CESFAM</b><span>450 m · 6 min</span></li>
       <li><i style="background:#1565c0">E</i><b>Escuela</b><span>310 m · 4 min</span></li>
       <li><i style="background:#00838f">S</i><b>Supermercado</b><span>280 m · 4 min</span></li>
-      <li><i style="background:#8d6e63">F</i><b>Feria</b><span>810 m · 10 min</span></li>
     </ul>
     <div class="recorridos" style="margin-top:10px"><span>210</span><span>213e</span><span>F05</span></div>
     <a class="secundario inf-mapa" href="#comprar">Ver en el mapa</a>
@@ -1689,7 +1688,6 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     {q:'colegio escuela liceo', es:'Escuelas y liceos', ht:'Lekòl'},
     {q:'universidad',           es:'Universidades',     ht:'Inivèsite'},
     {q:'supermercado',          es:'Supermercados',     ht:'Makèt'},
-    {q:'feria libre',           es:'Ferias',            ht:'Mache'},
     {q:'mall',                  es:'Malls',             ht:'Mall'}
   ];
   const linkCerca = (p, c) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.q + ' cerca de ' + p.sector + ', ' + p.comuna + ', Santiago, Chile');
@@ -1710,8 +1708,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     {id:'escuela',letra:'E', c:'#1565c0', on:true, max:4, corto:['Escuela','Lekòl'],  osm:'nwr["amenity"="school"]', es_:t => t.amenity === 'school', ...CERCA[4]},
     {id:'univ',   letra:'U', c:'#6a1b9a', on:true, max:2, corto:['Universidad','Inivèsite'],  osm:'nwr["amenity"~"university|college"]', es_:t => t.amenity === 'university' || t.amenity === 'college', ...CERCA[5]},
     {id:'super',  letra:'S', c:'#00838f', on:true, max:4, corto:['Súper','Makèt'],  osm:'nwr["shop"="supermarket"]', es_:t => t.shop === 'supermarket', ...CERCA[6]},
-    {id:'feria',  letra:'F', c:'#8d6e63', on:true, max:3, corto:['Feria','Mache'],  osm:'nwr["amenity"="marketplace"]', es_:t => t.amenity === 'marketplace', ...CERCA[7]},
-    {id:'mall',   letra:'C', c:'#455a64', on:true, max:2, corto:['Mall','Mall'],  osm:'nwr["shop"="mall"]', es_:t => t.shop === 'mall', ...CERCA[8]}
+    {id:'mall',   letra:'C', c:'#455a64', on:true, max:2, corto:['Mall','Mall'],  osm:'nwr["shop"="mall"]', es_:t => t.shop === 'mall', ...CERCA[7]}
   ];
   let mapa = null, capaCasas = null, capaServicios = null, circulo = null, lineaTocada = null;
   let casaElegida = null;
