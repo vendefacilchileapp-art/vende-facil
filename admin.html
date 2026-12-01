@@ -50,6 +50,15 @@ button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 16p
 .msg{font-weight:700;margin-top:8px}
 .ayuda{font-size:14px;color:#5b6478}
 .vacio{text-align:center;color:#5b6478;padding:30px}
+.guia h1{font-size:20px}
+.guia details{border-top:1px solid var(--borde);padding:10px 0}
+.guia summary{font-weight:800;font-size:17px;color:var(--azul);cursor:pointer}
+.guia table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+.guia th,.guia td{border:1px solid var(--borde);padding:6px 8px;text-align:left;vertical-align:top}
+.guia th{background:var(--fondo)}
+.guia li{margin:6px 0;line-height:1.45}
+.guia p{line-height:1.5}
+.guia .check{list-style:none;padding-left:0}.guia .check li:before{content:'☐ ';font-weight:900;color:var(--azul)}
 .confirmar{background:#fde4e4;border-radius:10px;padding:10px;margin-top:8px}
 </style>
 </head>
@@ -77,8 +86,128 @@ button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 16p
       <button data-estado="aprobada">Publicadas <span id="n-aprobada"></span></button>
       <button data-estado="rechazada">Rechazadas <span id="n-rechazada"></span></button>
       <button data-estado="vendida">Vendidas <span id="n-vendida"></span></button>
+      <button data-estado="guia">📘 Guía legal</button>
     </div>
     <div id="lista"></div>
+  <!-- Guía legal (solo para el administrador) -->
+  <div id="guia" class="caja guia" hidden>
+    <h1>Guía legal: comprar y vender una propiedad en Chile</h1>
+    <p class="ayuda">Actualizada al 1 de diciembre de 2026. Informativa: no reemplaza la revisión de un abogado. <a href="https://claude.ai/artifact/XPayB3cbaLwd2aZsD9qFGz" target="_blank">Versión editable ↗</a></p>
+
+    <details open><summary>Resumen: las 5 ideas clave</summary>
+      <ol>
+        <li><b>Sin escritura pública no hay venta.</b> Un acuerdo de palabra o un papel privado no sirve para vender una casa (Código Civil, art. 1801).</li>
+        <li><b>El comprador es dueño cuando se inscribe, no cuando firma.</b> La tradición se hace con la inscripción en el Conservador (art. 686).</li>
+        <li><b>Antes de firmar se revisan 10 años de títulos.</b> El estudio de títulos busca una cadena de dueños limpia, sin hipotecas, embargos ni prohibiciones.</li>
+        <li><b>Si el dueño murió, primero va la posesión efectiva.</b> Los herederos no pueden vender hasta inscribir la posesión efectiva y la inscripción especial de herencia (art. 688).</li>
+        <li><b>Algunas personas necesitan permiso para vender.</b> Casados en sociedad conyugal, bien familiar, menores de edad y viviendas con subsidio Serviu vigente.</li>
+      </ol>
+    </details>
+
+    <details><summary>La compraventa en el Código Civil</summary>
+      <table><tr><th>Etapa</th><th>Qué es</th><th>Dónde</th><th>Norma</th></tr>
+        <tr><td>Promesa</td><td>Compromiso de firmar la venta más adelante. Vale solo si es por escrito, con plazo o condición y todo el contrato futuro claro</td><td>Notaría</td><td>Art. 1554</td></tr>
+        <tr><td>Compraventa</td><td>Una parte da la casa y la otra paga en dinero. En inmuebles no existe sin escritura pública</td><td>Notaría</td><td>Arts. 1793 y 1801</td></tr>
+        <tr><td>Inscripción</td><td>Cambia el dueño en el Registro de Propiedad. Recién aquí el comprador es dueño</td><td>Conservador de la comuna</td><td>Art. 686</td></tr>
+      </table>
+      <p><b>Vendedor:</b> entregar la casa (tradición) y responder por ella (saneamiento), art. 1824. <b>Comprador:</b> pagar el precio en el tiempo y lugar pactados. Entre promesa e inscripción suelen pasar 30 a 90 días.</p>
+    </details>
+
+    <details><summary>La escritura y el estudio de títulos</summary>
+      <p><b>La escritura trae:</b> comparecientes (nombre, RUT, estado civil y régimen de bienes); la propiedad (dirección, deslindes, rol, inscripción vigente con fojas, número, año y Conservador); precio y forma de pago; entrega material; declaraciones de deudas, hipotecas, embargos u ocupantes; facultad al portador para inscribir.</p>
+      <p><b>El estudio de títulos revisa al menos 10 años.</b></p>
+      <table><tr><th>Documento</th><th>Quién lo da</th><th>Para qué</th></tr>
+        <tr><td>Dominio vigente</td><td>Conservador</td><td>Quién es el dueño hoy</td></tr>
+        <tr><td>Hipotecas, gravámenes y prohibiciones (GP)</td><td>Conservador</td><td>Deudas con garantía, embargos, prohibición Serviu o bien familiar</td></tr>
+        <tr><td>Inscripciones anteriores (10 años)</td><td>Conservador</td><td>Cadena de dueños</td></tr>
+        <tr><td>Escrituras anteriores</td><td>Notaría o Archivo Judicial</td><td>Que cada venta anterior fue bien hecha</td></tr>
+        <tr><td>Avalúo fiscal</td><td>SII</td><td>Rol y valor fiscal</td></tr>
+        <tr><td>Deuda de contribuciones</td><td>Tesorería</td><td>Sin deuda de impuesto territorial</td></tr>
+        <tr><td>Número, recepción final, no expropiación, vivienda social, DFL 2</td><td>Municipalidad (DOM)</td><td>Que la casa existe tal como se vende</td></tr>
+        <tr><td>No expropiación</td><td>Serviu</td><td>Que no está afecta a expropiación</td></tr>
+      </table>
+    </details>
+
+    <details><summary>Quién puede vender (y quién necesita permiso)</summary>
+      <table><tr><th>Situación</th><th>Qué se necesita</th><th>Norma</th></tr>
+        <tr><td>Casado en sociedad conyugal, casa del haber social</td><td>Autorización de la mujer, expresa y para esa venta</td><td>Art. 1749</td></tr>
+        <tr><td>Casa declarada bien familiar</td><td>Firma o autorización del otro cónyuge o conviviente civil, o del juez</td><td>Arts. 141 a 149</td></tr>
+        <tr><td>Dueño menor de edad</td><td>Autorización del juez de familia</td><td>Art. 254</td></tr>
+        <tr><td>Dueño fallecido</td><td>Posesión efectiva e inscripciones; firman todos los herederos</td><td>Art. 688</td></tr>
+        <tr><td>Vivienda con subsidio Serviu</td><td>Esperar 5 años o autorización del Serviu</td><td>DS1 / DS 235</td></tr>
+        <tr><td>Vende un apoderado</td><td>Poder por escritura pública con facultad de vender, vigente</td><td>Mandato</td></tr>
+        <tr><td>Separación de bienes</td><td>Vende solo el dueño, salvo bien familiar</td><td>—</td></tr>
+      </table>
+      <p>Está en trámite una reforma que elimina al marido como jefe de la sociedad conyugal; mientras no se publique, rige el art. 1749 actual.</p>
+    </details>
+
+    <details><summary>Herencias: posesión efectiva</summary>
+      <ol>
+        <li><b>Posesión efectiva.</b> Sin testamento: Registro Civil, en línea con ClaveÚnica o en oficina, sin abogado (Ley 19.903); en internet solo el primer orden (cónyuge o conviviente civil e hijos). Con testamento: tribunal civil, con abogado (la Corporación de Asistencia Judicial orienta gratis). Costo Registro Civil: gratis hasta 15 UTA; 1,6 UTM hasta 45 UTA; 2,5 UTM sobre 45 UTA.</li>
+        <li><b>Impuesto a la herencia (SII).</b> Formulario 4412 y certificado de exención o pago. Cónyuge, hijos y padres: exentos los primeros 50 UTA cada uno.</li>
+        <li><b>Inscripciones del art. 688.</b> Posesión efectiva (y testamento) en el Conservador del último domicilio; inscripción especial de herencia de cada casa a nombre de todos los herederos; si hay partición, a nombre del adjudicatario.</li>
+        <li><b>Venta.</b> Firman todos los herederos o sus apoderados; con herederos menores, autorización del juez.</li>
+      </ol>
+    </details>
+
+    <details><summary>Formas de comprar</summary>
+      <table><tr><th>Forma</th><th>Cómo funciona</th><th>Ojo</th></tr>
+        <tr><td>Contado</td><td>Vale vista o transferencia, idealmente en custodia notarial hasta inscribir</td><td>La más rápida; no pagar antes de inscribir</td></tr>
+        <tr><td>Crédito hipotecario</td><td>El banco presta y deja hipoteca y prohibición</td><td>Tasación, estudio del banco, timbres sobre el crédito</td></tr>
+        <tr><td>Subsidio DS1</td><td>Serviu paga una parte; ahorro y crédito en tramos 3 y 4</td><td>Recepción final, ampliaciones regularizadas; prohibición Serviu 5 años</td></tr>
+        <tr><td>DS49 / DS19</td><td>Vulnerables (DS49) o proyectos nuevos (DS19)</td><td>Caso a caso</td></tr>
+        <tr><td>Leasing habitacional</td><td>Arriendo con promesa de compra con una sociedad de leasing</td><td>Al día en deudas, sin protestos el último año; puede pedir pie</td></tr>
+      </table>
+      <p>La prohibición Serviu dura 5 años desde su inscripción y caduca sola; antes, el Serviu debe autorizar (movilidad habitacional si la plata compra otra vivienda).</p>
+    </details>
+
+    <details><summary>Gastos e impuestos</summary>
+      <table><tr><th>Gasto</th><th>Quién paga</th><th>Referencia</th></tr>
+        <tr><td>Notaría</td><td>Comprador (negociable)</td><td>Precio libre; cotizar</td></tr>
+        <tr><td>Conservador</td><td>Comprador</td><td>Arancel según valor</td></tr>
+        <tr><td>Impuesto de timbres</td><td>Comprador</td><td>0,8% del crédito, no del precio (DL 3.475); puede tener rebaja DFL 2</td></tr>
+        <tr><td>Tasación y estudio de títulos</td><td>Comprador</td><td>Banco o abogado</td></tr>
+        <tr><td>Certificados y alzamiento de hipoteca anterior</td><td>Vendedor</td><td>—</td></tr>
+        <tr><td>Contribuciones y aseo atrasados</td><td>Vendedor</td><td>Antes de firmar</td></tr>
+      </table>
+      <p>Con crédito, los gastos de cierre suelen ser 1% a 2% del precio. El subsidio no los cubre.</p>
+    </details>
+
+    <details><summary>Protecciones de la ley</summary>
+      <table><tr><th>Protección</th><th>Cuándo</th><th>Qué permite</th></tr>
+        <tr><td>Evicción (arts. 1837 y ss.)</td><td>Un tercero quita la casa por sentencia y por un derecho anterior a la venta</td><td>Exigir al vendedor precio y perjuicios</td></tr>
+        <tr><td>Vicios redhibitorios (arts. 1857 y ss.)</td><td>Defectos ocultos graves que existían al vender</td><td>Rebaja del precio o deshacer la venta</td></tr>
+        <tr><td>Lesión enorme (arts. 1888 a 1896)</td><td>Vendedor recibe menos de la mitad del justo precio, o comprador paga más del doble</td><td>Rescindir la venta, salvo que se complete o devuelva la diferencia</td></tr>
+      </table>
+      <p>No procede en remates (art. 1891). Importa en compras rápidas al contado: un precio muy bajo puede terminar en juicio.</p>
+    </details>
+
+    <details open><summary>Checklist antes de aprobar o vender</summary>
+      <ul class="check">
+        <li>Dominio vigente: el que vende es el dueño inscrito</li>
+        <li>GP: hipotecas, embargos, prohibición Serviu, bien familiar</li>
+        <li>Estado civil y régimen: ¿firma el cónyuge?</li>
+        <li>Dueño fallecido: posesión efectiva, certificado SII, inscripción especial de herencia</li>
+        <li>Herederos menores: autorización del juez de familia</li>
+        <li>Contribuciones y aseo al día</li>
+        <li>Recepción final y ampliaciones regularizadas</li>
+        <li>Escrituras de 10 años (Archivo Judicial si no están en el Conservador)</li>
+        <li>Promesa por escrito con plazo, precio y forma de pago</li>
+      </ul>
+    </details>
+
+    <details><summary>Fuentes</summary>
+      <ul>
+        <li><a href="https://www.bcn.cl/leychile/navegar?idNorma=172986" target="_blank">Código Civil (BCN)</a></li>
+        <li><a href="https://www.bcn.cl/leychile/navegar?idNorma=215613" target="_blank">Ley 19.903 (BCN)</a></li>
+        <li><a href="https://www.chileatiende.gob.cl/fichas/3364" target="_blank">Posesión efectiva sin testamento</a> · <a href="https://www.chileatiende.gob.cl/fichas/4722" target="_blank">con testamento</a> · <a href="https://www.chileatiende.gob.cl/fichas/89474" target="_blank">inscripción en el CBR</a></li>
+        <li><a href="https://www.sii.cl/preguntas_frecuentes/herencias/001_160_0334.htm" target="_blank">Exención impuesto a la herencia (SII)</a></li>
+        <li><a href="https://www.chileatiende.gob.cl/fichas/30436-carpeta-de-estudio-de-titulos-de-una-propiedad" target="_blank">Carpeta de estudio de títulos de 10 años</a></li>
+        <li><a href="https://serviumetropolitana.minvu.gob.cl/wp-content/uploads/2026/01/Guia-de-Aplicacion_DS1-Sin-Credito-Hipotecario_06.01.2026.pdf" target="_blank">Guía DS1 (Serviu Metropolitano)</a> · <a href="https://www.chileatiende.gob.cl/fichas/7147-solicitud-de-movilidad-habitacional" target="_blank">Movilidad habitacional</a></li>
+      </ul>
+    </details>
+  </div>
+
   </div>
 </main>
 
@@ -149,7 +278,10 @@ button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 16p
   }
   document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('activo', x === b));
-    estadoVista = b.dataset.estado; mostrar();
+    estadoVista = b.dataset.estado;
+    const esGuia = estadoVista === 'guia';
+    $('guia').hidden = !esGuia; $('lista').hidden = esGuia;
+    if (!esGuia) mostrar();
   }));
 
   function mostrar(){
