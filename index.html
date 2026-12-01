@@ -197,6 +197,20 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amarillo
 .publicada p{margin:4px 0}
 #copiar-pub{margin-top:8px;width:auto}.publicada strong{font-size:20px;color:var(--azul)}
 .pub-ok{flex:none;width:36px;height:36px;border-radius:50%;background:#2e7d32;color:#fff;display:grid;place-items:center;font-weight:900;font-size:20px}
+.pin-casa{display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.pin-casa span{background:#d32f2f;color:#fff;font:800 14px 'Nunito',sans-serif;padding:3px 9px;border-radius:12px;border:2px solid #fff;white-space:nowrap;margin-bottom:-2px}
+.ver-cerca{width:100%;min-height:52px;font:inherit;font-weight:800;font-size:17px;background:#fff;color:var(--azul);border:2px solid var(--borde);border-radius:14px;cursor:pointer}
+.pop-dist{font-weight:800;color:#d32f2f}
+.fotos-prop img{cursor:zoom-in}
+.galeria{position:fixed;inset:0;z-index:3000;background:#000;display:flex;flex-direction:column}
+.gal-barra{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;color:#fff;font-weight:800}
+.gal-barra button{background:rgba(255,255,255,.15);color:#fff;border:0;width:44px;height:44px;border-radius:50%;font-size:22px;cursor:pointer}
+.gal-fotos{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.gal-fotos::-webkit-scrollbar{display:none}
+.gal-foto{flex:none;width:100%;height:100%;display:grid;place-items:center;scroll-snap-align:center}
+.gal-foto img{max-width:100%;max-height:100%;object-fit:contain}
+.gal-flecha{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.18);color:#fff;border:0;width:48px;height:48px;border-radius:50%;font-size:30px;line-height:1;cursor:pointer}
+.gal-flecha.izq{left:10px}.gal-flecha.der{right:10px}
 .alerta{display:flex;gap:8px;align-items:flex-start;background:#d32f2f;color:#fff;font-weight:700;font-size:14px;padding:8px 12px;border-radius:12px}
 .contador{font-weight:900;font-size:18px;margin:22px 0 12px}
 .lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
@@ -1109,6 +1123,14 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
 </main>
 </div>
 
+<!-- Galería de fotos a pantalla completa -->
+<div class="galeria" id="galeria" hidden role="dialog" aria-modal="true" aria-label="Fotos de la propiedad">
+  <div class="gal-barra"><span id="gal-contador"></span><button type="button" id="gal-cerrar" aria-label="Cerrar">✕</button></div>
+  <div class="gal-fotos" id="gal-fotos"></div>
+  <button type="button" class="gal-flecha izq" id="gal-ant" aria-label="Foto anterior">‹</button>
+  <button type="button" class="gal-flecha der" id="gal-sig" aria-label="Foto siguiente">›</button>
+</div>
+
 <footer>© 2026 Vende Fácil</footer>
 
 <!-- ========== 3) JAVASCRIPT: EL COMPORTAMIENTO ========== -->
@@ -1189,7 +1211,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
       ds49Texto:'El DS49 se revisa caso a caso: la vivienda pasa por una oficina técnica y un estudio previo, y la escritura demora más. Escríbenos y evaluamos tu caso.', ds49Boton:'Evaluar mi caso DS49',
       tramoTitulo:'Tu tramo del Subsidio DS1', tramo:'Tramo', hasta:'hasta',
       eligeTramo:'Elige tu tramo para ver solo las casas que te alcanzan.', ds19Nota:'El DS19 solo sirve para proyectos nuevos.',
-      sirve:'Sirve para:', cerca:'¿Qué hay cerca?', vLista:'Lista', vMapa:'Mapa', mCapas:'Mostrar en el mapa', mCirculo:'El círculo punteado muestra lo que está a unos 20 minutos caminando (1,5 km).', mFuente:'Servicios: © colaboradores de OpenStreetMap. Pueden faltar algunos lugares.', mAcercate:'Acércate más en el mapa para ver los servicios.', mCargando:'Cargando servicios…', mError:'No se pudieron cargar los servicios. Intenta de nuevo en un rato.', mNoDisponible:'El mapa funciona en la página publicada: vendefacilchileapp-art.github.io/vende-facil', mVer:'Ver en la lista', mToca:'Toca una casa para ver qué servicios tiene cerca.', mCercaDe:'Lo más cercano a', mNoHay:'No hay a menos de 2 km', mMin:'min caminando', mMicros:'Micros que pasan a menos de 500 m', mSinMicros:'No encontramos recorridos registrados cerca. Revísalo en red.cl.', cercaNota:'Se abre Google Maps con lo más cercano a la propiedad.', tEfectivo:'Efectivo', tCredito:'Crédito', nuevo:'Proyecto nuevo', conProblemas:'Con problemas:', sinVerificar:'Sin verificar', verificada:'Verificada por Vende Fácil', vTodo:'Papeles en orden', vObs:n=>n+(n>1?' observaciones':' observación'), vRevisado:'Revisado en', sinProps:'Pronto publicaremos las primeras propiedades.', pubVacio:'¿Quieres vender? Publica gratis', mAprox:'📍 La ubicación es aproximada (unos 300 m): el punto no marca la casa exacta, para cuidar al dueño.', infCard:'Resumen con semáforo + toda la documentación · $100.000 todo incluido. Mira un ejemplo', vSector:'Ventas reales en el sector', vComuna:'Ventas reales en la comuna', vEntre:tipo=>(tipo==='Casa'?'Casas parecidas':'Departamentos parecidos')+' se vendieron entre', vY:'y', vMill:'millones', vDentro:'✓ Precio dentro del rango', vBajo:'↓ Precio bajo lo que se vende', vSobre:'↑ Precio sobre lo que se vende', vNota:n=>'Según '+n+' ventas de los últimos 2 años.', vEjemplo:'(Datos de ejemplo por ahora.)',
+      sirve:'Sirve para:', cerca:'¿Qué hay cerca?', vLista:'Lista', vMapa:'Mapa', mCapas:'Mostrar en el mapa', mCirculo:'El círculo punteado muestra lo que está a unos 20 minutos caminando (1,5 km).', mFuente:'Servicios: © colaboradores de OpenStreetMap. Pueden faltar algunos lugares.', mAcercate:'Acércate más en el mapa para ver los servicios.', mCargando:'Cargando servicios…', mError:'No se pudieron cargar los servicios. Intenta de nuevo en un rato.', mNoDisponible:'El mapa funciona en la página publicada: vendefacilchileapp-art.github.io/vende-facil', mVer:'Ver en la lista', mToca:'Toca una casa para ver qué servicios tiene cerca.', mCercaDe:'Lo más cercano a', mNoHay:'No hay a menos de 2 km', mMin:'min caminando', mMicros:'Micros que pasan a menos de 500 m', mSinMicros:'No encontramos recorridos registrados cerca. Revísalo en red.cl.', cercaNota:'Se abre Google Maps con lo más cercano a la propiedad.', tEfectivo:'Efectivo', tCredito:'Crédito', nuevo:'Proyecto nuevo', conProblemas:'Con problemas:', mTocaPin:'La casa es el pin rojo. Toca cada lugar para ver a qué distancia está.', sinVerificar:'Sin verificar', verificada:'Verificada por Vende Fácil', vTodo:'Papeles en orden', vObs:n=>n+(n>1?' observaciones':' observación'), vRevisado:'Revisado en', sinProps:'Pronto publicaremos las primeras propiedades.', pubVacio:'¿Quieres vender? Publica gratis', mAprox:'📍 La ubicación es aproximada (unos 300 m): el punto no marca la casa exacta, para cuidar al dueño.', infCard:'Resumen con semáforo + toda la documentación · $100.000 todo incluido. Mira un ejemplo', vSector:'Ventas reales en el sector', vComuna:'Ventas reales en la comuna', vEntre:tipo=>(tipo==='Casa'?'Casas parecidas':'Departamentos parecidos')+' se vendieron entre', vY:'y', vMill:'millones', vDentro:'✓ Precio dentro del rango', vBajo:'↓ Precio bajo lo que se vende', vSobre:'↑ Precio sobre lo que se vende', vNota:n=>'Según '+n+' ventas de los últimos 2 años.', vEjemplo:'(Datos de ejemplo por ahora.)',
       encontradas:n => n === 1 ? '1 casa encontrada' : n + ' casas encontradas',
       Casa:'Casa', Departamento:'Departamento', dorm:'dorm.', banos:'baños', utiles:'m² útiles',
       acepta:'Acepta subsidio', visitar:'Quiero visitarla',
@@ -1236,7 +1258,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
       ds49Texto:'Nou egzamine DS49 ka pa ka: kay la dwe pase nan yon biwo teknik ak yon etid anvan, epi siyati a pran plis tan. Ekri nou pou nou egzamine ka ou.', ds49Boton:'Egzamine ka DS49 mwen',
       tramoTitulo:'Tranch ou nan Sibvansyon DS1', tramo:'Tranch', hasta:'jiska',
       eligeTramo:'Chwazi tranch ou pou w wè sèlman kay ou ka achte.', ds19Nota:'DS19 sèlman pou nouvo pwojè.',
-      sirve:'Bon pou:', cerca:'Kisa ki toupre?', vLista:'Lis', vMapa:'Kat', mCapas:'Montre sou kat la', mCirculo:'Sèk pwentiye a montre sa ki anviwon 20 minit a pye (1,5 km).', mFuente:'Sèvis: © kontribitè OpenStreetMap. Kèk kote ka manke.', mAcercate:'Pwoche kat la plis pou w wè sèvis yo.', mCargando:'N ap chaje sèvis yo…', mError:'Nou pa t ka chaje sèvis yo. Eseye ankò pita.', mNoDisponible:'Kat la mache sou paj ki pibliye a: vendefacilchileapp-art.github.io/vende-facil', mVer:'Wè l nan lis la', mToca:'Peze sou yon kay pou w wè ki sèvis ki toupre l.', mCercaDe:'Sa ki pi pre', mNoHay:'Pa genyen nan mwens pase 2 km', mMin:'min a pye', mMicros:'Otobis ki pase nan mwens pase 500 m', mSinMicros:'Nou pa jwenn wout otobis anrejistre toupre. Verifye sou red.cl.', cercaNota:'Google Maps ap louvri ak sa ki pi pre kay la.', tEfectivo:'Kach', tCredito:'Kredi', nuevo:'Nouvo pwojè', conProblemas:'Gen pwoblèm:', sinVerificar:'Poko verifye', verificada:'Vende Fácil verifye l', vTodo:'Papye yo an lòd', vObs:n=>n+(n>1?' obsèvasyon':' obsèvasyon'), vRevisado:'Revize nan', sinProps:'Byento n ap pibliye premye kay yo.', pubVacio:'Ou vle vann? Pibliye gratis', mAprox:'📍 Kote a se apeprè (anviwon 300 m): pwen an pa make kay la egzakteman, pou pwoteje mèt kay la.', infCard:'Rezime ak limyè trafik + tout papye yo · $100.000 tout enkli. Gade yon egzanp (an panyòl)', vSector:'Vant reyèl nan zòn nan', vComuna:'Vant reyèl nan komin nan', vEntre:tipo=>(tipo==='Casa'?'Kay':'Apatman')+' ki sanble vann ant', vY:'ak', vMill:'milyon', vDentro:'✓ Pri a nan nivo nòmal', vBajo:'↓ Pri a pi ba pase sa ki vann', vSobre:'↑ Pri a pi wo pase sa ki vann', vNota:n=>'Dapre '+n+' vant nan 2 dènye ane yo.', vEjemplo:'(Done egzanp pou kounye a.)',
+      sirve:'Bon pou:', cerca:'Kisa ki toupre?', vLista:'Lis', vMapa:'Kat', mCapas:'Montre sou kat la', mCirculo:'Sèk pwentiye a montre sa ki anviwon 20 minit a pye (1,5 km).', mFuente:'Sèvis: © kontribitè OpenStreetMap. Kèk kote ka manke.', mAcercate:'Pwoche kat la plis pou w wè sèvis yo.', mCargando:'N ap chaje sèvis yo…', mError:'Nou pa t ka chaje sèvis yo. Eseye ankò pita.', mNoDisponible:'Kat la mache sou paj ki pibliye a: vendefacilchileapp-art.github.io/vende-facil', mVer:'Wè l nan lis la', mToca:'Peze sou yon kay pou w wè ki sèvis ki toupre l.', mCercaDe:'Sa ki pi pre', mNoHay:'Pa genyen nan mwens pase 2 km', mMin:'min a pye', mMicros:'Otobis ki pase nan mwens pase 500 m', mSinMicros:'Nou pa jwenn wout otobis anrejistre toupre. Verifye sou red.cl.', cercaNota:'Google Maps ap louvri ak sa ki pi pre kay la.', tEfectivo:'Kach', tCredito:'Kredi', nuevo:'Nouvo pwojè', conProblemas:'Gen pwoblèm:', mTocaPin:'Kay la se pwen wouj la. Peze chak kote pou w wè ki distans li ye.', sinVerificar:'Poko verifye', verificada:'Vende Fácil verifye l', vTodo:'Papye yo an lòd', vObs:n=>n+(n>1?' obsèvasyon':' obsèvasyon'), vRevisado:'Revize nan', sinProps:'Byento n ap pibliye premye kay yo.', pubVacio:'Ou vle vann? Pibliye gratis', mAprox:'📍 Kote a se apeprè (anviwon 300 m): pwen an pa make kay la egzakteman, pou pwoteje mèt kay la.', infCard:'Rezime ak limyè trafik + tout papye yo · $100.000 tout enkli. Gade yon egzanp (an panyòl)', vSector:'Vant reyèl nan zòn nan', vComuna:'Vant reyèl nan komin nan', vEntre:tipo=>(tipo==='Casa'?'Kay':'Apatman')+' ki sanble vann ant', vY:'ak', vMill:'milyon', vDentro:'✓ Pri a nan nivo nòmal', vBajo:'↓ Pri a pi ba pase sa ki vann', vSobre:'↑ Pri a pi wo pase sa ki vann', vNota:n=>'Dapre '+n+' vant nan 2 dènye ane yo.', vEjemplo:'(Done egzanp pou kounye a.)',
       encontradas:n => n + ' kay jwenn',
       Casa:'Kay', Departamento:'Apatman', dorm:'chanm', banos:'twalèt', utiles:'m² itil',
       acepta:'Aksepte sibvansyon', visitar:'Mwen vle vizite l',
@@ -1583,7 +1605,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
   // Fotos reales (si hay) o el dibujo
   function imagenProp(p, i){
     if (!p.fotos || !p.fotos.length) return dibujo(p, i);
-    return '<div class="fotos-prop">' + p.fotos.map((f, n) => '<img src="' + esc(f) + '" alt="" loading="lazy">').join('') + '</div>' +
+    return '<div class="fotos-prop" data-codigo="' + esc(p.codigo) + '">' + p.fotos.map((f, n) => '<img src="' + esc(f) + '" alt="Foto ' + (n + 1) + '" loading="lazy" data-n="' + n + '">').join('') + '</div>' +
       (p.fotos.length > 1 ? '<span class="n-fotos">📷 ' + p.fotos.length + '</span>' : '');
   }
 
@@ -1687,7 +1709,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     {id:'feria',  letra:'F', c:'#8d6e63', on:true, max:3, corto:['Feria','Mache'],  osm:'nwr["amenity"="marketplace"]', es_:t => t.amenity === 'marketplace', ...CERCA[7]},
     {id:'mall',   letra:'C', c:'#455a64', on:true, max:2, corto:['Mall','Mall'],  osm:'nwr["shop"="mall"]', es_:t => t.shop === 'mall', ...CERCA[8]}
   ];
-  let mapa = null, capaCasas = null, capaServicios = null, circulo = null;
+  let mapa = null, capaCasas = null, capaServicios = null, circulo = null, lineaTocada = null;
   let casaElegida = null;
   const serviciosPorCasa = {};   // guarda lo que ya buscamos, para no pedirlo dos veces
 
@@ -1727,6 +1749,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     });
   }
 
+  let casaPorAbrir = null;   // casa elegida desde "¿Qué hay cerca?" en la lista
   function abrirMapa(){
     dibujarBotonesCapas();
     cargarLeaflet().then(() => {
@@ -1739,8 +1762,9 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
         capaCasas = L.layerGroup().addTo(mapa);
       }
       setTimeout(() => mapa.invalidateSize(), 50);
-      dibujarCasasEnMapa(!casaElegida);
-      if (!casaElegida) $('mapa-estado').textContent = textos[idioma].mToca;
+      dibujarCasasEnMapa(!casaElegida && !casaPorAbrir);
+      if (casaPorAbrir){ const c = casaPorAbrir; casaPorAbrir = null; elegirCasa(c); }
+      else if (!casaElegida) $('mapa-estado').textContent = textos[idioma].mToca;
     }).catch(() => { $('mapa-estado').textContent = textos[idioma].mNoDisponible; });
   }
 
@@ -1779,7 +1803,11 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     const visibles = propiedadesFiltradas.filter(p => p.lat && p.lng);
     visibles.forEach(p => {
       const elegida = casaElegida && casaElegida.codigo === p.codigo;
-      const icono = L.divIcon({className:'', html:'<div class="precio-pin' + (p.problema ? ' rojo' : '') + (p.verificada ? ' verif' : '') + (elegida ? ' elegida' : '') + '">' + (p.verificada ? '✓ ' : '') + '$' + Math.round(p.precio / 1e6) + ' mill.</div>', iconSize:[80, 28], iconAnchor:[40, 14]});
+      const precio = (p.verificada ? '✓ ' : '') + '$' + Math.round(p.precio / 1e6) + ' mill.';
+      const icono = elegida
+        // Casa elegida: pin rojo grande con una casita, y el precio arriba
+        ? L.divIcon({className:'', html:'<div class="pin-casa"><span>' + precio + '</span><svg width="44" height="56" viewBox="0 0 28 38" aria-hidden="true"><path d="M14 37C14 37 2 22.5 2 14a12 12 0 0 1 24 0c0 8.5-12 23-12 23z" fill="#d32f2f" stroke="#fff" stroke-width="2"/><path d="M8 15l6-5 6 5v6H8z" fill="#fff"/><rect x="12.5" y="17" width="3" height="4" fill="#d32f2f"/></svg></div>', iconSize:[120, 84], iconAnchor:[60, 82]})
+        : L.divIcon({className:'', html:'<div class="precio-pin' + (p.problema ? ' rojo' : '') + (p.verificada ? ' verif' : '') + '">' + precio + '</div>', iconSize:[80, 28], iconAnchor:[40, 14]});
       L.marker([p.lat, p.lng], {icon:icono, zIndexOffset:1000}).addTo(capaCasas)
         .bindTooltip(esc(t[p.tipo]) + ' · ' + esc(p.comuna) + ' · ' + p.dorm + ' ' + esc(t.dorm), {direction:'top', offset:[0, -14]})
         .on('click', () => elegirCasa(p));
@@ -1836,7 +1864,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
       }
     }
     if (casaElegida !== p) return; // el usuario ya tocó otra casa mientras cargaba
-    $('mapa-estado').textContent = '';
+    $('mapa-estado').textContent = t.mTocaPin;
     dibujarServicios();
   }
 
@@ -1851,7 +1879,11 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
       if (k.on){
         lugares.slice(0, k.max).forEach(s =>
           L.marker([s.lat, s.lon], {icon:globoServicio(k, s)}).addTo(capaServicios)
-            .bindPopup('<b>' + esc(s.nombre || k[idioma]) + '</b><br>' + esc(k[idioma]) + '<br>' + metrosTexto(s.m) + ' · ' + minutos(s.m) + ' ' + esc(t.mMin)));
+            .bindPopup('<b>' + esc(s.nombre || k[idioma]) + '</b><br>' + esc(k[idioma]) + '<br><span class="pop-dist">' + metrosTexto(s.m) + ' · ' + minutos(s.m) + ' ' + esc(t.mMin) + '</span>')
+            .on('click', () => {   // línea roja desde la casa hasta el lugar tocado
+              if (lineaTocada) lineaTocada.remove();
+              lineaTocada = L.polyline([[p.lat, p.lng], [s.lat, s.lon]], {color:'#d32f2f', weight:4}).addTo(capaServicios);
+            }));
         if (lugares[0]) L.polyline([[p.lat, p.lng], [lugares[0].lat, lugares[0].lon]], {color:k.c, weight:3, dashArray:'4 8', opacity:.9}).addTo(capaServicios);
       }
       const s = lugares[0];
@@ -1958,13 +1990,53 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
           cajaVentas(p, t) +
           '<div class="etq-pagos"><b style="font-size:13px">' + esc(t.sirve) + '</b>' + etiquetas(p, t).map(e => '<span>' + esc(e) + '</span>').join('') + '</div>' +
           '<span class="codigo">' + esc(p.sector) + ' · ' + esc(p.codigo) + '</span>' +
-          '<details class="cerca"><summary>' + esc(t.cerca) + '</summary><div class="chips-cerca">' +
-            CERCA.map(c => '<a href="' + linkCerca(p, c) + '">' + esc(c[idioma]) + '</a>').join('') +
-          '</div><span class="ayuda">' + esc(t.cercaNota) + '</span></details>' +
+          (p.lat ? '<button type="button" class="ver-cerca" data-codigo="' + esc(p.codigo) + '">📍 ' + esc(t.cerca) + '</button>' :
+            '<details class="cerca"><summary>' + esc(t.cerca) + '</summary><div class="chips-cerca">' +
+            CERCA.map(c => '<a href="' + linkCerca(p, c) + '">' + esc(c[idioma]) + '</a>').join('') + '</div></details>') +
           '<a class="whatsapp" href="https://wa.me/' + NUMERO_WHATSAPP + '?text=' + encodeURIComponent(mensaje) + '">' + esc(t.visitar) + '</a>' +
         '</div></article>';
     }).join('');
   }
+
+  // ---------- Galería: al tocar una foto se abre en grande ----------
+  function abrirGaleria(fotos, desde){
+    $('gal-fotos').innerHTML = fotos.map(f => '<div class="gal-foto"><img src="' + esc(f) + '" alt=""></div>').join('');
+    $('galeria').hidden = false;
+    document.body.style.overflow = 'hidden';
+    const caja = $('gal-fotos');
+    requestAnimationFrame(() => { caja.scrollLeft = desde * caja.clientWidth; contarFoto(); });
+    $('gal-ant').hidden = $('gal-sig').hidden = fotos.length < 2;
+  }
+  function contarFoto(){
+    const caja = $('gal-fotos'), total = caja.children.length;
+    $('gal-contador').textContent = (Math.round(caja.scrollLeft / caja.clientWidth) + 1) + ' / ' + total;
+  }
+  function cerrarGaleria(){ $('galeria').hidden = true; document.body.style.overflow = ''; }
+  const moverFoto = d => $('gal-fotos').scrollBy({left:d * $('gal-fotos').clientWidth, behavior:'smooth'});
+  $('gal-fotos').addEventListener('scroll', contarFoto);
+  $('gal-cerrar').addEventListener('click', cerrarGaleria);
+  $('gal-ant').addEventListener('click', () => moverFoto(-1));
+  $('gal-sig').addEventListener('click', () => moverFoto(1));
+  document.addEventListener('keydown', e => {
+    if ($('galeria').hidden) return;
+    if (e.key === 'Escape') cerrarGaleria();
+    if (e.key === 'ArrowLeft') moverFoto(-1);
+    if (e.key === 'ArrowRight') moverFoto(1);
+  });
+  $('lista').addEventListener('click', e => {
+    const img = e.target.closest('.fotos-prop img'); if (!img) return;
+    const p = propiedades.find(x => x.codigo === img.parentElement.dataset.codigo); if (!p) return;
+    abrirGaleria(p.fotos, Number(img.dataset.n));
+  });
+
+  // "¿Qué hay cerca?": abre el mapa con la casa marcada en rojo
+  $('lista').addEventListener('click', e => {
+    const b = e.target.closest('.ver-cerca'); if (!b) return;
+    const p = propiedades.find(x => x.codigo === b.dataset.codigo); if (!p) return;
+    casaPorAbrir = p;
+    if (mapa && !$('caja-mapa').hidden){ casaPorAbrir = null; elegirCasa(p); }
+    document.querySelector('[data-vista="mapa"]').click();
+  });
 
   // Cada vez que cambia un filtro, se vuelve a dibujar la lista
   $('f-comuna').addEventListener('change', mostrarPropiedades);
