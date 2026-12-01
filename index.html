@@ -279,6 +279,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amarillo
 .incluye ul{margin:4px 0 0;padding-left:20px;font-size:14px;color:var(--suave)}
 .doc.incluido{opacity:.45}
 .opaco{opacity:.45}
+.sin-datos{display:flex;gap:12px;align-items:flex-start;background:#fff8e1;border:2px solid #ffc845;border-radius:14px;padding:12px;margin-top:4px;font-size:16px;cursor:pointer}
+.sin-datos input{width:24px;height:24px;flex:none;margin-top:2px}
+.adjuntar.invalido{border-color:var(--error)}
 .pasos-pago,.plazos{display:grid;gap:10px}
 .pasos-pago h3,.plazos h3{margin:6px 0 0;font-size:18px}
 .plazos ul{margin:0;padding-left:20px;display:grid;gap:6px;font-size:16px}
@@ -900,9 +903,19 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
         <span class="ayuda">Aparece en el pago de contribuciones. Si no lo sabes, lo buscamos con la dirección.</span>
         <a class="link-sii" href="https://www4.sii.cl/mapasui/internet/#/contenido/index.html" target="_blank" rel="noopener">¿No lo conoces? Búscalo con tu dirección en el mapa del SII ↗</a>
       </div>
+      <!-- Avalúo fiscal detallado: con esto se saca toda la documentación -->
+      <div class="campo" id="campo-avaluo">
+        <span class="grupo-titulo">Certificado de avalúo fiscal detallado <span class="req">*</span></span>
+        <label class="adjuntar" id="pp-avaluo-caja">
+          <input type="file" id="pp-avaluo" accept="image/*,application/pdf">
+          <span class="adj-icono" aria-hidden="true">📄</span>
+          <span><b id="pp-avaluo-titulo">Adjunta tu avalúo fiscal detallado</b><small id="pp-avaluo-nombre">Toca aquí para elegir la foto o el PDF</small></span>
+        </label>
+        <span class="ayuda">Es el documento que necesitamos para sacar toda la documentación. Lo descargas en sii.cl con tu Clave Tributaria.</span>
+      </div>
       <!-- Inscripción en 3 casillas, como la fecha de nacimiento en las apps -->
-      <div class="campo">
-        <span class="grupo-titulo" id="titulo-inscripcion">Inscripción en el Conservador (si la tienes)</span>
+      <div class="campo" id="campo-inscripcion">
+        <span class="grupo-titulo" id="titulo-inscripcion">Inscripción en el Conservador <span class="req">*</span></span>
         <div class="inscripcion" role="group" aria-labelledby="titulo-inscripcion">
           <label><small>Fojas</small><input id="pp-fojas" inputmode="numeric" maxlength="6" placeholder="1418"></label>
           <label><small>Número</small><input id="pp-numero" inputmode="numeric" maxlength="7" placeholder="2263"></label>
@@ -910,6 +923,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
         </div>
         <span class="ayuda">Están en la última página de tu escritura o en un dominio vigente anterior.</span>
       </div>
+      <label class="opcion sin-datos"><input type="checkbox" id="pp-sin-datos"><span><b>No tengo el avalúo detallado ni la inscripción.</b> Contáctenme y los conseguimos por ustedes.</span></label>
     </fieldset>
 
     <fieldset>
@@ -919,7 +933,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     </fieldset>
 
     <fieldset>
-      <legend>3. Servicios que hacemos por ti</legend>
+      <legend><span id="num-serv">3</span>. Servicios que hacemos por ti</legend>
       <div id="servicios-pp"></div>
       <div class="campo" id="caja-otros" hidden>
         <label for="pp-otros">Cuéntanos qué necesitas</label>
@@ -929,7 +943,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     </fieldset>
 
     <fieldset>
-      <legend>4. Tus datos</legend>
+      <legend><span id="num-datos">4</span>. Tus datos</legend>
       <div class="campo">
         <label for="pp-nombre">Nombre o apodo <span class="req">*</span></label>
         <input id="pp-nombre" autocomplete="name">
@@ -2407,6 +2421,19 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     $('pp-espera').hidden = visible;
   }
   $('pp-link-pago').addEventListener('click', () => setTimeout(() => mostrarPaso2(true), 800));
+  // Avalúo fiscal detallado (obligatorio, salvo que pida que lo consigamos nosotros)
+  $('pp-avaluo').addEventListener('change', () => {
+    const f = $('pp-avaluo').files[0];
+    $('pp-avaluo-caja').classList.toggle('listo', !!f);
+    $('pp-avaluo-caja').classList.remove('invalido');
+    $('pp-avaluo-titulo').textContent = f ? '✓ Avalúo detallado listo' : 'Adjunta tu avalúo fiscal detallado';
+    $('pp-avaluo-nombre').textContent = f ? f.name + ' · toca para cambiarlo' : 'Toca aquí para elegir la foto o el PDF';
+  });
+  $('pp-sin-datos').addEventListener('change', () => {
+    const sin = $('pp-sin-datos').checked;
+    ['campo-avaluo','campo-inscripcion'].forEach(id => $(id).classList.toggle('opaco', sin));
+    if (sin) ['pp-avaluo-caja','pp-fojas','pp-numero','pp-anio'].forEach(id => $(id).classList.remove('invalido'));
+  });
 
   // Comprobante: se adjunta al compartir por WhatsApp (en celulares que lo permiten)
   $('pp-comprobante').addEventListener('change', () => {
@@ -2416,12 +2443,12 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     $('pp-adj-nombre').textContent = f ? f.name + ' · toca para cambiarlo' : 'Toca aquí para elegir la foto o el PDF';
   });
   $('pp-whatsapp').addEventListener('click', async e => {
-    const f = $('pp-comprobante').files[0];
-    if (!f || $('pp-adjuntar').hidden) return;          // sin archivo: abre WhatsApp normal
+    const archivos = [$('pp-sin-datos').checked ? null : $('pp-avaluo').files[0], $('pp-adjuntar').hidden ? null : $('pp-comprobante').files[0]].filter(Boolean);
+    if (!archivos.length) return;          // sin archivos: abre WhatsApp normal
     const texto = $('pp-texto').textContent + '\n\nEnviar a Vende Fácil: +' + NUMERO_WHATSAPP;
-    if (navigator.canShare && navigator.canShare({files:[f]})){
+    if (navigator.canShare && navigator.canShare({files:archivos})){
       e.preventDefault();
-      try { await navigator.share({files:[f], text:texto}); } catch (err) {}
+      try { await navigator.share({files:archivos, text:texto}); } catch (err) {}
     } else {
       // Este navegador no puede compartir archivos: se abre WhatsApp y el cliente adjunta la foto ahí
     }
@@ -2437,7 +2464,8 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     const otros = document.querySelector('[name=servicio-pp][value=otros]');
     $('caja-otros').hidden = !(otros && otros.checked);
     // Si pide el Informe Vende Fácil, no necesita los enlaces del paso 2
-    $('links-docs').closest('fieldset').classList.toggle('opaco', completa.checked);
+    $('links-docs').closest('fieldset').hidden = completa.checked;
+    $('num-serv').textContent = completa.checked ? 2 : 3; $('num-datos').textContent = completa.checked ? 3 : 4;
     // Total (solo si hay precios definidos)
     const elegidos = [...document.querySelectorAll('[name=servicio-pp]:checked')].map(c => c.value);
     const total = elegidos.reduce((t, id) => t + (PRECIOS[id] || 0), 0);
@@ -2467,11 +2495,21 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     ['pp-comuna','pp-direccion','pp-nombre','pp-telefono'].forEach(id => $(id).classList.toggle('invalido', !v(id)));
     if (!v('pp-comuna')) faltan.push('comuna');
     if (!v('pp-direccion')) faltan.push('dirección');
+    const sinDatos = $('pp-sin-datos').checked;
+    if (!sinDatos){
+      const sinAvaluo = !$('pp-avaluo').files[0];
+      $('pp-avaluo-caja').classList.toggle('invalido', sinAvaluo);
+      if (sinAvaluo) faltan.push('avalúo fiscal detallado');
+      const ins = ['pp-fojas','pp-numero','pp-anio'].filter(id => !v(id));
+      ['pp-fojas','pp-numero','pp-anio'].forEach(id => $(id).classList.toggle('invalido', ins.includes(id)));
+      if (ins.length) faltan.push('fojas, número y año');
+    }
     if (!elegidos.length) faltan.push('al menos un servicio');
     if (!v('pp-nombre')) faltan.push('nombre');
     if (!v('pp-telefono')) faltan.push('teléfono');
     if (faltan.length){
-      $('pp-errores').textContent = 'Falta completar: ' + faltan.join(', ') + '.';
+      $('pp-errores').textContent = 'Falta completar: ' + faltan.join(', ') + '.' +
+        (!sinDatos && faltan.some(f => /avalúo|fojas/.test(f)) ? ' Si no tienes el avalúo o la inscripción, marca la casilla amarilla y los conseguimos nosotros.' : '');
       $('pp-errores').hidden = false;
       return;
     }
@@ -2481,7 +2519,8 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
       'Teléfono: ' + v('pp-telefono'),
       'Propiedad: ' + v('pp-direccion') + ', ' + v('pp-comuna'),
       v('pp-rol') ? 'Rol: ' + v('pp-rol') : null,
-      (v('pp-fojas') || v('pp-numero') || v('pp-anio')) ? 'Inscripción: Fojas ' + (v('pp-fojas') || '–') + ', Nº ' + (v('pp-numero') || '–') + ', año ' + (v('pp-anio') || '–') : null,
+      sinDatos ? '⚠️ No tiene avalúo detallado ni inscripción: pide que los consigamos nosotros.' : 'Inscripción: Fojas ' + v('pp-fojas') + ', Nº ' + v('pp-numero') + ', año ' + v('pp-anio'),
+      sinDatos ? null : 'Avalúo fiscal detallado: lo adjunto.',
       '',
       'Servicios:',
       ...elegidos.map(sv => '• ' + sv.n + ' (' + precioTexto(sv.id) + ')'),
