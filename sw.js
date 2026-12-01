@@ -1,6 +1,6 @@
 // Service worker de Vende Fácil: permite instalar la app y abrirla aunque falle la conexión.
 // Estrategia "primero la red": siempre intenta traer la versión nueva; si no hay internet, usa la guardada.
-const CACHE = 'vende-facil-v55';
+const CACHE = 'vende-facil-v56';
 const ARCHIVOS = ['./', './index.html', './manifest.json', './iconos/icono-192.png', './iconos/icono-512.png'];
 
 self.addEventListener('install', e => {

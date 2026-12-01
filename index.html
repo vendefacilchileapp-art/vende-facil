@@ -412,6 +412,9 @@ a.ent-cab b{text-decoration:underline;text-decoration-color:var(--borde);text-un
 /* ---- CONSULTAS ---- */
 .grupo-faq{margin-top:26px}
 .grupo-faq h2{font-size:21px;margin:0 0 10px}
+.oficial{background:#eef3fb;border:2px solid #c9d6ee;border-radius:16px;padding:14px 16px;margin:16px 0}
+.oficial p{margin:0 0 10px;font-weight:700}
+.oficial small{display:block;margin-top:8px;color:var(--suave);font-size:14px}
 details.faq{border:2px solid var(--tarjeta);border-radius:14px;margin-bottom:10px;background:var(--fondo)}
 details.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 16px;font-weight:700;min-height:52px}
 details.faq summary::-webkit-details-marker{display:none}
@@ -857,6 +860,12 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
   <!-- Las preguntas se arman con JavaScript desde una lista -->
   <div id="preguntas"></div>
   <p class="vacio" id="sin-resultados" hidden data-texto="qNada">No encontramos esa pregunta.</p>
+  <!-- Búsqueda en sitios oficiales (abre Google filtrado solo a sitios del Estado y Conservadores) -->
+  <div class="oficial" id="caja-oficial" hidden>
+    <p id="oficial-texto"></p>
+    <a class="enviar" id="link-oficial" href="#" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none"><span aria-hidden="true" style="margin-right:8px">🔎</span><span id="oficial-boton"></span></a>
+    <small id="oficial-sitios"></small>
+  </div>
 
   <div class="contacto" style="margin-top:24px">
     <strong data-texto="qOtra">¿No encontraste tu respuesta?</strong>
@@ -1313,9 +1322,9 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
       vacio:'No hay casas con estos filtros.', quitar:'Quitar filtros',
       ejemploProp:'Propiedades de ejemplo para probar la pantalla.',
       qTitulo:'Consultas', qSub:'Respuestas simples a las dudas más comunes.', qBuscar:'Busca tu duda',
-      qNada:'No encontramos esa pregunta.', qOtra:'¿No encontraste tu respuesta?', qPreguntar:'Pregúntanos por WhatsApp',
+      qNada:'No encontramos esa pregunta.', ofiTexto:'¿Quieres buscarlo en los sitios oficiales?', ofiTextoNada:'No está en nuestras preguntas, pero puedes buscarlo en los sitios oficiales:', ofiBoton:'Buscar en sitios oficiales', ofiSitios:'Busca solo en: Conservadores, SII, Minvu, ChileAtiende, Registro Civil, Tesorería y la Biblioteca del Congreso. Se abre en Google.', qOtra:'¿No encontraste tu respuesta?', qPreguntar:'Pregúntanos por WhatsApp',
       qNota:'Información general. Los requisitos y montos pueden cambiar: confírmalos en minvu.gob.cl o chileatiende.gob.cl.',
-      gVender:'Para vender', gComprar:'Para comprar', gVF:'Sobre Vende Fácil',
+      gVender:'Para vender', gComprar:'Para comprar', gVF:'Sobre Vende Fácil', gCBR:'El Conservador de Bienes Raíces (CBR)', gCBRnota:'Resumen en palabras simples de las preguntas frecuentes de los Conservadores de Santiago y San Bernardo. Los requisitos pueden cambiar: confírmalos en el Conservador de tu comuna.',
       cRelato:'Cuéntanos tu caso', cNombre:'Nombre o apodo', cTelefono:'Teléfono o WhatsApp', cEnviar:'Enviar por WhatsApp',
       cFalta:'Falta completar: ', cOpcion:'una opción', cElige:'Elige la comuna', cRevisar:'Revisar y enviar', cCorregir:'Corregir datos',
       fnSub:'Bancos y entidades de leasing habitacional. Entra a su página o escríbeles directo.', fnBancos:'Bancos (crédito hipotecario)', fnLeasing:'Leasing habitacional',
@@ -1360,9 +1369,9 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
       vacio:'Pa gen kay ak filt sa yo.', quitar:'Retire filt yo',
       ejemploProp:'Kay egzanp pou teste paj la.',
       qTitulo:'Kesyon', qSub:'Repons senp pou kesyon moun poze plis.', qBuscar:'Chèche kesyon ou',
-      qNada:'Nou pa jwenn kesyon sa a.', qOtra:'Ou pa jwenn repons ou?', qPreguntar:'Poze nou kesyon sou WhatsApp',
+      qNada:'Nou pa jwenn kesyon sa a.', ofiTexto:'Ou vle chèche l sou sit ofisyèl yo?', ofiTextoNada:'Li pa nan kesyon nou yo, men ou ka chèche l sou sit ofisyèl yo:', ofiBoton:'Chèche sou sit ofisyèl yo', ofiSitios:'Li chèche sèlman nan: Konsèvatè yo, SII, Minvu, ChileAtiende, Rejis Sivil, Trezori ak Bibliyotèk Kongrè a. Li louvri nan Google.', qOtra:'Ou pa jwenn repons ou?', qPreguntar:'Poze nou kesyon sou WhatsApp',
       qNota:'Enfòmasyon jeneral. Kondisyon ak montan yo ka chanje: verifye yo sou minvu.gob.cl oswa chileatiende.gob.cl.',
-      gVender:'Pou vann', gComprar:'Pou achte', gVF:'Sou Vende Fácil',
+      gVender:'Pou vann', gComprar:'Pou achte', gVF:'Sou Vende Fácil', gCBR:'Konsèvatè Byen Imobilye (CBR)', gCBRnota:'Rezime an mo senp kesyon yo poze souvan nan Konsèvatè Santiago ak San Bernardo. Kondisyon yo ka chanje: verifye yo nan Konsèvatè komin ou.',
       cRelato:'Rakonte nou ka ou', cNombre:'Non oswa tinon', cTelefono:'Telefòn oswa WhatsApp', cEnviar:'Voye sou WhatsApp',
       cFalta:'Ou poko ranpli: ', cOpcion:'yon opsyon', cElige:'Chwazi komin nan', cRevisar:'Verifye epi voye', cCorregir:'Korije enfòmasyon yo',
       fnSub:'Bank ak enstitisyon leasing pou kay. Antre sou sit yo oswa ekri yo dirèkteman.', fnBancos:'Bank (kredi ipotekè)', fnLeasing:'Leasing pou kay',
@@ -2311,11 +2320,58 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
      q:{es:'¿Puedo comprar una casa si soy extranjero?', ht:'Èske m ka achte yon kay si m se etranje?'},
      a:{es:'Sí, un extranjero puede comprar una propiedad en Chile. Para los subsidios del Minvu y para un crédito, normalmente se pide cédula de identidad chilena y, en el caso de los subsidios, residencia definitiva. Escríbenos y revisamos tu caso.',
         ht:'Wi, yon etranje ka achte yon kay nan Chili. Pou sibvansyon Minvu yo ak pou yon kredi, anjeneral yo mande kat idantite chilyen, epi pou sibvansyon yo, rezidans definitif. Ekri nou pou nou egzamine ka ou.'}},
+    {g:'gCBR',
+     q:{es:'¿Qué es el Conservador de Bienes Raíces?', ht:'Kisa Konsèvatè Byen Imobilye a ye?'},
+     a:{es:'Es la oficina que registra quién es el dueño de cada propiedad y si tiene hipotecas, prohibiciones o embargos. Hay uno por zona: Santiago, San Miguel, Puente Alto, San Bernardo, entre otros. Lo que acredita que una casa es tuya es la inscripción en el Conservador; el avalúo del SII no prueba quién es el dueño.',
+        ht:'Se biwo ki anrejistre kiyès ki mèt chak kay ak si li gen ipotèk, entèdiksyon oswa sezi. Gen youn pa zòn: Santiago, San Miguel, Puente Alto, San Bernardo, elatriye. Sa ki pwouve yon kay se pou ou se enskripsyon nan Konsèvatè a; evalyasyon SII a pa pwouve kiyès ki mèt li.'}},
+    {g:'gCBR',
+     q:{es:'¿Qué son la foja, el número y el año?', ht:'Kisa foja, nimewo ak ane a ye?'},
+     a:{es:'Son los datos únicos de la inscripción de tu casa en el Conservador. La foja es la hoja del libro donde empieza la inscripción, el número es un correlativo y el año es cuando se inscribió. Los encuentras en la última página de tu escritura o en un certificado de dominio vigente. Con ellos se piden todos los certificados.',
+        ht:'Se done inik enskripsyon kay ou nan Konsèvatè a. Foja se fèy liv kote enskripsyon an kòmanse, nimewo a se yon nimewo ki swiv youn apre lòt, epi ane a se lè yo te enskri l. Ou jwenn yo nan dènye paj papye notè w la (escritura) oswa nan yon sètifika "dominio vigente". Avèk yo ou ka mande tout sètifika yo.'}},
+    {g:'gCBR',
+     q:{es:'¿Qué diferencia hay entre escritura e inscripción?', ht:'Ki diferans ki genyen ant escritura ak enskripsyon?'},
+     a:{es:'La escritura es el documento que se firma en la notaría. La inscripción es el registro de esa escritura en el Conservador. Solo con la inscripción el comprador pasa a ser dueño: sin ella, la venta no está terminada.',
+        ht:'Escritura se papye yo siyen kay notè a. Enskripsyon se lè yo anrejistre papye sa a nan Konsèvatè a. Se sèlman ak enskripsyon an achtè a vin mèt kay la: san li, vant lan pa fini.'}},
+    {g:'gCBR',
+     q:{es:'¿Dónde consigo una copia de mi escritura?', ht:'Ki kote m ka jwenn yon kopi escritura mwen?'},
+     a:{es:'En la notaría donde se firmó. Si tiene más de un año, se pide en el Archivo Judicial. El Conservador no guarda escrituras, pero si no sabes en qué notaría se firmó, una copia de tu inscripción te lo indica.',
+        ht:'Nan notè kote yo te siyen l. Si li gen plis pase yon ane, ou mande l nan Achiv Jidisyè a (Archivo Judicial). Konsèvatè a pa kenbe escritura, men si w pa konnen nan ki notè yo te siyen l, yon kopi enskripsyon w ap di w li.'}},
+    {g:'gCBR',
+     q:{es:'¿Cualquier persona puede pedir documentos de una propiedad?', ht:'Èske nenpòt moun ka mande papye yon kay?'},
+     a:{es:'Sí. La información del Conservador es pública, así que cualquiera puede pedir un dominio vigente o un certificado de hipotecas y gravámenes. Por eso, antes de comprar, conviene revisar los papeles de la casa. Eso sí, se piden en el Conservador que corresponde a la comuna de la propiedad.',
+        ht:'Wi. Enfòmasyon Konsèvatè a piblik, kidonk nenpòt moun ka mande yon "dominio vigente" oswa yon sètifika ipotèk ak chaj. Se poutèt sa, anvan w achte, li bon pou w tcheke papye kay la. Men, ou dwe mande yo nan Konsèvatè ki kouvri komin kay la.'}},
+    {g:'gCBR',
+     q:{es:'¿Qué se necesita para inscribir una compraventa?', ht:'Kisa ki nesesè pou enskri yon vant?'},
+     a:{es:'La escritura de la notaría completa y firmada, el formulario 2890 del SII y, si la casa paga contribuciones, el certificado de que no hay deuda (o el convenio de pago al día). El Conservador no puede inscribir si hay contribuciones impagas.',
+        ht:'Escritura notè a konplè e siyen, fòmilè 2890 SII a epi, si kay la peye kontribisyon, sètifika ki di pa gen dèt (oswa akò peman an ajou). Konsèvatè a pa ka enskri si gen kontribisyon ki pa peye.'}},
+    {g:'gCBR',
+     q:{es:'¿Qué se necesita para inscribir una posesión efectiva?', ht:'Kisa ki nesesè pou enskri yon posesión efectiva?'},
+     a:{es:'La resolución de posesión efectiva del Registro Civil (en Santiago piden una copia emitida hace menos de 60 días), el certificado del SII de pago o exención del impuesto a la herencia, el avalúo fiscal de cada propiedad, el certificado de Tesorería sin deuda de contribuciones y, si la persona fallecida estaba casada o en unión civil, el certificado de matrimonio o de AUC.',
+        ht:'Rezolisyon posesión efectiva Rejis Sivil la (nan Santiago yo mande yon kopi ki gen mwens pase 60 jou), sètifika SII ki montre ou peye oswa ou egzante enpo eritaj la, evalyasyon fiskal chak kay, sètifika Trezori a ki montre pa gen dèt kontribisyon epi, si moun ki mouri a te marye oswa nan inyon sivil, sètifika maryaj oswa AUC.'}},
+    {g:'gCBR',
+     q:{es:'¿Qué son los gananciales y la renuncia a ellos?', ht:'Kisa "gananciales" ye ak renonse yo?'},
+     a:{es:'Son los bienes que la pareja se reparte por mitades cuando termina la sociedad conyugal. Solo la mujer, o sus herederos si ella falleció sin decidir, puede renunciar a ellos, y debe hacerlo por escritura pública en notaría. Luego esa renuncia se anota en el Conservador. Es un paso común para ordenar los papeles de casas compradas con subsidio.',
+        ht:'Se byen koup la separe an de mwatye lè sosyete konjigal la fini. Se sèlman madanm nan, oswa eritye l si l mouri san l pa t deside, ki ka renonse yo, epi li dwe fè l ak yon escritura piblik kay notè. Apre sa, yo note renonsiasyon an nan Konsèvatè a. Se yon etap komen pou mete papye kay ki achte ak sibvansyon an lòd.'}},
+    {g:'gCBR',
+     q:{es:'¿Qué es un usufructo?', ht:'Kisa yon "usufructo" ye?'},
+     a:{es:'Es el derecho de una persona a vivir en una casa o usarla aunque el dueño sea otro. Quien es dueño pero no puede usarla tiene la "nuda propiedad". Si una casa tiene usufructo, hay que alzarlo o considerarlo antes de vender.',
+        ht:'Se dwa yon moun genyen pou l rete nan yon kay oswa sèvi avè l menm si se yon lòt moun ki mèt li. Moun ki mèt li men ki pa ka sèvi avè l genyen "nuda propiedad". Si yon kay gen usufructo, fòk yo leve l oswa konsidere l anvan yo vann.'}},
+    {g:'gCBR',
+     q:{es:'¿Qué es un bien familiar?', ht:'Kisa yon "bien familiar" ye?'},
+     a:{es:'Es una protección para la casa donde vive la familia: el cónyuge dueño no puede venderla sin el acuerdo del otro. Se pide en el Tribunal de Familia con abogado y queda anotada en el Conservador.',
+        ht:'Se yon pwoteksyon pou kay kote fanmi an rete: mari oswa madanm ki mèt kay la pa ka vann li san lòt la dakò. Ou mande l nan Tribinal Fanmi ak yon avoka epi yo note l nan Konsèvatè a.'}},
+    {g:'gCBR',
+     q:{es:'¿Cuánto demora un trámite en el Conservador?', ht:'Konbyen tan yon demach pran nan Konsèvatè a?'},
+     a:{es:'Depende del trámite. Los Conservadores publican plazos de referencia, pero son aproximados: si hay que hacer estudios o búsquedas adicionales, puede tardar más. Un certificado suele estar en pocos días; una inscripción, más.',
+        ht:'Sa depann de demach la. Konsèvatè yo pibliye dèle referans, men se apeprè: si yo bezwen fè etid oswa rechèch anplis, sa ka pran plis tan. Yon sètifika anjeneral pare nan kèk jou; yon enskripsyon pran plis tan.'}},
     {g:'gVF',
      q:{es:'¿Cuánto cuesta usar Vende Fácil?', ht:'Konbyen sa koute pou itilize Vende Fácil?'},
-     a:{es:'Publicar tu propiedad es gratis. Los demás servicios, como certificados, tasaciones o asesoría, se cotizan según cada caso antes de empezar.',
-        ht:'Pibliye kay ou gratis. Lòt sèvis yo, tankou sètifika, evalyasyon oswa konsèy, nou ba w pri a dapre chak ka anvan nou kòmanse.'}}
+     a:{es:'Publicar tu propiedad es gratis. Servicios: Carpeta municipal $60.000, Informe Vende Fácil completo $100.000 y Tasación Serviu para DS1 $100.000, todos pagables en línea. El corretaje es 48,27 UF y se paga en dos partes: en la promesa y en la escritura.',
+        ht:'Pibliye kay ou gratis. Sèvis yo: Dosye minisipal $60.000, Rapò Vende Fácil konplè $100.000 ak Evalyasyon Serviu pou DS1 $100.000, ou ka peye yo sou entènèt. Kourtaj la se 48,27 UF epi ou peye l an de pati: nan pwomès la ak nan escritura a.'}}
   ];
+
+  // Sitios oficiales donde busca el botón "Buscar en sitios oficiales"
+  const SITIOS_OFICIALES = ['conservador.cl','cbrsanmiguel.cl','cbrsanbernardo.cl','cbrpuentealto.cl','sii.cl','minvu.gob.cl','chileatiende.gob.cl','registrocivil.cl','tgr.cl','bcn.cl'];
 
   // Quita tildes y mayúsculas para que la búsqueda encuentre "subsidio" aunque escriban "SUBSÍDIO"
   const normal = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -2324,15 +2380,24 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     const t = textos[idioma];
     const busca = normal($('buscar').value.trim());
     const encontradas = preguntas.filter(p => !busca || normal(p.q[idioma] + ' ' + p.a[idioma]).includes(busca));
-    const grupos = ['gVender','gComprar','gVF'];
+    const grupos = ['gVender','gComprar','gCBR','gVF'];
     $('preguntas').innerHTML = grupos.map(g => {
       const del = encontradas.filter(p => p.g === g);
       if (!del.length) return '';
-      return '<section class="grupo-faq"><h2>' + esc(t[g]) + '</h2>' +
+      return '<section class="grupo-faq"><h2>' + esc(t[g]) + '</h2>' + (g === 'gCBR' ? '<p class="nota" style="margin:-4px 0 10px">' + esc(t.gCBRnota) + '</p>' : '') +
         del.map(p => '<details class="faq"' + (busca ? ' open' : '') + '><summary>' + esc(p.q[idioma]) + '</summary><p>' + esc(p.a[idioma]) + '</p></details>').join('') +
         '</section>';
     }).join('');
     $('sin-resultados').hidden = encontradas.length > 0;
+    // Botón para buscar la duda en sitios oficiales
+    const texto = $('buscar').value.trim();
+    $('caja-oficial').hidden = texto.length < 3;
+    if (texto.length >= 3){
+      $('oficial-texto').textContent = encontradas.length ? t.ofiTexto : t.ofiTextoNada;
+      $('oficial-boton').textContent = t.ofiBoton;
+      $('oficial-sitios').textContent = t.ofiSitios;
+      $('link-oficial').href = 'https://www.google.com/search?q=' + encodeURIComponent(texto + ' (' + SITIOS_OFICIALES.map(d => 'site:' + d).join(' OR ') + ')');
+    }
   }
   $('buscar').addEventListener('input', mostrarPreguntas);
   $('whatsapp-consulta').href = 'https://wa.me/' + NUMERO_WHATSAPP + '?text=' + encodeURIComponent('Hola Vende Fácil, tengo una consulta:');
