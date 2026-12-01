@@ -140,3 +140,19 @@ begin
 end $$;
 revoke all on function public.enviar_mensaje(jsonb) from public;
 grant execute on function public.enviar_mensaje(jsonb) to anon, authenticated;
+-- ============ PORTADA: fotos grandes del inicio (las sube el administrador) ============
+create table if not exists public.portada (
+  id bigint generated always as identity primary key,
+  creada timestamptz not null default now(),
+  url text not null,
+  frase text,
+  activa boolean not null default true,
+  orden int not null default 0
+);
+alter table public.portada enable row level security;
+grant select on public.portada to anon;
+grant select, insert, update, delete on public.portada to authenticated;
+drop policy if exists portada_publica on public.portada;
+create policy portada_publica on public.portada for select to anon using (activa);
+drop policy if exists portada_admin on public.portada;
+create policy portada_admin on public.portada for all to authenticated using (public.es_admin()) with check (public.es_admin());

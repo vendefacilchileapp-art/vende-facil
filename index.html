@@ -71,6 +71,15 @@ h1{font-size:clamp(30px,7vw,44px);line-height:1.08;margin:26px 0 8px;text-wrap:b
 .etiquetas{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .tope{display:inline-block;background:rgba(255,255,255,.14);color:#fff;font-weight:700;padding:4px 12px;border-radius:20px;font-size:15px}
 .dibujo{display:block;width:100%;max-width:420px;height:auto;margin:8px auto 0}
+.portada{position:relative;margin:16px auto 0;max-width:640px;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.portada-pista{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.portada-pista::-webkit-scrollbar{display:none}
+.portada-foto{position:relative;flex:0 0 100%;scroll-snap-align:start;aspect-ratio:4/3;margin:0}
+.portada-foto img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}
+.portada-foto figcaption{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 30px;background:linear-gradient(transparent,rgba(10,25,60,.85));color:#fff;font-weight:800;font-size:18px;line-height:1.3;text-align:left}
+.portada-puntos{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:7px}
+.portada-puntos button{width:9px;height:9px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.5);cursor:pointer}
+.portada-puntos button.activo{background:#ffc845;width:22px;border-radius:5px}
 
 /* ---- Secciones ---- */
 .seccion{max-width:720px;margin:0 auto;padding:0 max(5vw,18px) 32px}
@@ -490,6 +499,11 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     <div class="instalar-pasos" id="instalar-pasos" hidden></div>
   </div>
 
+  <!-- Portada con fotos (las sube el administrador en el panel). Si no hay fotos, se ve el dibujo. -->
+  <div class="portada" id="portada" hidden>
+    <div class="portada-pista" id="portada-pista"></div>
+    <div class="portada-puntos" id="portada-puntos"></div>
+  </div>
   <svg class="dibujo" viewBox="0 0 420 220" role="img" aria-label="Casa con la puerta abierta y una llave">
     <ellipse cx="210" cy="214" rx="190" ry="10" fill="#0c2250"/>
     <polygon points="70,110 210,30 350,110" fill="#ffc845"/>
@@ -2913,6 +2927,34 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     ocupada:       {es:'Ocupada por terceros', ht:'Lòt moun ap viv ladan l'},
     recepcion:     {es:'Sin recepción final', ht:'Pa gen resepsyon final'}
   };
+  // ---------- Portada con fotos (tabla "portada", las sube el administrador) ----------
+  async function cargarPortada(){
+    if (!bdListo()) return;
+    try {
+      const r = await fetch(BD_URL + '/rest/v1/portada?select=url,frase&activa=eq.true&order=orden.asc,creada.desc', {headers:bdCab()});
+      if (!r.ok) return;
+      const fotos = (await r.json()).filter(f => /^https:\/\//.test(f.url));
+      if (!fotos.length) return;
+      $('portada-pista').innerHTML = fotos.map((f, i) => '<figure class="portada-foto"><img src="' + esc(f.url) + '" alt="' + esc(f.frase || 'Foto de Vende Fácil') + '"' + (i ? ' loading="lazy"' : '') + '>' +
+        (f.frase ? '<figcaption>' + esc(f.frase) + '</figcaption>' : '') + '</figure>').join('');
+      $('portada-puntos').innerHTML = fotos.length > 1 ? fotos.map((_, i) => '<button type="button" aria-label="Foto ' + (i + 1) + '"' + (i ? '' : ' class="activo"') + '></button>').join('') : '';
+      $('portada').hidden = false;
+      document.querySelector('#pantalla-inicio .dibujo').style.display = 'none';
+      const pista = $('portada-pista'), puntos = [...$('portada-puntos').children];
+      const actual = () => Math.round(pista.scrollLeft / pista.clientWidth);
+      const ir = i => pista.scrollTo({left: i * pista.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+      pista.addEventListener('scroll', () => puntos.forEach((p, i) => p.classList.toggle('activo', i === actual())), {passive:true});
+      puntos.forEach((p, i) => p.addEventListener('click', () => ir(i)));
+      // Cambia sola cada 5 segundos (se detiene si la persona la toca)
+      if (fotos.length > 1){
+        let tocada = false;
+        pista.addEventListener('pointerdown', () => { tocada = true; }, {passive:true});
+        setInterval(() => { if (!tocada && !$('pantalla-inicio').hidden) ir((actual() + 1) % fotos.length); }, 5000);
+      }
+    } catch (e) {}
+  }
+  cargarPortada();
+
   async function cargarPropiedades(){
     if (!bdListo()) return;
     try {
