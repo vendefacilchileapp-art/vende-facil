@@ -193,6 +193,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amarillo
 .precio-pin.verif{background:#2e7d32;color:#fff}
 .aviso-aprox{background:#fff8e1;border-radius:10px;padding:6px 10px}
 #publicar-vacio{margin-top:10px}
+.publicada{display:flex;gap:12px;align-items:flex-start;background:#e3f4e6;border:2px solid #2e7d32;border-radius:14px;padding:14px;margin:10px 0}
+.publicada p{margin:4px 0}.publicada strong{font-size:20px;color:var(--azul)}
+.pub-ok{flex:none;width:36px;height:36px;border-radius:50%;background:#2e7d32;color:#fff;display:grid;place-items:center;font-weight:900;font-size:20px}
 .alerta{display:flex;gap:8px;align-items:flex-start;background:#d32f2f;color:#fff;font-weight:700;font-size:14px;padding:8px 12px;border-radius:12px}
 .contador{font-weight:900;font-size:18px;margin:22px 0 12px}
 .lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
@@ -617,8 +620,17 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
   <div class="resumen" id="resumen" hidden>
     <h2 style="margin:0">¡Listo! Revisa tus datos</h2>
     <pre id="texto-resumen"></pre>
+    <!-- Con base de datos: primero se publica (queda pendiente) y luego el WhatsApp de respaldo -->
+    <button class="enviar" id="publicar-ya" type="button" hidden>Publicar mi propiedad</button>
+    <p class="nota" id="publicar-estado" aria-live="polite" hidden></p>
+    <div class="publicada" id="publicada" hidden>
+      <span class="pub-ok" aria-hidden="true">✓</span>
+      <div><b>¡Recibimos tu publicación!</b>
+      <p>Tu número es <strong id="pub-codigo"></strong>. Guárdalo: con él te atendemos.</p>
+      <p class="ayuda">La revisamos y te avisamos por WhatsApp cuando esté publicada.</p></div>
+    </div>
     <a class="whatsapp" id="enviar-whatsapp" href="#">Enviar por WhatsApp</a>
-    <p class="nota">Al abrir WhatsApp, adjunta también las fotos en el mismo chat.</p>
+    <p class="nota" id="nota-fotos-wsp">Al abrir WhatsApp, adjunta también las fotos en el mismo chat.</p>
     <button class="secundario" id="copiar" type="button">Copiar resumen</button>
     <button class="secundario" id="editar" type="button">Corregir datos</button>
   </div>
@@ -1099,6 +1111,40 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
 {
   // ⚠️ CAMBIA AQUÍ tu número de WhatsApp (código 56, sin + ni espacios)
   const NUMERO_WHATSAPP = '56959130828';
+
+  // ================= BASE DE DATOS (Supabase) =================
+  // ⚠️ Se llenan al crear el proyecto. Vacíos = la app funciona solo con WhatsApp, como antes.
+  const BD_URL = '';   // ej.: https://abcd1234.supabase.co
+  const BD_KEY = '';   // clave pública ("anon" / "publishable"); es segura de mostrar
+  const bdListo = () => !!(BD_URL && BD_KEY);
+  const bdCab = extra => Object.assign({apikey:BD_KEY, Authorization:'Bearer ' + BD_KEY}, extra || {});
+  async function bdRpc(nombre, cuerpo){
+    const r = await fetch(BD_URL + '/rest/v1/rpc/' + nombre, {method:'POST', headers:bdCab({'Content-Type':'application/json'}), body:JSON.stringify(cuerpo)});
+    if (!r.ok) throw new Error('rpc ' + r.status);
+    return r.json();
+  }
+  async function bdSubirFoto(ruta, blob){
+    const r = await fetch(BD_URL + '/storage/v1/object/fotos/' + ruta, {method:'POST', headers:bdCab({'Content-Type':'image/jpeg'}), body:blob});
+    if (!r.ok) throw new Error('foto ' + r.status);
+    return BD_URL + '/storage/v1/object/public/fotos/' + ruta;
+  }
+  // Achica la foto (máx. 1600 px) para que suba rápido y no gaste datos
+  function achicarFoto(archivo){
+    return new Promise((ok, mal) => {
+      const img = new Image();
+      img.onload = () => {
+        const esc = Math.min(1, 1600 / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * esc); c.height = Math.round(img.height * esc);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(b => b ? ok(b) : mal(new Error('foto')), 'image/jpeg', 0.82);
+        URL.revokeObjectURL(img.src);
+      };
+      img.onerror = () => mal(new Error('foto'));
+      img.src = URL.createObjectURL(archivo);
+    });
+  }
+
 
   // ⚠️ Valor de la UF en pesos (cambia cada día: actualízalo en sii.cl)
   const VALOR_UF = 41433;
@@ -2399,9 +2445,60 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     const mensaje = 'Hola Vende Fácil, quiero publicar mi propiedad:\n\n' + lineas.join('\n');
     $('texto-resumen').textContent = mensaje;
     $('enviar-whatsapp').href = 'https://wa.me/' + NUMERO_WHATSAPP + '?text=' + encodeURIComponent(mensaje);
+    // Datos para la base de datos
+    datosPublicar = {
+      nombre:v('nombre'), telefono:v('telefono'), direccion:v('direccion'), rol:v('rol'), comentarios:v('comentarios'),
+      servicios, tipo, comuna:v('comuna'), precio:Number(v('precio').replace(/\D/g, '')),
+      terreno:v('terreno').replace(',', '.'), utiles:v('construido').replace(',', '.'), dorm:v('dormitorios'), banos:v('banos')
+    };
+    lineasPublicar = lineas;
+    // Con base de datos: primero "Publicar", después el WhatsApp con el número
+    const conBD = bdListo();
+    $('publicar-ya').hidden = !conBD;
+    $('publicar-ya').disabled = false;
+    $('publicada').hidden = true;
+    $('publicar-estado').hidden = true;
+    $('enviar-whatsapp').hidden = conBD;
+    $('nota-fotos-wsp').hidden = conBD;
     form.hidden = true;
     $('resumen').hidden = false;
     $('resumen').scrollIntoView({behavior:'smooth'});
+  });
+
+  // ---------- Publicar en la base de datos ----------
+  let datosPublicar = null, lineasPublicar = [];
+  $('publicar-ya').addEventListener('click', async () => {
+    const boton = $('publicar-ya'), estado = $('publicar-estado');
+    boton.disabled = true; estado.hidden = false;
+    try {
+      const archivos = [...$('fotos').files].slice(0, 10);
+      const carpeta = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+      const fotos = [];
+      for (let n = 0; n < archivos.length; n++){
+        estado.textContent = 'Subiendo foto ' + (n + 1) + ' de ' + archivos.length + '…';
+        fotos.push(await bdSubirFoto(carpeta + '/' + (n + 1) + '.jpg', await achicarFoto(archivos[n])));
+      }
+      estado.textContent = 'Guardando tu publicación…';
+      const codigo = await bdRpc('publicar', {d:Object.assign({}, datosPublicar, {fotos})});
+      // Listo: mostrar el número y el WhatsApp de respaldo con ese número
+      $('pub-codigo').textContent = codigo;
+      $('publicada').hidden = false;
+      boton.hidden = true; estado.hidden = true;
+      const msg = 'Hola Vende Fácil, publiqué mi propiedad. Mi número es ' + codigo + '.\n\n' +
+        lineasPublicar.filter(l => !l.startsWith('Fotos:')).join('\n') + (fotos.length ? '\nFotos: ' + fotos.length + ' subidas en la app.' : '');
+      $('texto-resumen').textContent = msg;
+      $('enviar-whatsapp').href = 'https://wa.me/' + NUMERO_WHATSAPP + '?text=' + encodeURIComponent(msg);
+      $('enviar-whatsapp').textContent = 'Enviar respaldo por WhatsApp';
+      $('enviar-whatsapp').hidden = false;
+      $('editar').hidden = true;
+      try { localStorage.removeItem(CLAVE); } catch(e) {}
+    } catch (err) {
+      // Si falla, queda el camino de siempre: WhatsApp con las fotos
+      estado.textContent = 'No pudimos publicar en línea ahora. Envíanos tus datos por WhatsApp y adjunta las fotos: lo publicamos nosotros.';
+      $('enviar-whatsapp').hidden = false;
+      $('nota-fotos-wsp').hidden = false;
+      boton.disabled = false; boton.textContent = 'Intentar de nuevo';
+    }
   });
 
   // Volver a editar
@@ -2413,6 +2510,35 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     catch(e) { $('copiar').textContent = 'No se pudo copiar: selecciona el texto'; }
     setTimeout(() => $('copiar').textContent = 'Copiar resumen', 2500);
   });
+
+  // ================= PROPIEDADES APROBADAS DESDE LA BASE DE DATOS =================
+  // Problemas típicos (el panel guarda la clave; aquí se traduce)
+  const PROBLEMAS = {
+    posesion:      {es:'Posesión efectiva pendiente', ht:'Papye eritaj la poko fini'},
+    contribuciones:{es:'Deuda de contribuciones', ht:'Dèt kontribisyon'},
+    prohibicion:   {es:'Tiene prohibición o embargo', ht:'Gen entèdiksyon oswa sezi'},
+    ocupada:       {es:'Ocupada por terceros', ht:'Lòt moun ap viv ladan l'},
+    recepcion:     {es:'Sin recepción final', ht:'Pa gen resepsyon final'}
+  };
+  async function cargarPropiedades(){
+    if (!bdListo()) return;
+    try {
+      const r = await fetch(BD_URL + '/rest/v1/propiedades_publicas?select=*&order=creada.desc', {headers:bdCab()});
+      if (!r.ok) return;
+      const filas = await r.json();
+      filas.forEach(f => propiedades.push({
+        codigo:f.codigo, tipo:f.tipo, comuna:f.comuna, sector:f.sector || '', precio:Number(f.precio),
+        utiles:f.utiles || '–', dorm:f.dorm || 0, banos:f.banos || 0, fotos:f.fotos || [],
+        lat:f.lat, lng:f.lng, aprox:true,              // la ubicación ya viene aproximada
+        credito:!!f.credito, subsidio:!!f.subsidio, nuevo:!!f.nuevo,
+        problema:f.problema ? (PROBLEMAS[f.problema] || {es:f.problema, ht:f.problema}) : null,
+        verificada:f.verificada || null
+      }));
+      llenarComunasFiltro();
+      mostrarPropiedades();
+    } catch (e) {}
+  }
+  cargarPropiedades();
 }
 </script>
 </body>

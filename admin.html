@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel · Vende Fácil</title>
+<link rel="icon" href="iconos/icono-192.png">
+<style>
+:root{--azul:#16346b;--amarillo:#ffc845;--fondo:#f3f5fa;--borde:#d9dee8;--verde:#2e7d32;--naranjo:#9a5a00;--rojo:#d32f2f}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--fondo);color:#16223a;font-size:16px}
+header{background:var(--azul);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px}
+header b{font-size:20px}header b span{color:var(--amarillo)}
+header .salir{margin-left:auto;background:none;border:1px solid #fff6;color:#fff;border-radius:10px;padding:8px 12px;font:inherit}
+main{max-width:760px;margin:0 auto;padding:16px}
+.caja{background:#fff;border:1px solid var(--borde);border-radius:16px;padding:16px;margin-bottom:14px}
+h1{font-size:22px;margin:4px 0 12px}
+label{font-weight:700;display:block;margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:10px 12px;border:2px solid var(--borde);border-radius:10px;background:#fff}
+textarea{min-height:60px}
+button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 16px;cursor:pointer}
+.prim{background:var(--amarillo);color:var(--azul)}
+.verde{background:var(--verde);color:#fff}
+.sec{background:#fff;border:2px solid var(--borde);color:var(--azul)}
+.peligro{background:#fff;border:2px solid #f3b4b4;color:var(--rojo)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:#fff;border:2px solid var(--borde);color:var(--azul);padding:8px 14px}
+.tabs button.activo{background:var(--azul);color:#fff;border-color:var(--azul)}
+.tarjeta{background:#fff;border:2px solid var(--borde);border-radius:16px;margin-bottom:16px;overflow:hidden}
+.tarjeta.pendiente{border-color:var(--amarillo)}
+.fotos{display:flex;gap:6px;overflow-x:auto;background:#e9edf5;padding:6px}
+.fotos img{height:150px;border-radius:8px;flex:none}
+.cuerpo{padding:14px}
+.cab{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.codigo{font-weight:900;font-size:20px;color:var(--azul)}
+.chip{font-size:13px;font-weight:800;padding:3px 10px;border-radius:12px;background:#eef0f4}
+.chip.pendiente{background:#fff3cd;color:#7a5a00}.chip.aprobada{background:#e3f4e6;color:var(--verde)}
+.chip.rechazada{background:#fde4e4;color:var(--rojo)}.chip.vendida{background:#e3e8f4;color:var(--azul)}
+.privado{background:#fff8e1;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:15px;line-height:1.5}
+.privado a{font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.checks{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px}
+.checks label{display:flex;gap:6px;align-items:center;font-weight:600;margin:0}
+.checks input{width:auto}
+.verif{border:1px solid #b7dfbf;background:#f1faf2;border-radius:12px;padding:10px 12px;margin-top:12px}
+.verif .fila{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0}
+.verif select{width:auto;padding:6px 8px}
+.acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.msg{font-weight:700;margin-top:8px}
+.ayuda{font-size:14px;color:#5b6478}
+.vacio{text-align:center;color:#5b6478;padding:30px}
+.confirmar{background:#fde4e4;border-radius:10px;padding:10px;margin-top:8px}
+</style>
+</head>
+<body>
+<header><b>Vende <span>Fácil</span></b> · Panel <button class="salir" id="salir" hidden>Salir</button></header>
+<main>
+  <!-- Ingreso -->
+  <div class="caja" id="caja-login" hidden>
+    <h1>Ingresar al panel</h1>
+    <p class="ayuda">Solo el correo de Vende Fácil puede entrar. Te llega un link de acceso a ese correo.</p>
+    <label for="correo">Correo</label>
+    <input id="correo" type="email" value="vendefacilchileapp@gmail.com" autocomplete="email">
+    <button class="prim" id="btn-login" style="margin-top:12px;width:100%">Enviarme el link de acceso</button>
+    <p class="msg" id="login-msg"></p>
+  </div>
+  <div class="caja" id="caja-config" hidden>
+    <h1>Falta conectar la base de datos</h1>
+    <p class="ayuda">Completa BD_URL y BD_KEY en admin.html e index.html.</p>
+  </div>
+
+  <!-- Panel -->
+  <div id="panel" hidden>
+    <div class="tabs" id="tabs">
+      <button data-estado="pendiente" class="activo">Pendientes <span id="n-pendiente"></span></button>
+      <button data-estado="aprobada">Publicadas <span id="n-aprobada"></span></button>
+      <button data-estado="rechazada">Rechazadas <span id="n-rechazada"></span></button>
+      <button data-estado="vendida">Vendidas <span id="n-vendida"></span></button>
+    </div>
+    <div id="lista"></div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  // ⚠️ Mismos datos que en index.html
+  const BD_URL = '';
+  const BD_KEY = '';
+  const ADMIN = 'vendefacilchileapp@gmail.com';
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const pesos = n => '$' + Number(n || 0).toLocaleString('es-CL');
+
+  const REVISION = {titulos:'Títulos', posesion:'Posesión efectiva / herencias', prohibicion:'Prohibiciones y embargos',
+    hipoteca:'Hipotecas', contribuciones:'Contribuciones', recepcion:'Recepción final'};
+  const PROBLEMAS = {'':'Sin problema', posesion:'Posesión efectiva pendiente', contribuciones:'Deuda de contribuciones',
+    prohibicion:'Tiene prohibición o embargo', ocupada:'Ocupada por terceros', recepcion:'Sin recepción final', otro:'Otro (escribir)'};
+  const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+
+  // Lee coordenadas desde un link de Google Maps o "-33.61, -70.60"
+  function leerCoordenadas(texto){
+    const t = decodeURIComponent(texto || '');
+    const pats = [/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/, /@(-?\d+\.\d+),\s*(-?\d+\.\d+)/, /[?&](?:q|ll|query)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/, /(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/];
+    for (const p of pats){ const m = t.match(p); if (m) return [parseFloat(m[1]), parseFloat(m[2])]; }
+    return null;
+  }
+  // Corre la ubicación 150-300 m (igual que en la app) para no mostrar la casa exacta
+  function aproximar(codigo, lat, lng){
+    let h = 0; for (const c of codigo) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    const ang = (h % 360) * Math.PI / 180, dist = 150 + (h % 151);
+    const la = lat + dist * Math.cos(ang) / 111320;
+    return [la, lng + dist * Math.sin(ang) / (111320 * Math.cos(la * Math.PI / 180))];
+  }
+
+  if (!BD_URL || !BD_KEY){ $('caja-config').hidden = false; return; }
+  const bd = supabase.createClient(BD_URL, BD_KEY);
+  let filas = [], estadoVista = 'pendiente';
+
+  // ---------- Ingreso con link al correo ----------
+  $('btn-login').addEventListener('click', async () => {
+    const correo = $('correo').value.trim().toLowerCase();
+    if (correo !== ADMIN){ $('login-msg').textContent = 'Ese correo no tiene acceso al panel.'; return; }
+    $('btn-login').disabled = true;
+    const {error} = await bd.auth.signInWithOtp({email:correo, options:{emailRedirectTo:location.origin + location.pathname, shouldCreateUser:true}});
+    $('login-msg').textContent = error ? 'No se pudo enviar: ' + error.message : 'Listo: revisa el correo y toca el link para entrar.';
+    $('btn-login').disabled = false;
+  });
+  $('salir').addEventListener('click', async () => { await bd.auth.signOut(); location.reload(); });
+
+  async function iniciar(){
+    const {data:{session}} = await bd.auth.getSession();
+    const ok = session && session.user.email === ADMIN;
+    $('caja-login').hidden = ok; $('panel').hidden = !ok; $('salir').hidden = !ok;
+    if (ok) cargar();
+  }
+  bd.auth.onAuthStateChange(() => iniciar());
+  iniciar();
+
+  // ---------- Cargar y mostrar ----------
+  async function cargar(){
+    const {data, error} = await bd.from('publicaciones').select('*').order('creada', {ascending:false});
+    if (error){ $('lista').innerHTML = '<p class="vacio">No se pudo cargar: ' + esc(error.message) + '</p>'; return; }
+    filas = data;
+    ['pendiente','aprobada','rechazada','vendida'].forEach(e => $('n-' + e).textContent = '(' + filas.filter(f => f.estado === e).length + ')');
+    mostrar();
+  }
+  document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('activo', x === b));
+    estadoVista = b.dataset.estado; mostrar();
+  }));
+
+  function mostrar(){
+    const lista = filas.filter(f => f.estado === estadoVista);
+    if (!lista.length){ $('lista').innerHTML = '<p class="vacio">No hay publicaciones aquí.</p>'; return; }
+    $('lista').innerHTML = lista.map(tarjeta).join('');
+    lista.forEach(f => conectar(f));
+  }
+
+  function tarjeta(f){
+    const id = f.id, v = f.verificada || {}, est = v.estado || {};
+    const fecha = new Date(f.creada);
+    const tel = String(f.telefono || '').replace(/\D/g, '');
+    const probOtro = f.problema && !(f.problema in PROBLEMAS);
+    return '<div class="tarjeta ' + f.estado + '" id="t-' + id + '">' +
+      (f.fotos && f.fotos.length ? '<div class="fotos">' + f.fotos.map(u => '<a href="' + esc(u) + '" target="_blank"><img src="' + esc(u) + '" alt="" loading="lazy"></a>').join('') + '</div>' : '') +
+      '<div class="cuerpo">' +
+        '<div class="cab"><span class="codigo">' + esc(f.codigo) + '</span><span class="chip ' + f.estado + '">' + esc(f.estado) + '</span>' +
+        '<span class="ayuda">' + fecha.toLocaleDateString('es-CL') + ' ' + fecha.toLocaleTimeString('es-CL', {hour:'2-digit', minute:'2-digit'}) + '</span></div>' +
+        '<p style="margin:8px 0 0;font-size:18px"><b>' + esc(f.tipo) + ' · ' + esc(f.comuna) + '</b> · ' + pesos(f.precio) + '</p>' +
+        '<div class="privado">🔒 <b>Privado</b><br>' + esc(f.nombre) + ' · <a href="https://wa.me/' + tel + '?text=' + encodeURIComponent('Hola ' + f.nombre + ', te escribimos de Vende Fácil por tu publicación ' + f.codigo + '.') + '" target="_blank">' + esc(f.telefono) + '</a>' +
+          (f.direccion ? '<br>Dirección: ' + esc(f.direccion) : '') +
+          (f.rol ? '<br>Rol: ' + esc(f.rol) : '') + ' · <a href="https://www4.sii.cl/mapasui/internet/#/contenido/index.html" target="_blank">SII Mapas ↗</a>' +
+          (f.servicios && f.servicios.length ? '<br>Servicios: ' + esc(f.servicios.join(', ')) : '') +
+          (f.comentarios ? '<br>Comentarios: ' + esc(f.comentarios) : '') + '</div>' +
+        '<div class="grid">' +
+          '<div><label>Sector (lo ven los compradores)</label><input id="sector-' + id + '" value="' + esc(f.sector) + '" placeholder="Ej.: Cerca del metro"></div>' +
+          '<div><label>Precio</label><input id="precio-' + id + '" inputmode="numeric" value="' + esc(f.precio) + '"></div>' +
+          '<div><label>m² útiles</label><input id="utiles-' + id + '" inputmode="decimal" value="' + esc(f.utiles) + '"></div>' +
+          '<div><label>m² totales</label><input id="terreno-' + id + '" inputmode="decimal" value="' + esc(f.terreno) + '"></div>' +
+          '<div><label>Dormitorios</label><input id="dorm-' + id + '" inputmode="numeric" value="' + esc(f.dorm) + '"></div>' +
+          '<div><label>Baños</label><input id="banos-' + id + '" inputmode="numeric" value="' + esc(f.banos) + '"></div>' +
+        '</div>' +
+        '<label>Ubicación (pega el link de Google Maps o las coordenadas)</label>' +
+        '<input id="ubic-' + id + '" placeholder="https://maps.google.com/... o -33.61, -70.60">' +
+        '<span class="ayuda" id="ubic-info-' + id + '">' + (f.lat ? 'Guardada (aproximada): ' + f.lat.toFixed(4) + ', ' + f.lng.toFixed(4) : 'Sin ubicación: no aparecerá en el mapa.') + ' Se guarda corrida 150-300 m.</span>' +
+        '<label>¿Con qué se puede comprar?</label><div class="checks">' +
+          '<label><input type="checkbox" id="credito-' + id + '"' + (f.credito ? ' checked' : '') + '> Crédito hipotecario</label>' +
+          '<label><input type="checkbox" id="subsidio-' + id + '"' + (f.subsidio ? ' checked' : '') + '> Subsidio DS1</label>' +
+          '<label><input type="checkbox" id="nuevo-' + id + '"' + (f.nuevo ? ' checked' : '') + '> Proyecto nuevo (DS19)</label></div>' +
+        '<label>Problema (se marca en rojo)</label><select id="prob-' + id + '">' +
+          Object.entries(PROBLEMAS).map(([k, t]) => '<option value="' + k + '"' + ((probOtro ? 'otro' : (f.problema || '')) === k ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>' +
+        '<input id="prob-txt-' + id + '" placeholder="Describe el problema" value="' + esc(probOtro ? f.problema : '') + '"' + (probOtro ? '' : ' hidden') + ' style="margin-top:6px">' +
+        '<div class="verif"><label style="margin-top:0"><input type="checkbox" id="verif-' + id + '"' + (f.verificada ? ' checked' : '') + ' style="width:auto"> ✓ Propiedad verificada (revisé los papeles)</label>' +
+          '<div id="verif-items-' + id + '"' + (f.verificada ? '' : ' hidden') + '>' +
+          Object.entries(REVISION).map(([k, t]) => '<div class="fila"><span>' + t + '</span><select id="rv-' + k + '-' + id + '">' +
+            '<option value=""' + (!(k in est) ? ' selected' : '') + '>No revisado</option>' +
+            '<option value="1"' + (est[k] === 1 ? ' selected' : '') + '>✓ En orden</option>' +
+            '<option value="0"' + (est[k] === 0 ? ' selected' : '') + '>! Con observación</option></select></div>').join('') +
+          '</div></div>' +
+        '<div class="acciones">' +
+          (f.estado !== 'aprobada' ? '<button class="verde" data-accion="aprobada">Aprobar y publicar</button>' : '<button class="prim" data-accion="guardar">Guardar cambios</button>') +
+          (f.estado === 'pendiente' ? '<button class="sec" data-accion="guardar">Guardar sin publicar</button>' : '') +
+          (f.estado === 'aprobada' ? '<button class="sec" data-accion="vendida">Marcar vendida</button><button class="sec" data-accion="pendiente">Despublicar</button>' : '') +
+          (f.estado !== 'rechazada' ? '<button class="sec" data-accion="rechazada">Rechazar</button>' : '') +
+          '<button class="peligro" data-accion="borrar">Borrar</button>' +
+        '</div><p class="msg" id="msg-' + id + '"></p>' +
+      '</div></div>';
+  }
+
+  function conectar(f){
+    const id = f.id, t = $('t-' + id);
+    $('prob-' + id).addEventListener('change', e => $('prob-txt-' + id).hidden = e.target.value !== 'otro');
+    $('verif-' + id).addEventListener('change', e => $('verif-items-' + id).hidden = !e.target.checked);
+    $('ubic-' + id).addEventListener('input', e => {
+      const c = leerCoordenadas(e.target.value);
+      $('ubic-info-' + id).textContent = e.target.value ? (c ? '✓ Leída: ' + c[0].toFixed(5) + ', ' + c[1].toFixed(5) + ' (se guardará corrida 150-300 m)' : 'No reconozco esa ubicación. Pega el link de Google Maps o "-33.61, -70.60".') : '';
+    });
+    t.querySelectorAll('[data-accion]').forEach(b => b.addEventListener('click', () => accion(f, b.dataset.accion, b)));
+  }
+
+  function datosDe(f){
+    const id = f.id, num = x => { const n = parseFloat(String($(x + '-' + id).value).replace(/\./g, '').replace(',', '.')); return isNaN(n) ? null : n; };
+    const d = {
+      sector:$('sector-' + id).value.trim() || null,
+      precio:Number(String($('precio-' + id).value).replace(/\D/g, '')) || f.precio,
+      utiles:num('utiles'), terreno:num('terreno'), dorm:num('dorm') || 0, banos:num('banos') || 0,
+      credito:$('credito-' + id).checked, subsidio:$('subsidio-' + id).checked, nuevo:$('nuevo-' + id).checked
+    };
+    const p = $('prob-' + id).value;
+    d.problema = p === 'otro' ? ($('prob-txt-' + id).value.trim() || null) : (p || null);
+    const c = leerCoordenadas($('ubic-' + id).value);
+    if (c){ const a = aproximar(f.codigo, c[0], c[1]); d.lat = a[0]; d.lng = a[1]; }
+    if ($('verif-' + id).checked){
+      const estado = {};
+      Object.keys(REVISION).forEach(k => { const v = $('rv-' + k + '-' + id).value; if (v !== '') estado[k] = Number(v); });
+      const hoy = new Date();
+      d.verificada = {fecha:MESES[hoy.getMonth()] + ' ' + hoy.getFullYear(), estado};
+    } else d.verificada = null;
+    return d;
+  }
+
+  async function accion(f, que, boton){
+    const msg = $('msg-' + f.id);
+    if (que === 'borrar'){
+      if (!boton.dataset.seguro){ boton.dataset.seguro = '1'; boton.textContent = '¿Seguro? Toca otra vez para borrar para siempre'; return; }
+      const rutas = (f.fotos || []).map(u => u.split('/storage/v1/object/public/fotos/')[1]).filter(Boolean);
+      if (rutas.length) await bd.storage.from('fotos').remove(rutas);
+      const {error} = await bd.from('publicaciones').delete().eq('id', f.id);
+      msg.textContent = error ? 'Error: ' + error.message : 'Borrada.';
+      if (!error) cargar();
+      return;
+    }
+    const d = datosDe(f);
+    if (que !== 'guardar') d.estado = que;
+    if (que === 'aprobada' && (d.lat == null && f.lat == null)) msg.textContent = 'Ojo: sin ubicación no aparecerá en el mapa (sí en la lista).';
+    boton.disabled = true;
+    const {error} = await bd.from('publicaciones').update(d).eq('id', f.id);
+    boton.disabled = false;
+    if (error){ msg.textContent = 'Error: ' + error.message; return; }
+    msg.textContent = {guardar:'Cambios guardados.', aprobada:'¡Publicada!', rechazada:'Rechazada.', vendida:'Marcada como vendida.', pendiente:'Despublicada.'}[que];
+    setTimeout(cargar, 700);
+  }
+})();
+</script>
+</body>
+</html>
