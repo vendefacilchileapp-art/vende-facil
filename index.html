@@ -168,6 +168,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amarillo
 .vs-pos{align-self:flex-start;font-size:13px;font-weight:700;padding:3px 9px;border-radius:14px}
 .vs-dentro{background:#e3f4e6;color:#1b6e2d}.vs-bajo{background:#e3f4e6;color:#1b6e2d}.vs-sobre{background:#fff1dc;color:#9a5a00}
 .monto-pagar{font-size:18px;margin:4px 0 10px}.monto-pagar b{font-size:22px}
+.adjuntar{display:flex;gap:12px;align-items:center;border:2px dashed var(--borde);border-radius:14px;padding:14px;margin:4px 0 12px;cursor:pointer;background:#fff}
+.adjuntar input{position:absolute;opacity:0;width:1px;height:1px}
+.adjuntar .adj-icono{font-size:28px}
+.adjuntar b{display:block}.adjuntar small{color:#5b6478;word-break:break-all}
+.adjuntar.listo{border-style:solid;border-color:#2e7d32;background:#e3f4e6}
+.adjuntar:focus-within{outline:3px solid var(--amarillo)}
 .alerta{display:flex;gap:8px;align-items:flex-start;background:#d32f2f;color:#fff;font-weight:700;font-size:14px;padding:8px 12px;border-radius:12px}
 .contador{font-weight:900;font-size:18px;margin:22px 0 12px}
 .lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
@@ -809,6 +815,11 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
       <h3 id="pp-paso2">Paso 2: envía tu orden con el comprobante</h3>
       <p class="nota" id="pp-espera" hidden>Cuando termines de pagar, vuelve aquí: aparecerá el botón para enviarnos tu orden.</p>
     </div>
+    <label class="adjuntar" id="pp-adjuntar" hidden>
+      <input type="file" id="pp-comprobante" accept="image/*,application/pdf">
+      <span class="adj-icono" aria-hidden="true">📎</span>
+      <span><b id="pp-adj-titulo">Adjunta tu comprobante de pago</b><small id="pp-adj-nombre">Toca aquí para elegir la foto o el PDF</small></span>
+    </label>
     <a class="whatsapp" id="pp-whatsapp" href="#">Enviar orden por WhatsApp</a>
     <p class="nota" id="pp-nota-envio">Te respondemos con el valor y el plazo antes de empezar.</p>
 
@@ -1998,10 +2009,31 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
   function mostrarPaso2(visible){
     $('pp-paso2').hidden = !visible;
     $('pp-whatsapp').hidden = !visible;
+    $('pp-adjuntar').hidden = !(visible && !$('pp-pago').hidden);
     $('pp-nota-envio').hidden = !visible;
     $('pp-espera').hidden = visible;
   }
   $('pp-link-pago').addEventListener('click', () => setTimeout(() => mostrarPaso2(true), 800));
+
+  // Comprobante: se adjunta al compartir por WhatsApp (en celulares que lo permiten)
+  $('pp-comprobante').addEventListener('change', () => {
+    const f = $('pp-comprobante').files[0];
+    $('pp-adjuntar').classList.toggle('listo', !!f);
+    $('pp-adj-titulo').textContent = f ? '✓ Comprobante listo' : 'Adjunta tu comprobante de pago';
+    $('pp-adj-nombre').textContent = f ? f.name + ' · toca para cambiarlo' : 'Toca aquí para elegir la foto o el PDF';
+  });
+  $('pp-whatsapp').addEventListener('click', async e => {
+    const f = $('pp-comprobante').files[0];
+    if (!f || $('pp-adjuntar').hidden) return;          // sin archivo: abre WhatsApp normal
+    const texto = $('pp-texto').textContent + '\n\nEnviar a Vende Fácil: +' + NUMERO_WHATSAPP;
+    if (navigator.canShare && navigator.canShare({files:[f]})){
+      e.preventDefault();
+      try { await navigator.share({files:[f], text:texto}); } catch (err) {}
+    } else {
+      // Este navegador no puede compartir archivos: se abre WhatsApp y el cliente adjunta la foto ahí
+    }
+  });
+
 
   function actualizarServicios(){
     const completa = document.querySelector('[name=servicio-pp][value=completa]');
