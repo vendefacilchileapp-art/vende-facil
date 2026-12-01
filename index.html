@@ -934,6 +934,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
 
     <fieldset>
       <legend><span id="num-serv">3</span>. Servicios que hacemos por ti</legend>
+      <p class="ayuda" style="margin:0 0 8px">Elige <b>un servicio</b> por orden. Si necesitas otro, crea una orden nueva.</p>
       <div id="servicios-pp"></div>
       <div class="campo" id="caja-otros" hidden>
         <label for="pp-otros">Cuéntanos qué necesitas</label>
@@ -2405,7 +2406,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
   const precioTexto = id => PRECIOS[id] ? pesos(PRECIOS[id]) + (id === 'tasacion' ? ' · solo la tasación' : ' · todo incluido') : (id === 'otros' ? 'A cotizar' : 'Valor por confirmar');
 
   $('servicios-pp').innerHTML = servicios.map(sv =>
-    '<label class="doc servicio"><input type="checkbox" name="servicio-pp" value="' + sv.id + '">' +
+    '<label class="doc servicio"><input type="radio" name="servicio-pp" value="' + sv.id + '">' +
     '<span><b>' + esc(sv.n) + '</b><small>' + esc(sv.d) + '</small>' +
     (sv.incluye.length ? '<details class="incluye"><summary>Ver qué incluye (' + sv.incluye.length + ')</summary><ul>' + sv.incluye.map(i => '<li>' + esc(i) + '</li>').join('') + '</ul></details>' : '') +
     '<span class="precio-serv">' + esc(precioTexto(sv.id)) + '</span></span></label>'
@@ -2456,10 +2457,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
 
   function actualizarServicios(){
     const completa = document.querySelector('[name=servicio-pp][value=completa]');
-    const muni = document.querySelector('[name=servicio-pp][value=municipal]');
-    if (completa.checked) muni.checked = false;
-    muni.disabled = completa.checked;
-    muni.closest('label').classList.toggle('incluido', completa.checked);
+    // Un solo servicio por orden (son opciones tipo radio)
     const otros = document.querySelector('[name=servicio-pp][value=otros]');
     $('caja-otros').hidden = !(otros && otros.checked);
     // Si pide el Informe Vende Fácil, no necesita los enlaces del paso 2
@@ -2471,7 +2469,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     const faltaPrecio = elegidos.some(id => !PRECIOS[id]);
     $('pp-total').hidden = !elegidos.length;
     $('pp-total').textContent = total
-      ? 'Total: ' + pesos(total) + (faltaPrecio ? ' + servicios por cotizar' : '') + '. Incluye los derechos de todos los certificados.'
+      ? 'Total: ' + pesos(total) + (faltaPrecio ? ' + servicios por cotizar' : '') + (elegidos.includes('tasacion') ? '. Solo la tasación.' : '. Incluye los derechos de todos los certificados.')
       : 'Te enviaremos el valor por WhatsApp antes de empezar.';
   }
   $('servicios-pp').addEventListener('change', actualizarServicios);
@@ -2503,7 +2501,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
       ['pp-fojas','pp-numero','pp-anio'].forEach(id => $(id).classList.toggle('invalido', ins.includes(id)));
       if (ins.length) faltan.push('fojas, número y año');
     }
-    if (!elegidos.length) faltan.push('al menos un servicio');
+    if (!elegidos.length) faltan.push('un servicio');
     if (!v('pp-nombre')) faltan.push('nombre');
     if (!v('pp-telefono')) faltan.push('teléfono');
     if (faltan.length){
