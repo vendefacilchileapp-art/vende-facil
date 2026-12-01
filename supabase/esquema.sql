@@ -65,14 +65,17 @@ begin
     raise exception 'Faltan datos obligatorios';
   end if;
   insert into publicaciones (nombre, telefono, direccion, rol, comentarios, servicios,
-                             tipo, comuna, precio, terreno, utiles, dorm, banos, fotos)
+                             tipo, comuna, precio, terreno, utiles, dorm, banos, fotos, lat, lng)
   values (left(d->>'nombre', 80), left(d->>'telefono', 30), left(d->>'direccion', 150),
           left(d->>'rol', 20), left(d->>'comentarios', 1000),
           coalesce(array(select jsonb_array_elements_text(d->'servicios')), '{}'),
           d->>'tipo', d->>'comuna', (d->>'precio')::bigint,
           nullif(d->>'terreno','')::numeric, nullif(d->>'utiles','')::numeric,
           coalesce(nullif(d->>'dorm','')::int, 0), coalesce(nullif(d->>'banos','')::int, 0),
-          coalesce(array(select jsonb_array_elements_text(d->'fotos') limit 10), '{}'))
+          coalesce(array(select jsonb_array_elements_text(d->'fotos') limit 10), '{}'),
+          -- ubicación aproximada (solo si cae dentro de Santiago)
+          case when (d->>'lat')::float between -34.0 and -33.2 and (d->>'lng')::float between -71.0 and -70.4 then (d->>'lat')::float end,
+          case when (d->>'lat')::float between -34.0 and -33.2 and (d->>'lng')::float between -71.0 and -70.4 then (d->>'lng')::float end)
   returning codigo into nuevo_codigo;
   return nuevo_codigo;
 end $$;
