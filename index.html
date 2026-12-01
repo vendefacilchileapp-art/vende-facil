@@ -2615,7 +2615,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
   // Servicio de corretaje: precio fijo en UF ($2.000.000 al valor de la UF de hoy)
   const CORRETAJE_UF = 48.27;
   $('corretaje-uf').textContent = CORRETAJE_UF.toLocaleString('es-CL') + ' UF';
-  $('corretaje-nota').textContent = 'Corretaje: ' + CORRETAJE_UF.toLocaleString('es-CL') + ' UF (hoy ≈ ' + pesos(Math.round(CORRETAJE_UF * VALOR_UF / 1000) * 1000) + ').';
+  $('corretaje-nota').textContent = 'Corretaje: ' + CORRETAJE_UF.toLocaleString('es-CL') + ' UF (hoy ≈ ' + pesos(Math.round(CORRETAJE_UF * VALOR_UF / 1000) * 1000) + '). Se paga solo el día de la firma de la escritura, si la venta se concreta. No pagas nada antes.';
   const marcado = v => form.querySelector('[name=servicio][value="' + v + '"]').checked;
   function mostrarPorQue(){
     $('sub-papeles').hidden = !marcado('Papeles al día');
