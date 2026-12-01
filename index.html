@@ -319,6 +319,13 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amarillo
 .entidades{display:grid;gap:10px}
 .entidad{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border:2px solid var(--tarjeta);border-radius:14px}
 .entidad b{font-size:18px}
+.ent-cab{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;min-height:48px}
+a.ent-cab b{text-decoration:underline;text-decoration-color:var(--borde);text-underline-offset:4px}
+.ent-logo{flex:none;width:48px;height:48px;border-radius:12px;background:#fff;border:1px solid var(--borde);display:grid;place-items:center;overflow:hidden}
+.ent-logo img{width:32px;height:32px;object-fit:contain}
+.ent-ir{margin-left:auto;font-weight:900;color:var(--azul);font-size:18px}
+.entidad>a.ent-cab{flex:1}
+.ent-ini{font-weight:900;font-size:16px;color:var(--azul)}
 .entidad-botones{display:flex;gap:8px;flex-wrap:wrap}
 .entidad-botones a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;width:auto;font-size:15px;text-decoration:none}
 
@@ -1360,12 +1367,24 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     {n:'Kasazuya',                             web:'https://kasazuya.com/', wsp:''},
   ];
 
+  // Logo de cada entidad: el ícono oficial de su propia página web (se carga en el celular del cliente).
+  // Si no carga o no tiene web, se muestran sus iniciales. Al tocarlo, se abre su página.
+  const iniciales = n => n.replace(/\(.*?\)/g, '').split(/\s+/).filter(p => p.length > 2 || /^[A-Z]/.test(p)).slice(0, 2).map(p => p[0]).join('').toUpperCase();
+  function cabeceraEntidad(e){
+    const ini = '<span class="ent-ini">' + esc(iniciales(e.n)) + '</span>';
+    if (!e.web) return '<div class="ent-cab"><span class="ent-logo">' + ini + '</span><b>' + esc(e.n) + '</b></div>';
+    const dominio = new URL(e.web).hostname;
+    return '<a class="ent-cab" href="' + esc(e.web) + '" target="_blank" rel="noopener">' +
+      '<span class="ent-logo"><img src="https://www.google.com/s2/favicons?domain=' + esc(dominio) + '&sz=128" alt="" loading="lazy" ' +
+      'onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'ent-ini\',textContent:' + esc(JSON.stringify(iniciales(e.n))) + '}))"></span>' +
+      '<b>' + esc(e.n) + '</b><span class="ent-ir" aria-hidden="true">↗</span></a>';
+  }
+
   function tarjetasEntidades(lista){
     const t = textos[idioma];
     if (!lista.length) return '<p class="vacio">' + esc(t.fnPronto) + '</p>';
     return lista.map(e =>
-      '<div class="entidad"><b>' + esc(e.n) + '</b><div class="entidad-botones">' +
-      (e.web ? '<a class="secundario" href="' + esc(e.web) + '">' + esc(t.fnWeb) + ' ↗</a>' : '') +
+      '<div class="entidad">' + cabeceraEntidad(e) + '<div class="entidad-botones">' +
       (e.wsp ? '<a class="whatsapp" href="https://wa.me/' + esc(e.wsp) + '">WhatsApp</a>' : '') +
       '</div></div>').join('');
   }
