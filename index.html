@@ -1125,7 +1125,11 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
 
 <!-- Galería de fotos a pantalla completa -->
 <div class="galeria" id="galeria" hidden role="dialog" aria-modal="true" aria-label="Fotos de la propiedad">
-  <div class="gal-barra"><span id="gal-contador"></span><button type="button" id="gal-cerrar" aria-label="Cerrar">✕</button></div>
+  <div class="gal-barra">
+    <button type="button" id="gal-volver" aria-label="Volver"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span id="gal-contador"></span>
+    <button type="button" id="gal-cerrar" aria-label="Cerrar">✕</button>
+  </div>
   <div class="gal-fotos" id="gal-fotos"></div>
   <button type="button" class="gal-flecha izq" id="gal-ant" aria-label="Foto anterior">‹</button>
   <button type="button" class="gal-flecha der" id="gal-sig" aria-label="Foto siguiente">›</button>
@@ -2003,6 +2007,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     $('gal-fotos').innerHTML = fotos.map(f => '<div class="gal-foto"><img src="' + esc(f) + '" alt=""></div>').join('');
     $('galeria').hidden = false;
     document.body.style.overflow = 'hidden';
+    history.pushState({galeria:true}, '');   // así el botón "atrás" del celular cierra la galería
     const caja = $('gal-fotos');
     requestAnimationFrame(() => { caja.scrollLeft = desde * caja.clientWidth; contarFoto(); });
     $('gal-ant').hidden = $('gal-sig').hidden = fotos.length < 2;
@@ -2011,10 +2016,13 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     const caja = $('gal-fotos'), total = caja.children.length;
     $('gal-contador').textContent = (Math.round(caja.scrollLeft / caja.clientWidth) + 1) + ' / ' + total;
   }
-  function cerrarGaleria(){ $('galeria').hidden = true; document.body.style.overflow = ''; }
+  function ocultarGaleria(){ $('galeria').hidden = true; document.body.style.overflow = ''; }
+  function cerrarGaleria(){ if (history.state && history.state.galeria) history.back(); else ocultarGaleria(); }
+  window.addEventListener('popstate', () => { if (!$('galeria').hidden) ocultarGaleria(); });
   const moverFoto = d => $('gal-fotos').scrollBy({left:d * $('gal-fotos').clientWidth, behavior:'smooth'});
   $('gal-fotos').addEventListener('scroll', contarFoto);
   $('gal-cerrar').addEventListener('click', cerrarGaleria);
+  $('gal-volver').addEventListener('click', cerrarGaleria);
   $('gal-ant').addEventListener('click', () => moverFoto(-1));
   $('gal-sig').addEventListener('click', () => moverFoto(1));
   document.addEventListener('keydown', e => {
