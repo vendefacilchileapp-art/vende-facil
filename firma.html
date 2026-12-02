@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Firma de correo · Vende Fácil</title>
+<style>
+  body{font-family:Arial,Helvetica,sans-serif;background:#f3f5f9;margin:0;padding:24px;color:#222}
+  .caja{max-width:640px;margin:0 auto;background:#fff;border-radius:12px;padding:24px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  h1{font-size:20px;color:#16346b;margin:0 0 6px}
+  p.ayuda{font-size:14px;color:#555;margin:0 0 18px;line-height:1.5}
+  #firma{border:1px dashed #c9d2e3;border-radius:8px;padding:18px;margin-bottom:18px}
+  button{background:#16346b;color:#fff;border:0;border-radius:8px;padding:12px 18px;font-size:15px;font-weight:bold;cursor:pointer}
+  #ok{color:#1a7f37;font-weight:bold;margin-left:10px}
+  ol{font-size:14px;line-height:1.7;color:#333;padding-left:20px}
+</style>
+</head>
+<body>
+<div class="caja">
+  <h1>Firma de correo institucional</h1>
+  <p class="ayuda">Presiona “Copiar firma” y pégala en Gmail → Configuración → Ver toda la configuración → General → Firma.</p>
+
+  <div id="firma">
+<table cellpadding="0" cellspacing="0" border="0" style="font-family:Arial,Helvetica,sans-serif;color:#222222;border-collapse:collapse">
+  <tr>
+    <td colspan="2" style="font-size:14px;color:#333333;padding:0 0 14px 0;line-height:1.5">
+      Saludos cordiales,
+    </td>
+  </tr>
+  <tr>
+    <td valign="top" style="padding:0 16px 0 0;border-right:3px solid #ffc845">
+      <a href="https://vendefacilchile.cl" style="text-decoration:none"><img src="https://vendefacilchile.cl/iconos/icono-192.png" width="72" height="72" alt="Vende Fácil" style="display:block;border:0;border-radius:14px"></a>
+    </td>
+    <td valign="top" style="padding:0 0 0 16px;line-height:1.45">
+      <div style="font-size:17px;font-weight:bold;color:#16346b">Equipo Vende Fácil</div>
+      <div style="font-size:13px;color:#555555;padding-bottom:6px">Servicios inmobiliarios · Vivienda social Gran Santiago</div>
+      <div style="font-size:13px;color:#333333">📞 <a href="tel:+56959130828" style="color:#333333;text-decoration:none">+56 9 5913 0828</a></div>
+      <div style="font-size:13px;color:#333333">✉️ <a href="mailto:vendefacilchileapp@gmail.com" style="color:#333333;text-decoration:none">vendefacilchileapp@gmail.com</a></div>
+      <div style="font-size:13px;color:#333333">🌐 <a href="https://vendefacilchile.cl" style="color:#16346b;font-weight:bold;text-decoration:none">vendefacilchile.cl</a></div>
+      <div style="font-size:12px;color:#777777;padding-top:4px">Lunes a viernes, 9:00 a 18:00</div>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" style="padding:14px 0 0 0">
+      <div style="background:#16346b;color:#ffffff;font-size:12px;padding:8px 12px;border-radius:6px">
+        <b style="color:#ffc845">Vende Fácil</b> · Vende tu propiedad con papeles al día
+      </div>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" style="font-size:10px;color:#999999;padding:10px 0 0 0;line-height:1.4">
+      Este mensaje y sus adjuntos son confidenciales y están dirigidos solo a su destinatario. Si lo recibiste por error, avísanos y elimínalo.
+    </td>
+  </tr>
+</table>
+  </div>
+
+  <button id="copiar">Copiar firma</button><span id="ok" hidden>✓ Copiada</span>
+
+  <ol>
+    <li>Abre Gmail en el computador con la cuenta vendefacilchileapp.</li>
+    <li>Engranaje ⚙️ → “Ver toda la configuración” → pestaña “General”.</li>
+    <li>En “Firma” crea una nueva (ej. “Vende Fácil”) y pega con Ctrl+V.</li>
+    <li>Elígela en “Para correos nuevos” y en “Para responder/reenviar”.</li>
+    <li>Baja al final y presiona “Guardar cambios”.</li>
+  </ol>
+</div>
+<script>
+document.getElementById('copiar').addEventListener('click', async () => {
+  const el = document.getElementById('firma');
+  try {
+    const html = el.innerHTML;
+    await navigator.clipboard.write([new ClipboardItem({'text/html': new Blob([html], {type:'text/html'}), 'text/plain': new Blob([el.innerText], {type:'text/plain'})})]);
+  } catch (e) {
+    const r = document.createRange(); r.selectNodeContents(el);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); s.removeAllRanges();
+  }
+  document.getElementById('ok').hidden = false;
+});
+</script>
+</body>
+</html>
