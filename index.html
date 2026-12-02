@@ -2515,7 +2515,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
       const [bd, correo] = await Promise.allSettled([
         bdRpc('enviar_mensaje', {d:datos}),
         fetch('https://formsubmit.co/ajax/' + CORREO_AVISOS, {method:'POST', headers:{'Content-Type':'application/json', Accept:'application/json'},
-          body:JSON.stringify({_subject:'Nuevo mensaje en Vende Fácil (' + origen + ')', _template:'table', _captcha:'false', Nombre:datos.nombre, Contacto:datos.contacto, Mensaje:v(p + 'texto'), Desde:origen, Idioma:idioma === 'ht' ? 'Creole' : 'Español'})})
+          body:JSON.stringify({_subject:'Nuevo mensaje en Vende Fácil (' + origen + ')', _template:'table', _captcha:'false', ...(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test((datos.contacto||'').trim()) ? {_replyto:datos.contacto.trim()} : {}), Nombre:datos.nombre, Contacto:datos.contacto, Mensaje:v(p + 'texto'), Desde:origen, Idioma:idioma === 'ht' ? 'Creole' : 'Español'})})
           .then(r => { if (!r.ok) throw new Error('correo ' + r.status); })
       ]);
       $(p + 'enviar').disabled = false; $(p + 'enviar').textContent = t.msjEnviar;
