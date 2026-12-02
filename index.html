@@ -455,6 +455,21 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
   .llave{animation:balanceo 3s ease-in-out infinite;transform-origin:300px 178px}
   @keyframes balanceo{50%{transform:rotate(-8deg)}}
 }
+
+/* ---- Accesibilidad ---- */
+.a11y{position:fixed;right:14px;bottom:14px;z-index:9000}
+.a11y-btn{width:56px;height:56px;border-radius:50%;border:3px solid #fff;background:#16346b;color:#ffc845;box-shadow:0 6px 18px rgba(0,0,0,.3);display:grid;place-items:center;cursor:pointer;padding:0}
+.a11y-btn:focus-visible,.a11y-panel button:focus-visible,.escuchar:focus-visible{outline:4px solid #ffc845;outline-offset:2px}
+.a11y-panel{position:absolute;right:0;bottom:66px;width:240px;background:#fff;border:2px solid #16346b;border-radius:16px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:grid;gap:8px}
+.a11y-panel b{color:#16346b;font-size:17px}
+.a11y-panel button{min-height:48px;border-radius:12px;border:2px solid #d5deef;background:#f2f5fb;color:#16346b;font:inherit;font-weight:800;font-size:16px;text-align:left;padding:0 12px;cursor:pointer}
+.a11y-panel button[aria-pressed="true"],.a11y-panel button.leyendo{background:#16346b;color:#fff;border-color:#16346b}
+.a11y-aviso{margin:0;font-size:14px;color:#8e0000}
+.escuchar{float:right;min-height:40px;padding:0 12px;border-radius:20px;border:2px solid #16346b;background:#fff;color:#16346b;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.escuchar.leyendo{background:#16346b;color:#fff}
+html.texto-grande body{zoom:1.2}
+html.alto-contraste body{filter:contrast(1.4) saturate(1.2)}
+html.alto-contraste a{text-decoration:underline}
 </style>
 </head>
 
@@ -498,6 +513,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     <div class="idiomas">
       <button class="activo" data-idioma="es">Español</button>
       <button data-idioma="ht">Kreyòl</button>
+      <button data-idioma="en">English</button>
     </div>
   </div>
 
@@ -787,6 +803,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     <div class="idiomas">
       <button class="activo" data-idioma="es">Español</button>
       <button data-idioma="ht">Kreyòl</button>
+      <button data-idioma="en">English</button>
     </div>
   </div>
   <a class="volver" href="#" data-texto="volver">← Volver al inicio</a>
@@ -875,6 +892,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     <div class="idiomas">
       <button class="activo" data-idioma="es">Español</button>
       <button data-idioma="ht">Kreyòl</button>
+      <button data-idioma="en">English</button>
     </div>
   </div>
   <a class="volver" href="#" data-texto="volver">← Volver al inicio</a>
@@ -1047,6 +1065,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     <div class="idiomas">
       <button class="activo" data-idioma="es">Español</button>
       <button data-idioma="ht">Kreyòl</button>
+      <button data-idioma="en">English</button>
     </div>
   </div>
   <a class="volver" href="#" data-texto="volver">← Volver al inicio</a>
@@ -1112,6 +1131,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     <div class="idiomas">
       <button class="activo" data-idioma="es">Español</button>
       <button data-idioma="ht">Kreyòl</button>
+      <button data-idioma="en">English</button>
     </div>
   </div>
   <a class="volver" href="#" data-texto="volver">← Volver al inicio</a>
@@ -1356,7 +1376,56 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
       cFalta:'Falta completar: ', cOpcion:'una opción', cElige:'Elige la comuna', cRevisar:'Revisar y enviar', cCorregir:'Corregir datos',
       fnSub:'Bancos y entidades de leasing habitacional. Entra a su página o escríbeles directo.', fnBancos:'Bancos (crédito hipotecario)', fnLeasing:'Leasing habitacional',
       fnAyuda:'¿No sabes cuál te conviene? Te orientamos.', fnNota:'Vende Fácil no es parte de estas entidades. Cada una evalúa tu caso y define sus condiciones.',
-      fnWeb:'Página web', fnPronto:'Pronto sumaremos entidades de leasing.'
+      fnWeb:'Página web', fnPronto:'Pronto sumaremos entidades de leasing.',
+      a11y:'Accesibilidad', a11yLeer:'🔊 Leer en voz alta', a11yParar:'⏹ Detener lectura', a11yGrande:'A+ Letra más grande', a11yContraste:'◐ Alto contraste', a11yEscuchar:'🔊 Escuchar', a11yNoVoz:'Tu celular no permite leer en voz alta. Prueba con Chrome o Safari.'
+    },
+    en:{
+      titulo:'Sell or buy your home, hassle-free', sub:'Clear paperwork and help at every step.',
+      zona:'Greater Santiago only',
+      instalar:'Download the app',
+      instIos:'On iPhone: tap the Share button (the square with the arrow pointing up) and then "Add to Home Screen".',
+      instAndroid:'Tap the three dots ⋮ at the top right of Chrome and then "Install app" or "Add to Home screen".',
+      instListo:'Done! Look for the Vende Fácil icon on your phone.',
+      vender:'I want to sell', venderSub:'List for free and we connect you with buyers, through partnerships with lenders and the people who visit the site.',
+      comprar:'I want to buy', comprarSub:'Browse homes and book a visit',
+      consultas:'Questions? Ask us', pronto:'This screen is coming soon.',
+      comoTitulo:'Our services',
+      p1:'List your property', p1d:'Fill out a form with photos, location, price and features.',
+      p2:'Paperwork up to date', p2d:'Create a service order: municipal and Property Registry certificates, and certified appraisals for housing subsidies.',
+      p3:'We connect you with buyers', p3d:'Through partnerships with lenders and the people who visit the site.',
+      p4:'Professional advice', p4d:'We connect buyers and sellers with lawyers, brokers and appraisers.',
+      p5:'I have a problem with my property', p5d:'Occupied property, debts or disputes between heirs: we connect you with specialist lawyers.',
+      p6:'Financing', p6d:'We connect you with banks and lenders, mainly for rent-to-own (leasing) home loans.',
+      contactoTitulo:'Contact', escribenos:'Message us on WhatsApp', horario:'Monday to Friday, 9:00 to 18:00',
+      ejemplo:'Sample phone and email: replace them with yours.',
+      enlacesTitulo:'Useful links', e1:'Ownership certificates', e3:'Home-buying subsidies',
+      e4:'Required to apply for subsidies', e5:'Tax appraisal and property ID', e6:'Property tax debt and payment',
+      volver:'← Back to home', cTitulo:'Homes for sale', cSub:'Pick one and request a visit on WhatsApp.',
+      fComuna:'District', todas:'All districts',
+      fDorm:'Bedrooms', todos:'All',
+      fPago:'How will you pay?', noSe:'Not sure yet',
+      efectivo:'Cash', efectivo_ds1:'Cash + DS1 subsidy', credito:'Mortgage',
+      credito_efectivo:'Mortgage + Cash', credito_ds1:'Mortgage + DS1 subsidy', leasing:'Rent-to-own (leasing)', tLeasing:'Leasing',
+      ds19:'DS19 subsidy (new projects)', ds49:'I have a DS49 subsidy',
+      ds49Texto:'DS49 is reviewed case by case: the home goes through a technical office and a prior study, and the deed takes longer. Write to us and we will assess your case.', ds49Boton:'Assess my DS49 case',
+      tramoTitulo:'Your DS1 subsidy bracket', tramo:'Bracket', hasta:'up to',
+      eligeTramo:'Choose your bracket to see only the homes you can afford.', ds19Nota:'DS19 only applies to new projects.',
+      sirve:'Works with:', cerca:'What is nearby?', vLista:'List', vMapa:'Map', mCapas:'Show on the map', mCirculo:'The dotted circle shows what is about a 20-minute walk away (1.5 km).', mFuente:'Services: © OpenStreetMap contributors. Some places may be missing.', mAcercate:'Zoom in on the map to see services.', mCargando:'Loading services…', mError:'Services could not be loaded. Please try again later.', mNoDisponible:'The map works on the published site: vendefacilchileapp-art.github.io/vende-facil', mVer:'See in the list', mToca:'Tap a home to see what services are nearby.', mCercaDe:'Closest to', mNoHay:'None within 2 km', mMin:'min walking', mMicros:'Buses passing within 500 m', mSinMicros:'We found no registered bus routes nearby. Check red.cl.', cercaNota:'Google Maps opens with what is closest to the property.', tEfectivo:'Cash', tCredito:'Mortgage', nuevo:'New project', conProblemas:'With issues:', cercaCasa:'Near this home', mCasa:'The home', cercaLento:'The map is slow right now. You can see it directly on Google Maps:', cercaGoogle:'See on Google Maps from the home', mVerPub:'See listing', mTocaCasa:'Tap a home to see its price and open the listing.', cercaMas:'Closest:', cercaRuta:'See on Google Maps', cercaNada:'We did not find that service nearby (2 km).', cercaAprox:'Google Maps shows the home (approximate point) and the place, with the walking route.', cercaToca:'Tap a service to see the closest ones and the route on Google Maps.', cercaTodo:'See all', mTocaPin:'The home is the red pin. Tap each place to see how far it is.', sinVerificar:'Not verified', verificada:'Verified by Vende Fácil', vTodo:'Paperwork in order', vObs:n=>n+(n>1?' notes':' note'), vRevisado:'Checked on', sinProps:'The first properties will be listed soon.', pubVacio:'Want to sell? List for free', mAprox:'📍 The location is approximate (about 300 m): the point does not mark the exact home, to protect the owner.', infCardT:'Paperwork · Vende Fácil Report', infCard:'Municipal file $60,000 or full report with traffic-light summary $100,000, all included. Order and pay online.', infEjemplo:'See a sample report →', vSector:'Actual sales in the area', vComuna:'Actual sales in the district', vEntre:tipo=>(tipo==='Casa'?'Similar houses':'Similar apartments')+' sold between', vY:'and', vMill:'million', vDentro:'✓ Price within range', vBajo:'↓ Price below what sells', vSobre:'↑ Price above what sells', vNota:n=>'Based on '+n+' sales in the last 2 years.', vEjemplo:'(Sample data for now.)',
+      encontradas:n => n === 1 ? '1 home found' : n + ' homes found',
+      Casa:'House', Departamento:'Apartment', dorm:'bed.', banos:'bath.', utiles:'m² usable',
+      acepta:'Accepts subsidy', visitar:'I want to visit',
+      vacio:'No homes match these filters.', quitar:'Clear filters',
+      ejemploProp:'Sample properties to test the screen.',
+      qTitulo:'Questions', qSub:'Simple answers to the most common questions.', qBuscar:'Search your question',
+      qNada:'We could not find that question.', qOtra:'Did not find your answer?', qPreguntar:'Ask us on WhatsApp', msjSub:'Write your question and we will answer.', ctAbrir:'Send us a message', ctTexto:'Your message', msjNombre:'Your name', msjContacto:'Your phone or email', msjTexto:'Your question', msjEnviar:'Send message', msjEnviando:'Sending…', msjListoT:'✓ Message sent!', msjListo:'We will reply soon to the contact you left us.', msjFalta:'Please fill in your name, a phone or email, and your question.', msjFallo:'It could not be sent. Check your connection and try again.',
+      qNota:'General information. Requirements and amounts may change: write to us and we will review it with you.',
+      gVender:'Selling', gComprar:'Buying', gVF:'About Vende Fácil', gCBR:'The Property Registry (CBR)', gCBRnota:'A plain-language summary of the FAQs of the Santiago and San Bernardo Property Registries. Requirements may change: confirm them at your district registry.',
+      cRelato:'Tell us your case', cNombre:'Name or nickname', cTelefono:'Phone or WhatsApp', cEnviar:'Send on WhatsApp',
+      cFalta:'Missing: ', cOpcion:'an option', cElige:'Choose the district', cRevisar:'Review and send', cCorregir:'Edit details',
+      fnSub:'Banks and rent-to-own lenders. Visit their site or contact them directly.', fnBancos:'Banks (mortgages)', fnLeasing:'Rent-to-own (leasing)',
+      fnAyuda:'Not sure which one suits you? We will guide you.', fnNota:'Vende Fácil is not part of these institutions. Each one assesses your case and sets its own terms.',
+      fnWeb:'Website', fnPronto:'More leasing lenders coming soon.',
+      a11y:'Accessibility', a11yLeer:'🔊 Read aloud', a11yParar:'⏹ Stop reading', a11yGrande:'A+ Larger text', a11yContraste:'◐ High contrast', a11yEscuchar:'🔊 Listen', a11yNoVoz:'Your device cannot read aloud. Try Chrome or Safari.'
     },
     ht:{
       titulo:'Vann oswa achte kay ou san tèt chaje', sub:'Papye ki klè ak èd nan chak etap.',
@@ -1403,7 +1472,8 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
       cFalta:'Ou poko ranpli: ', cOpcion:'yon opsyon', cElige:'Chwazi komin nan', cRevisar:'Verifye epi voye', cCorregir:'Korije enfòmasyon yo',
       fnSub:'Bank ak enstitisyon leasing pou kay. Antre sou sit yo oswa ekri yo dirèkteman.', fnBancos:'Bank (kredi ipotekè)', fnLeasing:'Leasing pou kay',
       fnAyuda:'Ou pa konnen kilès ki bon pou ou? N ap gide w.', fnNota:'Vende Fácil pa fè pati enstitisyon sa yo. Chak enstitisyon egzamine ka ou epi fikse kondisyon pa li.',
-      fnWeb:'Sit entènèt', fnPronto:'Byento n ap ajoute enstitisyon leasing.'
+      fnWeb:'Sit entènèt', fnPronto:'Byento n ap ajoute enstitisyon leasing.',
+      a11y:'Aksesibilite', a11yLeer:'🔊 Li a vwa wo', a11yParar:'⏹ Kanpe lekti a', a11yGrande:'A+ Lèt pi gwo', a11yContraste:'◐ Gwo kontras', a11yEscuchar:'🔊 Koute', a11yNoVoz:'Telefòn ou pa ka li a vwa wo. Eseye ak Chrome oswa Safari.'
     }
   };
 
@@ -1437,6 +1507,11 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
   let idioma = 'es';
 
   // ---------- Cambiar idioma ----------
+  // Inglés: lo que no esté traducido se muestra en español
+  textos.en = Object.assign({}, textos.es, textos.en);
+  window.textos = textos;   // lo usa el panel de accesibilidad
+  // Datos con versiones {es, ht}: si no hay inglés, usa español
+  const L = o => o == null ? o : (o[idioma] !== undefined ? o[idioma] : o.es);
   function cambiarIdioma(nuevo){
     idioma = nuevo;
     document.documentElement.lang = nuevo;
@@ -1456,6 +1531,8 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     if (!$('caja-mapa').hidden) { dibujarBotonesCapas(); dibujarCasasEnMapa(false); dibujarServicios(); if (!casaElegida && mapa) $('mapa-estado').textContent = textos[idioma].mToca; }
   }
   document.querySelectorAll('[data-idioma]').forEach(b => b.addEventListener('click', () => cambiarIdioma(b.dataset.idioma)));
+  // Recordar el idioma elegido (español, creole o inglés) para la próxima visita
+  document.querySelectorAll('[data-idioma]').forEach(b => b.addEventListener('click', () => { try { localStorage.setItem('vf-idioma', b.dataset.idioma); } catch (e) {} }));
 
   // Botones que aún no tienen pantalla
   document.querySelectorAll('[data-pronto]').forEach(b => b.addEventListener('click', e => {
@@ -1526,10 +1603,10 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
     const marcadas = clave === casoActual ? [...document.querySelectorAll('[name=caso-op]:checked')].map(x => x.value) : [];
     const extraMarcada = clave === casoActual ? (document.querySelector('[name=caso-ex]:checked') || {}).value : '';
     casoActual = clave;
-    $('caso-titulo').textContent = c.titulo[idioma];
-    $('caso-sub').textContent = c.sub[idioma];
-    $('caso-pregunta').textContent = c.pregunta[idioma];
-    $('caso-extra-pregunta').textContent = c.extra[idioma];
+    $('caso-titulo').textContent = L(c.titulo);
+    $('caso-sub').textContent = L(c.sub);
+    $('caso-pregunta').textContent = L(c.pregunta);
+    $('caso-extra-pregunta').textContent = L(c.extra);
     $('caso-opciones').innerHTML = c.opciones.map((o, i) =>
       '<label class="chip"><input type="checkbox" name="caso-op" value="' + i + '"' + (marcadas.includes(String(i)) ? ' checked' : '') + '><span>' + esc(o[iIdioma()]) + '</span></label>').join('');
     $('caso-extra').innerHTML = c.extraOpc.map((o, i) =>
@@ -1730,7 +1807,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
     const faltan = items.filter(k => !est[k]).length;
     return '<details class="verificada"><summary><span class="sello">✓ ' + esc(t.verificada) + '</span>' +
       '<span class="v-res ' + (faltan ? 'obs' : 'ok') + '">' + esc(faltan ? t.vObs(faltan) : t.vTodo) + '</span></summary>' +
-      '<ul>' + items.map(k => '<li class="' + (est[k] ? 'ok' : 'obs') + '">' + (est[k] ? '✓ ' : '! ') + esc(REVISION[k][idioma][est[k] ? 0 : 1]) + '</li>').join('') + '</ul>' +
+      '<ul>' + items.map(k => '<li class="' + (est[k] ? 'ok' : 'obs') + '">' + (est[k] ? '✓ ' : '! ') + esc(L(REVISION[k])[est[k] ? 0 : 1]) + '</li>').join('') + '</ul>' +
       '<span class="ayuda">' + esc(t.vRevisado) + ' ' + esc(p.verificada.fecha || '') + '</span></details>';
   }
   // Fotos reales (si hay) o el dibujo
@@ -1863,7 +1940,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
   // Botones de capas (también sirven de leyenda)
   function dibujarBotonesCapas(){
     $('capas').innerHTML = CAPAS.map(k =>
-      '<button type="button" class="capa' + (k.on ? ' on' : '') + '" data-capa="' + k.id + '" style="color:' + k.c + '"><i style="background:' + k.c + '"><b>' + k.letra + '</b></i><span style="color:var(--texto)">' + esc(k[idioma]) + '</span></button>'
+      '<button type="button" class="capa' + (k.on ? ' on' : '') + '" data-capa="' + k.id + '" style="color:' + k.c + '"><i style="background:' + k.c + '"><b>' + k.letra + '</b></i><span style="color:var(--texto)">' + esc(L(k)) + '</span></button>'
     ).join('');
   }
   $('capas').addEventListener('click', e => {
@@ -2028,7 +2105,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
       if (k.on){
         lugares.slice(0, k.max).forEach(s =>
           L.marker([s.lat, s.lon], {icon:globoServicio(k, s)}).addTo(capaServicios)
-            .bindPopup('<b>' + esc(s.nombre || k[idioma]) + '</b><br>' + esc(k[idioma]) + '<br><span class="pop-dist">' + metrosTexto(s.m) + ' · ' + minutos(s.m) + ' ' + esc(t.mMin) + '</span>')
+            .bindPopup('<b>' + esc(s.nombre || L(k)) + '</b><br>' + esc(L(k)) + '<br><span class="pop-dist">' + metrosTexto(s.m) + ' · ' + minutos(s.m) + ' ' + esc(t.mMin) + '</span>')
             .on('click', () => {   // línea roja desde la casa hasta el lugar tocado
               if (lineaTocada) lineaTocada.remove();
               lineaTocada = L.polyline([[p.lat, p.lng], [s.lat, s.lon]], {color:'#d32f2f', weight:4}).addTo(capaServicios);
@@ -2040,7 +2117,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
           mapa.fitBounds([[p.lat, p.lng]].concat(lugares.slice(0, k.max).map(l => [l.lat, l.lon])), {padding:[50, 50], maxZoom:16});
       }
       const s = lugares[0];
-      filas.push('<li class="' + (k.on ? '' : 'apagada') + '"><i style="background:' + k.c + '"><b>' + k.letra + '</b></i><span><b>' + esc(k[idioma]) + '</b>' +
+      filas.push('<li class="' + (k.on ? '' : 'apagada') + '"><i style="background:' + k.c + '"><b>' + k.letra + '</b></i><span><b>' + esc(L(k)) + '</b>' +
         (s ? '<small>' + esc(s.nombre || '') + '</small></span><span class="dist">' + metrosTexto(s.m) + '<small>' + minutos(s.m) + ' ' + esc(t.mMin) + '</small></span>'
            : '<small>' + esc(t.mNoHay) + '</small></span><span class="dist">—</span>') + '</li>');
     });
@@ -2134,12 +2211,13 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
         (combo ? ' Pagaría con: ' + textos.es[combo] + (conDS1 && tramo ? ' (tramo ' + tramo + ')' : '') + '.' : '');
       return '<article id="prop-' + esc(p.codigo) + '" class="prop' + (p.problema ? ' problema' : '') + (p.verificada ? ' verif' : '') + '"><div class="prop-img">' + imagenProp(p, i) + '</div>' +
         '<div class="prop-cuerpo">' +
+          '<button type="button" class="escuchar" data-escuchar aria-label="' + esc(t.a11yEscuchar) + '">' + esc(t.a11yEscuchar) + '</button>' +
           '<div class="prop-precio">' + pesos(p.precio) + '</div>' +
           '<div class="codigo">≈ ' + Math.round(enUF(p)).toLocaleString('es-CL') + ' UF</div>' +
           '<div class="prop-lugar">' + esc(t[p.tipo]) + ' · ' + esc(p.comuna) + (p.nuevo ? ' · ' + esc(t.nuevo) : '') + '</div>' +
           '<div class="prop-datos"><span>' + p.dorm + ' ' + esc(t.dorm) + '</span><span>' + p.banos + ' ' + esc(t.banos) + '</span><span>' + p.utiles + ' ' + esc(t.utiles) + '</span></div>' +
           cajaVerificada(p, t) +
-          (p.problema ? '<div class="alerta"><span aria-hidden="true">⚠</span><span>' + esc(t.conProblemas) + ' ' + esc(p.problema[idioma]) + '</span></div>' : '') +
+          (p.problema ? '<div class="alerta"><span aria-hidden="true">⚠</span><span>' + esc(t.conProblemas) + ' ' + esc(L(p.problema)) + '</span></div>' : '') +
           cajaVentas(p, t) +
           '<div class="etq-pagos"><b style="font-size:13px">' + esc(t.sirve) + '</b>' + etiquetas(p, t).map(e => '<span>' + esc(e) + '</span>').join('') + '</div>' +
           (p.sector ? '<span class="codigo">' + esc(p.sector) + '</span>' : '') +
@@ -2233,7 +2311,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
       lugares.forEach(l => {
         L.polyline([[p.lat, p.lng], [l.lat, l.lon]], {color:k.c, weight:3, dashArray:'5 7'}).addTo(m);
         L.marker([l.lat, l.lon], {icon:pinServicio(k)}).addTo(m)
-          .bindTooltip(esc(l.nombre || k[idioma]) + ' · ' + metrosTexto(l.m), {permanent:true, direction:'top', offset:[0, -36]});
+          .bindTooltip(esc(l.nombre || L(k)) + ' · ' + metrosTexto(l.m), {permanent:true, direction:'top', offset:[0, -36]});
       });
       m.fitBounds([[p.lat, p.lng]].concat(lugares.map(l => [l.lat, l.lon])), {padding:[40, 40], maxZoom:16});
       miniMapas[id] = m;
@@ -2254,9 +2332,9 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
         caja.innerHTML = '<p class="ayuda">' + esc(t.cercaNada) + '</p><a class="btn-google" href="' + rutaGoogleTexto(p, k) + '" target="_blank" rel="noopener">' + esc(t.cercaGoogle) + ' ↗</a>';
         return;
       }
-      caja.innerHTML = '<b>' + esc(t.cercaMas) + ' ' + esc(k[idioma].toLowerCase()) + '</b>' +
+      caja.innerHTML = '<b>' + esc(t.cercaMas) + ' ' + esc(L(k).toLowerCase()) + '</b>' +
         '<div class="mini-mapa" id="mm-' + esc(p.codigo) + '"></div><ul>' + lugares.map(l =>
-        '<li><span><i style="background:' + k.c + '">' + k.letra + '</i><b>' + esc(l.nombre || k[idioma]) + '</b><br>' + metrosTexto(l.m) + ' · ' + minutos(l.m) + ' ' + esc(t.mMin) + '</span>' +
+        '<li><span><i style="background:' + k.c + '">' + k.letra + '</i><b>' + esc(l.nombre || L(k)) + '</b><br>' + metrosTexto(l.m) + ' · ' + minutos(l.m) + ' ' + esc(t.mMin) + '</span>' +
         '<a href="' + rutaGoogle(p, l) + '" target="_blank" rel="noopener">' + esc(t.cercaRuta) + ' ↗</a></li>').join('') + '</ul>' +
         '<p class="ayuda">' + esc(t.cercaAprox) + '</p>';
       dibujarMiniMapa(p, k, lugares);
@@ -2405,13 +2483,13 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
   function mostrarPreguntas(){
     const t = textos[idioma];
     const busca = normal($('buscar').value.trim());
-    const encontradas = preguntas.filter(p => !busca || normal(p.q[idioma] + ' ' + p.a[idioma]).includes(busca));
+    const encontradas = preguntas.filter(p => !busca || normal(L(p.q) + ' ' + L(p.a)).includes(busca));
     const grupos = ['gVender','gComprar','gCBR','gVF'];
     $('preguntas').innerHTML = grupos.map(g => {
       const del = encontradas.filter(p => p.g === g);
       if (!del.length) return '';
       return '<section class="grupo-faq"><h2>' + esc(t[g]) + '</h2>' + (g === 'gCBR' ? '<p class="nota" style="margin:-4px 0 10px">' + esc(t.gCBRnota) + '</p>' : '') +
-        del.map(p => '<details class="faq"' + (busca ? ' open' : '') + '><summary>' + esc(p.q[idioma]) + '</summary><p>' + esc(p.a[idioma]) + '</p></details>').join('') +
+        del.map(p => '<details class="faq"' + (busca ? ' open' : '') + '><summary>' + esc(L(p.q)) + '</summary><p>' + esc(L(p.a)) + '</p></details>').join('') +
         '</section>';
     }).join('');
     $('sin-resultados').hidden = encontradas.length > 0;
@@ -3006,6 +3084,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
       }
     } catch (e) {}
   }
+  try { const guardado = localStorage.getItem('vf-idioma'); if (guardado && guardado !== 'es' && textos[guardado]) cambiarIdioma(guardado); } catch (e) {}
   cargarPortada();
 
   async function cargarPropiedades(){
@@ -3041,6 +3120,99 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
 
   cargarPropiedades();
 }
+</script>
+<!-- Accesibilidad: leer en voz alta, letra grande y alto contraste -->
+<div class="a11y" id="a11y">
+  <button type="button" class="a11y-btn" id="a11y-abrir" aria-expanded="false" aria-controls="a11y-panel" aria-label="Accesibilidad"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5M12 10v5M9 21l3-6 3 6"/></svg></button>
+  <div class="a11y-panel" id="a11y-panel" role="dialog" aria-label="Accesibilidad" hidden>
+    <b data-texto="a11y">Accesibilidad</b>
+    <button type="button" id="a11y-leer" data-texto="a11yLeer">🔊 Leer en voz alta</button>
+    <button type="button" id="a11y-grande" aria-pressed="false" data-texto="a11yGrande">A+ Letra más grande</button>
+    <button type="button" id="a11y-contraste" aria-pressed="false" data-texto="a11yContraste">◐ Alto contraste</button>
+    <p class="a11y-aviso" id="a11y-aviso" role="status" hidden></p>
+  </div>
+</div>
+
+<script>
+// ---------- Accesibilidad: lectura en voz alta (para personas ciegas o con baja visión), letra grande y alto contraste ----------
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var raiz = document.documentElement, voz = window.speechSynthesis, botonActivo = null;
+  var t = function(k){ var i = document.documentElement.lang || 'es'; return (textos[i] || textos.es)[k] || textos.es[k]; };
+  try {
+    if (localStorage.getItem('vf-grande') === '1') raiz.classList.add('texto-grande');
+    if (localStorage.getItem('vf-contraste') === '1') raiz.classList.add('alto-contraste');
+  } catch (e) {}
+  var marcar = function(){
+    $('a11y-grande').setAttribute('aria-pressed', raiz.classList.contains('texto-grande'));
+    $('a11y-contraste').setAttribute('aria-pressed', raiz.classList.contains('alto-contraste'));
+  };
+  marcar();
+  $('a11y-abrir').addEventListener('click', function(){
+    var abrir = $('a11y-panel').hidden;
+    $('a11y-panel').hidden = !abrir; $('a11y-abrir').setAttribute('aria-expanded', abrir);
+    if (abrir) $('a11y-leer').focus();
+  });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ $('a11y-panel').hidden = true; $('a11y-abrir').setAttribute('aria-expanded', false); parar(); } });
+  $('a11y-grande').addEventListener('click', function(){
+    raiz.classList.toggle('texto-grande'); marcar();
+    try { localStorage.setItem('vf-grande', raiz.classList.contains('texto-grande') ? '1' : '0'); } catch (e) {}
+  });
+  $('a11y-contraste').addEventListener('click', function(){
+    raiz.classList.toggle('alto-contraste'); marcar();
+    try { localStorage.setItem('vf-contraste', raiz.classList.contains('alto-contraste') ? '1' : '0'); } catch (e) {}
+  });
+
+  // Voz según el idioma elegido en la app
+  function vozPara(lang){
+    var voces = voz ? voz.getVoices() : [];
+    var pref = lang === 'en' ? ['en-US','en-GB','en'] : lang === 'ht' ? ['ht','fr-HT','fr-FR','fr'] : ['es-CL','es-US','es-MX','es-ES','es'];
+    for (var i = 0; i < pref.length; i++){
+      var v = voces.find(function(x){ return x.lang && x.lang.toLowerCase().indexOf(pref[i].toLowerCase()) === 0; });
+      if (v) return v;
+    }
+    return null;
+  }
+  function parar(){
+    if (voz) voz.cancel();
+    if (botonActivo){ botonActivo.classList.remove('leyendo'); botonActivo.textContent = botonActivo.dataset.textoOriginal || botonActivo.textContent; }
+    botonActivo = null;
+  }
+  function leer(texto, boton){
+    if (!voz || !window.SpeechSynthesisUtterance){ $('a11y-aviso').textContent = t('a11yNoVoz'); $('a11y-aviso').hidden = false; return; }
+    if (botonActivo === boton){ parar(); return; }
+    parar();
+    var lang = document.documentElement.lang || 'es';
+    var v = vozPara(lang);
+    // Se lee por frases cortas: algunos celulares cortan los textos largos
+    var partes = texto.replace(/[ \t]+/g, ' ').split(/(?<=[.!?:])\s+|\n+/).map(function(x){ return x.trim(); }).filter(Boolean);
+    botonActivo = boton;
+    if (boton){ boton.dataset.textoOriginal = boton.textContent; boton.classList.add('leyendo'); if (boton.id === 'a11y-leer') boton.textContent = t('a11yParar'); }
+    partes.forEach(function(frase, i){
+      var u = new SpeechSynthesisUtterance(frase);
+      u.lang = v ? v.lang : (lang === 'en' ? 'en-US' : lang === 'ht' ? 'fr-FR' : 'es-CL');
+      if (v) u.voice = v;
+      u.rate = 0.95;
+      if (i === partes.length - 1) u.onend = function(){ if (botonActivo === boton) parar(); };
+      voz.speak(u);
+    });
+  }
+  // Lee la pantalla que se está viendo (sin los menús ni el panel de accesibilidad)
+  $('a11y-leer').addEventListener('click', function(){
+    var pantalla = [].slice.call(document.querySelectorAll('body > div[id^="pantalla-"]')).find(function(d){ return !d.hidden; }) || document.body;
+    // innerText de lo visible (respeta saltos de línea); se quitan los botones de idioma
+    var texto = (pantalla.innerText || '').split('\n').filter(function(l){ return !/^(Español|Kreyòl|English)$/.test(l.trim()); }).join('\n');
+    leer(texto, $('a11y-leer'));
+  });
+  // Botón "Escuchar" de cada propiedad
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('[data-escuchar]'); if (!b) return;
+    var tarjeta = b.closest('article'); if (!tarjeta) return;
+    var texto = (tarjeta.querySelector('.prop-cuerpo').innerText || '').split('\n').filter(function(l){ l = l.trim(); return l && l !== b.textContent.trim() && !/^VF-\d+$/.test(l); }).join('\n');
+    leer(texto, b);
+  });
+  if (voz && voz.onvoiceschanged !== undefined) voz.onvoiceschanged = function(){};
+})();
 </script>
 </body>
 </html>
