@@ -156,3 +156,12 @@ drop policy if exists portada_publica on public.portada;
 create policy portada_publica on public.portada for select to anon using (activa);
 drop policy if exists portada_admin on public.portada;
 create policy portada_admin on public.portada for all to authenticated using (public.es_admin()) with check (public.es_admin());
+
+-- ============ LEASING HABITACIONAL (lo marca el administrador) ============
+alter table public.publicaciones add column if not exists leasing boolean not null default false;
+create or replace view public.propiedades_publicas as
+  select codigo, tipo, comuna, sector, precio, utiles, terreno, dorm, banos, fotos,
+         lat, lng, credito, subsidio, nuevo, problema, verificada, creada, cerca, leasing
+  from public.publicaciones
+  where estado = 'aprobada';
+grant select on public.propiedades_publicas to anon, authenticated;

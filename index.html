@@ -561,7 +561,6 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
   <section class="seccion">
     <h2 data-texto="comoTitulo">Nuestros servicios</h2>
     <ol class="pasos">
-      <li><div><strong><a href="#publicar" data-texto="p1">Publica tu propiedad</a></strong><span data-texto="p1d">Llena un formulario con fotos, ubicación, precio y características.</span></div></li>
       <li><div><strong><a href="#papeles" data-texto="p2">Papeles al día</a></strong><span data-texto="p2d">Crea una orden de servicio: certificados municipales y del Conservador, y tasaciones certificadas para subsidio.</span></div></li>
       <li><div><strong><a href="#publicar" data-texto="p3">Te conectamos con compradores</a></strong><span data-texto="p3d">Gracias a alianzas con entidades de crédito y a las personas que llegan al portal.</span></div></li>
       <li><div><strong><a href="#asesoria" data-texto="p4">Asesoría profesional</a></strong><span data-texto="p4d">Conectamos a compradores y vendedores con abogados, corredores y tasadores.</span></div></li>
@@ -1338,7 +1337,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
       fDorm:'Dormitorios', todos:'Todos',
       fPago:'¿Cómo vas a pagar?', noSe:'Todavía no sé',
       efectivo:'Efectivo', efectivo_ds1:'Efectivo + Subsidio DS1', credito:'Crédito hipotecario',
-      credito_efectivo:'Crédito hipotecario + Efectivo', credito_ds1:'Crédito hipotecario + Subsidio DS1',
+      credito_efectivo:'Crédito hipotecario + Efectivo', credito_ds1:'Crédito hipotecario + Subsidio DS1', leasing:'Leasing habitacional', tLeasing:'Leasing',
       ds19:'Subsidio DS19 (proyectos nuevos)', ds49:'Tengo Subsidio DS49',
       ds49Texto:'El DS49 se revisa caso a caso: la vivienda pasa por una oficina técnica y un estudio previo, y la escritura demora más. Escríbenos y evaluamos tu caso.', ds49Boton:'Evaluar mi caso DS49',
       tramoTitulo:'Tu tramo del Subsidio DS1', tramo:'Tramo', hasta:'hasta',
@@ -1385,7 +1384,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
       fDorm:'Chanm', todos:'Tout',
       fPago:'Kijan ou pral peye?', noSe:'Mwen poko konnen',
       efectivo:'Kach', efectivo_ds1:'Kach + Sibvansyon DS1', credito:'Kredi ipotekè',
-      credito_efectivo:'Kredi ipotekè + Kach', credito_ds1:'Kredi ipotekè + Sibvansyon DS1',
+      credito_efectivo:'Kredi ipotekè + Kach', credito_ds1:'Kredi ipotekè + Sibvansyon DS1', leasing:'Leasing pou lojman', tLeasing:'Leasing',
       ds19:'Sibvansyon DS19 (nouvo pwojè)', ds49:'Mwen gen Sibvansyon DS49',
       ds49Texto:'Nou egzamine DS49 ka pa ka: kay la dwe pase nan yon biwo teknik ak yon etid anvan, epi siyati a pran plis tan. Ekri nou pou nou egzamine ka ou.', ds49Boton:'Egzamine ka DS49 mwen',
       tramoTitulo:'Tranch ou nan Sibvansyon DS1', tramo:'Tranch', hasta:'jiska',
@@ -1634,7 +1633,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
 
   // Las 8 combinaciones posibles, en el orden en que aparecen en el filtro
   // El DS49 va aparte: no filtra casas, muestra un aviso para evaluar el caso
-const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','credito_ds1','ds19','ds49'];
+const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','credito_ds1','leasing','ds19','ds49'];
 
   // Datos de cada propiedad (los defines tú al revisar los papeles):
   //   credito: true si un banco le puede prestar (papeles en orden)
@@ -1756,6 +1755,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
       case 'credito':          return p.credito;
       case 'credito_efectivo': return p.credito;
       case 'credito_ds1':      return p.credito && ds1;
+      case 'leasing':          return !!p.leasing;
       case 'ds19':             return !!p.nuevo;
       default:                 return true; // "todavía no sé"
     }
@@ -1765,6 +1765,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
   function etiquetas(p, t){
     const e = [t.tEfectivo];
     if (p.credito) e.push(t.tCredito);
+    if (p.leasing) e.push(t.tLeasing);
     if (p.nuevo) e.push('DS19');
     else if (p.subsidio){
       const uf = enUF(p);
@@ -3017,7 +3018,7 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
         codigo:f.codigo, tipo:f.tipo, comuna:f.comuna, sector:f.sector || '', precio:Number(f.precio),
         utiles:f.utiles || '–', dorm:f.dorm || 0, banos:f.banos || 0, fotos:f.fotos || [],
         lat:f.lat, lng:f.lng, aprox:true,              // la ubicación ya viene aproximada
-        credito:!!f.credito, subsidio:!!f.subsidio, nuevo:!!f.nuevo,
+        credito:!!f.credito, subsidio:!!f.subsidio, nuevo:!!f.nuevo, leasing:!!f.leasing,
         problema:f.problema ? (PROBLEMAS[f.problema] || {es:f.problema, ht:f.problema}) : null,
         verificada:f.verificada || null, cerca:Array.isArray(f.cerca) ? f.cerca : []
       }));

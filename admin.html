@@ -489,6 +489,7 @@ button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 16p
         '<span class="ayuda" id="ubic-info-' + id + '">' + (f.lat ? 'Guardada (aproximada): ' + f.lat.toFixed(4) + ', ' + f.lng.toFixed(4) : 'Sin ubicación: no aparecerá en el mapa.') + ' Se guarda corrida 150-300 m.</span>' +
         '<label>¿Con qué se puede comprar?</label><div class="checks">' +
           '<label><input type="checkbox" id="credito-' + id + '"' + (f.credito ? ' checked' : '') + '> Crédito hipotecario</label>' +
+          '<label><input type="checkbox" id="leasing-' + id + '"' + (f.leasing ? ' checked' : '') + '> Leasing habitacional</label>' +
           '<label><input type="checkbox" id="subsidio-' + id + '"' + (f.subsidio ? ' checked' : '') + '> Subsidio DS1</label>' +
           '<label><input type="checkbox" id="nuevo-' + id + '"' + (f.nuevo ? ' checked' : '') + '> Proyecto nuevo (DS19)</label></div>' +
         '<div class="cerca-adm"><label style="margin-top:0">📍 Cerca de esta casa <span class="ayuda">(marca solo lo que de verdad queda cerca; lo ven los compradores)</span></label>' +
@@ -534,7 +535,7 @@ button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 16p
       sector:$('sector-' + id).value.trim() || null,
       precio:Number(String($('precio-' + id).value).replace(/\D/g, '')) || f.precio,
       utiles:num('utiles'), terreno:num('terreno'), dorm:num('dorm') || 0, banos:num('banos') || 0,
-      credito:$('credito-' + id).checked, subsidio:$('subsidio-' + id).checked, nuevo:$('nuevo-' + id).checked
+      credito:$('credito-' + id).checked, leasing:$('leasing-' + id).checked, subsidio:$('subsidio-' + id).checked, nuevo:$('nuevo-' + id).checked
     };
     const p = $('prob-' + id).value;
     d.problema = p === 'otro' ? ($('prob-txt-' + id).value.trim() || null) : (p || null);
