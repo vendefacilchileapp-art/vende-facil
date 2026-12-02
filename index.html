@@ -755,6 +755,13 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:22px;font-siz
       <p class="ayuda">La revisamos y te avisamos por WhatsApp cuando esté publicada.</p>
       <button class="secundario" id="copiar-pub" type="button">📋 Copiar mi número y los datos</button></div>
     </div>
+    <!-- Si pidió "Papeles al día", aquí paga el servicio elegido -->
+    <div class="pasos-pago" id="pub-pago" hidden>
+      <h3>Paga tu servicio: <span id="pub-pago-nombre"></span></h3>
+      <p class="monto-pagar">Monto a pagar: <b id="pub-pago-monto"></b></p>
+      <a class="enviar" id="pub-pago-link" href="#" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Pagar en línea</a>
+      <p class="nota">No necesitas cuenta en Flow: escribe tu correo y elige cómo pagar (transferencia o tarjeta). El monto ya viene cargado. Guarda el comprobante y envíalo por WhatsApp junto con tu respaldo.</p>
+    </div>
     <a class="whatsapp" id="enviar-whatsapp" href="#">Enviar por WhatsApp</a>
     <p class="nota" id="nota-fotos-wsp">Al abrir WhatsApp, adjunta también las fotos en el mismo chat.</p>
     <button class="secundario" id="copiar" type="button">Copiar resumen</button>
@@ -2915,9 +2922,20 @@ const COMBINACIONES = ['efectivo','efectivo_ds1','credito','credito_efectivo','c
       // Listo: mostrar el número y el WhatsApp de respaldo con ese número
       $('pub-codigo').textContent = codigo;
       $('publicada').hidden = false;
+      // Pago del servicio "Papeles al día" elegido al publicar
+      const papeles = document.querySelector('[name=servicio][value="Papeles al día"]');
+      const sub = document.querySelector('[name=sub-papeles]:checked');
+      const idPago = papeles && papeles.checked && sub ? ({'Carpeta municipal':'municipal', 'Informe Vende Fácil completo':'completa'})[sub.value] : null;
+      $('pub-pago').hidden = !(idPago && LINKS_PAGO[idPago]);
+      if (idPago && LINKS_PAGO[idPago]){
+        $('pub-pago-nombre').textContent = sub.value;
+        $('pub-pago-monto').textContent = pesos(PRECIOS[idPago]);
+        $('pub-pago-link').href = LINKS_PAGO[idPago];
+      }
       boton.hidden = true; estado.hidden = true;
       const msg = (lineasPublicar.some(l => /tomada u ocupada/i.test(l)) ? '🚨 PROPIEDAD TOMADA U OCUPADA 🚨\n' : '') + 'Hola Vende Fácil, publiqué mi propiedad. Mi número es ' + codigo + '.\n\n' +
-        lineasPublicar.filter(l => !l.startsWith('Fotos:')).join('\n') + (fotos.length ? '\nFotos: ' + fotos.length + ' subidas en la app.' : '');
+        lineasPublicar.filter(l => !l.startsWith('Fotos:')).join('\n') + (fotos.length ? '\nFotos: ' + fotos.length + ' subidas en la app.' : '') +
+        (idPago && LINKS_PAGO[idPago] ? '\n\nPagué ' + sub.value + ' (' + pesos(PRECIOS[idPago]) + ') con Flow: adjunto el comprobante.' : '');
       $('texto-resumen').textContent = msg;
       $('enviar-whatsapp').href = 'https://wa.me/' + NUMERO_WHATSAPP + '?text=' + encodeURIComponent(msg);
       $('enviar-whatsapp').textContent = 'Enviar respaldo por WhatsApp';
