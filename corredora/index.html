@@ -207,6 +207,112 @@
     ctx.restore();
   }
 
+  // ---------- familia que baila en el final ----------
+  function dibujarNina(x, sc, f, c){
+    const reb = Math.abs(Math.sin(f * 2 + c.fase)) * 7;
+    ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.beginPath(); ctx.ellipse(x, suelo + 2 * S, 14 * S * sc, 4 * S * sc, 0, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(x, suelo - reb * S * sc); ctx.scale(S * sc, S * sc); ctx.rotate(Math.sin(f + c.fase) * 0.15);
+    ctx.lineCap = 'round';
+    const pa = Math.sin(f * 2 + c.fase) * 0.5;
+    // piernas
+    ctx.strokeStyle = '#d9a37e'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(-4, -26); ctx.lineTo(-6 - pa * 6, -5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(4, -26); ctx.lineTo(6 + pa * 6, -5); ctx.stroke();
+    ctx.fillStyle = c.zap; [[-7 - pa * 6, -3], [7 + pa * 6, -3]].forEach(([a, b]) => { ctx.beginPath(); ctx.ellipse(a, b, 6, 3.5, 0, 0, 7); ctx.fill(); });
+    // brazos arriba moviéndose
+    const br = Math.sin(f * 2 + c.fase + 1);
+    ctx.strokeStyle = '#d9a37e'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(-7, -46); ctx.lineTo(-16, -58 - br * 8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(7, -46); ctx.lineTo(16, -58 + br * 8); ctx.stroke();
+    // vestido
+    ctx.fillStyle = c.ropa;
+    ctx.beginPath(); ctx.moveTo(-8, -52); ctx.lineTo(8, -52); ctx.lineTo(15 + pa * 3, -24); ctx.lineTo(-15 + pa * 3, -24); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(-13 + pa * 3, -29, 26, 2.5);
+    // cabeza
+    ctx.fillStyle = '#d9a37e'; ctx.beginPath(); ctx.arc(0, -62, 11, 0, 7); ctx.fill();
+    // pelo con colitas
+    ctx.fillStyle = c.pelo;
+    ctx.beginPath(); ctx.arc(0, -64, 11.5, Math.PI, 0); ctx.fill();
+    const col = Math.sin(f * 2 + c.fase) * 3;
+    ctx.beginPath(); ctx.ellipse(-13, -60 + col, 4, 7, 0.3, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(13, -60 - col, 4, 7, -0.3, 0, 7); ctx.fill();
+    ctx.fillStyle = c.cinta; ctx.beginPath(); ctx.arc(-10, -66, 2.6, 0, 7); ctx.arc(10, -66, 2.6, 0, 7); ctx.fill();
+    // cara feliz
+    ctx.strokeStyle = '#1b1b1b'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(-4, -62, 2, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+    ctx.beginPath(); ctx.arc(4, -62, 2, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+    ctx.fillStyle = '#b5484a'; ctx.beginPath(); ctx.arc(0, -57, 3, 0, Math.PI); ctx.fill();
+    ctx.fillStyle = 'rgba(230,110,110,.35)'; ctx.beginPath(); ctx.arc(-7, -58, 2.2, 0, 7); ctx.arc(7, -58, 2.2, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  function dibujarBebe(x, f){
+    const reb = Math.abs(Math.sin(f * 3)) * 4, sc = 0.9;
+    ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.beginPath(); ctx.ellipse(x, suelo + 2 * S, 14 * S * sc, 4 * S * sc, 0, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(x, suelo - reb * S); ctx.scale(S * sc, S * sc);
+    ctx.lineCap = 'round';
+    // cuerpo sentado con pilucho amarillo
+    ctx.fillStyle = '#ffe28a'; ctx.beginPath(); ctx.ellipse(0, -12, 13, 12, 0, 0, 7); ctx.fill();
+    // piernitas
+    ctx.strokeStyle = '#e8b896'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(-6, -4); ctx.lineTo(-14, -2); ctx.moveTo(6, -4); ctx.lineTo(14, -2); ctx.stroke();
+    // bracitos aplaudiendo
+    const ap = Math.abs(Math.sin(f * 4)) * 6;
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(-9, -16); ctx.lineTo(-2 - ap, -24); ctx.moveTo(9, -16); ctx.lineTo(2 + ap, -24); ctx.stroke();
+    // cabeza grande
+    ctx.fillStyle = '#e8b896'; ctx.beginPath(); ctx.arc(0, -34, 12, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#5a3a1f'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(0, -46); ctx.quadraticCurveTo(4, -50, 2, -53); ctx.stroke();
+    // cara
+    ctx.fillStyle = '#1b1b1b'; ctx.beginPath(); ctx.arc(-4, -35, 1.6, 0, 7); ctx.arc(4, -35, 1.6, 0, 7); ctx.fill();
+    ctx.fillStyle = '#b5484a'; ctx.beginPath(); ctx.arc(0, -29, 3, 0, Math.PI); ctx.fill();
+    ctx.fillStyle = 'rgba(230,110,110,.4)'; ctx.beginPath(); ctx.arc(-7, -31, 2.4, 0, 7); ctx.arc(7, -31, 2.4, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  function dibujarPerrito(x, f){
+    const salto = Math.max(0, Math.sin(f * 3)) * 10, sc = 0.95;
+    ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.beginPath(); ctx.ellipse(x, suelo + 2 * S, 13 * S * sc, 3.5 * S * sc, 0, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(x, suelo - salto * S); ctx.scale(-S * sc, S * sc);
+    ctx.lineCap = 'round';
+    // patitas
+    ctx.strokeStyle = '#c99a5b'; ctx.lineWidth = 4;
+    [[-8, 0], [-3, 1], [5, 0], [9, 1]].forEach(([a], i) => { ctx.beginPath(); ctx.moveTo(a, -9); ctx.lineTo(a + Math.sin(f * 6 + i) * 2, -1); ctx.stroke(); });
+    // cuerpo peludo gris azulado (lomo) y café claro
+    ctx.fillStyle = '#c99a5b'; ctx.beginPath(); ctx.ellipse(0, -12, 13, 7, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#5d6672'; ctx.beginPath(); ctx.ellipse(1, -15, 11, 5, 0, Math.PI, 0); ctx.fill();
+    // flequitos de pelo
+    ctx.strokeStyle = '#c99a5b'; ctx.lineWidth = 1.5;
+    for (let i = -10; i <= 10; i += 4) { ctx.beginPath(); ctx.moveTo(i, -7); ctx.lineTo(i + 1, -3); ctx.stroke(); }
+    // cola moviéndose
+    ctx.strokeStyle = '#5d6672'; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(-12, -15); ctx.lineTo(-18, -22 + Math.sin(f * 10) * 4); ctx.stroke();
+    // cabeza
+    ctx.fillStyle = '#c99a5b'; ctx.beginPath(); ctx.arc(14, -20, 7, 0, 7); ctx.fill();
+    // orejas paradas
+    ctx.beginPath(); ctx.moveTo(9, -24); ctx.lineTo(10, -33); ctx.lineTo(14, -26); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(15, -26); ctx.lineTo(19, -33); ctx.lineTo(20, -23); ctx.fill();
+    // moñito
+    ctx.fillStyle = '#ff5a7a'; ctx.beginPath(); ctx.arc(14, -28, 2.4, 0, 7); ctx.fill();
+    // hocico, nariz y ojo
+    ctx.fillStyle = '#d8b27a'; ctx.beginPath(); ctx.ellipse(20, -18, 4, 3, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#1b1b1b'; ctx.beginPath(); ctx.arc(23, -19, 1.6, 0, 7); ctx.arc(15, -22, 1.4, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ff8fa3'; ctx.beginPath(); ctx.ellipse(21, -15, 1.8, 2.4, 0, 0, Math.PI); ctx.fill();
+    ctx.restore();
+  }
+  const NINAS = [
+    {pos: 0.10, sc: 0.95, ropa: '#7ec4ff', pelo: '#2a1712', cinta: '#ffc845', zap: '#ffffff', fase: 0},
+    {pos: 0.22, sc: 0.88, ropa: '#b48cf2', pelo: '#5a3320', cinta: '#ff5a7a', zap: '#ff5a7a', fase: 1.1},
+    {pos: 0.66, sc: 0.92, ropa: '#ffd166', pelo: '#2a1712', cinta: '#7ec4ff', zap: '#ffffff', fase: 2.2},
+    {pos: 0.80, sc: 0.85, ropa: '#5fd39b', pelo: '#3b2418', cinta: '#ffffff', zap: '#16346b', fase: 0.6},
+    {pos: 0.57, sc: 0.62, ropa: '#ff9ec4', pelo: '#2a1712', cinta: '#ffc845', zap: '#ffffff', fase: 1.7}   // la más pequeñita
+  ];
+  function dibujarFiesta(f){
+    NINAS.slice(0, 4).forEach(n => dibujarNina(W * n.pos, n.sc, f, n));
+    dibujarBailarina(W * 0.42, suelo, f);
+    dibujarNina(W * NINAS[4].pos, NINAS[4].sc, f, NINAS[4]);
+    dibujarBebe(W * 0.31, f);
+    dibujarPerrito(W * 0.92, f);
+  }
+
   // ---------- fuegos artificiales ----------
   function lanzarFuego(){
     fuegos.push({x: W * (0.15 + Math.random() * 0.7), y: H, vy: -(7 + Math.random() * 3) * Math.max(1, H / 800), meta: H * (0.08 + Math.random() * 0.25), c: ['#ffc845', '#ff5a7a', '#6fd3ff', '#9dff7a', '#ffffff', '#c38bff'][Math.floor(Math.random() * 6)], estallo: false});
@@ -411,7 +517,7 @@
     particulas.filter(q => !q.conf && !q.chispa).forEach(q => { ctx.globalAlpha = Math.min(1, q.v / 22); ctx.fillStyle = q.c;
       const px = q.base ? monoX - 8 * S + q.x : q.x, py = q.base ? suelo + q.y : q.y;
       ctx.beginPath(); ctx.arc(px, py, 3 * S, 0, 7); ctx.fill(); ctx.globalAlpha = 1; });
-    if (estado === 'gano') dibujarBailarina(W * 0.3, suelo, t / 12);
+    if (estado === 'gano') dibujarFiesta(t / 12);
     else dibujarCorredora(monoX, suelo + p.y, dist / 9, !p.piso, estado === 'fin', estado === 'nivel');
     ctx.restore();
 
@@ -457,7 +563,7 @@
       ctx.fillStyle = gd; ctx.fillText('65', W / 2, y0 + tam * 0.85);
       ctx.restore();
       panel('¡Escritura firmada!', '¡Vendiste la propiedad! · ' + puntos + ' pts', t > 40 ? 'Toca para jugar de nuevo' : ' ', 'Eres la mejor corredora 🏆', true, y0 + Math.min(W * 0.36, H * 0.16, 170) * 1.06 + 4);
-      documento(W * 0.74, suelo - 62 * S, 0.95 * Math.max(S, 0.8), 'ESCRITURA\nPÚBLICA DE\nCOMPRAVENTA', '#d32f2f');
+      documento(W / 2, suelo + (H - suelo) * 0.5, 0.95 * Math.max(S, 0.8), 'ESCRITURA\nPÚBLICA DE\nCOMPRAVENTA', '#d32f2f');
     }
   }
   function panel(tit, sub, peq, extra, dorado, yy){
