@@ -308,6 +308,53 @@
     ctx.fillStyle = '#ff8fa3'; ctx.beginPath(); ctx.ellipse(21, -15, 1.8, 2.4, 0, 0, Math.PI); ctx.fill();
     ctx.restore();
   }
+
+  function dibujarGorila(x, f){
+    const sc = 1.35, golpe = Math.floor(f * 1.6) % 2, fuerte = (f * 1.6) % 1 < 0.35;
+    ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.beginPath(); ctx.ellipse(x, suelo + 2 * S, 34 * S * sc, 6 * S, 0, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(x, suelo - (fuerte ? 2 : 0) * S); ctx.scale(S * sc, S * sc);
+    ctx.lineCap = 'round';
+    const pelo = '#3a3a40', piel = '#6b5a55';
+    // piernas cortas y gruesas
+    ctx.fillStyle = pelo;
+    roundRect(-22, -30, 16, 28, 7); ctx.fill(); roundRect(6, -30, 16, 28, 7); ctx.fill();
+    ctx.fillStyle = piel; ctx.beginPath(); ctx.ellipse(-15, -3, 11, 5, 0, 0, 7); ctx.ellipse(15, -3, 11, 5, 0, 0, 7); ctx.fill();
+    // cuerpo grande
+    ctx.fillStyle = pelo; ctx.beginPath(); ctx.ellipse(0, -58, 32, 34, 0, 0, 7); ctx.fill();
+    // pecho
+    ctx.fillStyle = piel; ctx.beginPath(); ctx.ellipse(-10, -62, 12, 13, 0, 0, 7); ctx.ellipse(10, -62, 12, 13, 0, 0, 7); ctx.fill();
+    // brazos: golpean el pecho por turnos
+    const brazo = (lado, activo) => {
+      const hx = activo ? lado * 8 : lado * 30, hy = activo ? -62 : -40;
+      ctx.strokeStyle = pelo; ctx.lineWidth = 14;
+      ctx.beginPath(); ctx.moveTo(lado * 26, -78); ctx.quadraticCurveTo(lado * 44, -58, hx, hy); ctx.stroke();
+      ctx.fillStyle = piel; ctx.beginPath(); ctx.arc(hx, hy, 8, 0, 7); ctx.fill();
+    };
+    brazo(-1, golpe === 0); brazo(1, golpe === 1);
+    // cabeza
+    ctx.fillStyle = pelo; ctx.beginPath(); ctx.arc(0, -98, 18, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, -112, 12, 8, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = piel; ctx.beginPath(); ctx.ellipse(0, -93, 13, 11, 0, 0, 7); ctx.fill();
+    // ojos, cejas, nariz y boca abierta
+    ctx.fillStyle = '#1b1b1b'; ctx.beginPath(); ctx.arc(-5, -99, 2.2, 0, 7); ctx.arc(5, -99, 2.2, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#1b1b1b'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-10, -104); ctx.lineTo(10, -104); ctx.stroke();
+    ctx.fillStyle = '#2a1f1d'; ctx.beginPath(); ctx.arc(-2.5, -93, 1.6, 0, 7); ctx.arc(2.5, -93, 1.6, 0, 7); ctx.fill();
+    ctx.fillStyle = '#3a1414'; ctx.beginPath(); ctx.ellipse(0, -86, fuerte ? 6 : 4, fuerte ? 4 : 2, 0, 0, 7); ctx.fill();
+    ctx.restore();
+    return fuerte ? {x: x + (golpe ? 26 : -26) * S * sc, y: suelo - 128 * S * sc, lado: golpe} : null;
+  }
+  function textoBum(b){
+    if (!b) return;
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.lado ? 0.2 : -0.2);
+    ctx.font = '900 ' + (16 * S) + 'px system-ui,Arial'; ctx.textAlign = 'center';
+    ctx.lineWidth = 4; ctx.strokeStyle = '#16346b'; ctx.lineJoin = 'round'; ctx.strokeText('¡BUM!', 0, 0);
+    ctx.fillStyle = '#ffc845'; ctx.fillText('¡BUM!', 0, 0); ctx.restore();
+  }
+  function tamborGorila(){
+    // golpes graves en el pecho, al ritmo del dibujo
+    const ciclo = (t / 12) * 1.6;
+    if (Math.floor(ciclo) !== Math.floor(ciclo - 1.6 / 12)) { bip(70, 0.16, 'sine', 0.22); bip(55, 0.2, 'triangle', 0.12); }
+  }
   const NINAS = [
     {pos: 0.10, sc: 0.95, ropa: '#7ec4ff', pelo: '#2a1712', cinta: '#ffc845', zap: '#ffffff', fase: 0},
     {pos: 0.22, sc: 0.88, ropa: '#b48cf2', pelo: '#5a3320', cinta: '#ff5a7a', zap: '#ff5a7a', fase: 1.1},
@@ -316,11 +363,13 @@
     {pos: 0.57, sc: 0.62, ropa: '#ff9ec4', pelo: '#2a1712', cinta: '#ffc845', zap: '#ffffff', fase: 1.7}   // la más pequeñita
   ];
   function dibujarFiesta(f){
+    const bum = dibujarGorila(W * 0.64, f);
     NINAS.slice(0, 4).forEach(n => dibujarNina(W * n.pos, n.sc, f, n));
     dibujarBailarina(W * 0.42, suelo, f);
     dibujarNina(W * NINAS[4].pos, NINAS[4].sc, f, NINAS[4]);
     dibujarBebe(W * 0.31, f);
     dibujarPerrito(W * 0.92, f);
+    textoBum(bum);
   }
 
   // ---------- pelea con el chanchito ----------
@@ -574,7 +623,7 @@
     particulas.forEach(q => { q.x += q.vx; q.y += q.vy; q.v--; });
     particulas = particulas.filter(q => q.v > 0);
     if (estado === 'nivel' || estado === 'gano') { if (t % 6 === 0) confeti(); }
-    if (estado === 'gano') pasoFuegos();
+    if (estado === 'gano') { pasoFuegos(); tamborGorila(); }
     if (estado === 'pelea') {
       if (golpe > 0) golpe--;
       if (!peleaRes && t > 150) {
