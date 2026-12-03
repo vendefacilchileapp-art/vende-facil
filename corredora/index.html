@@ -57,10 +57,12 @@
 
   // estados: inicio | jugando | nivel (pausa con promesa) | fin (chocó) | gano (escritura)
   let estado = 'inicio', fuegos = [];
+  // pelea con el chanchito (después de la 2ª promesa)
+  let fz = 0.5, peleaRes = null, peleaHecha = false, perdioPelea = false, golpe = 0;
   let p, obst, billetes, nubes, fondoCasas, vel, dist, puntos, t, proxObst, proxBillete, particulas, temblor, nivel, promesas, mensaje;
 
   function reiniciar(){
-    p = {y: 0, vy: 0, saltos: 0, piso: true}; fuegos = [];
+    p = {y: 0, vy: 0, saltos: 0, piso: true}; fuegos = []; peleaHecha = false; perdioPelea = false; peleaRes = null;
     obst = []; billetes = []; particulas = [];
     nubes = Array.from({length: 5}, () => ({x: Math.random() * W, y: H * (0.08 + Math.random() * 0.3), s: 0.6 + Math.random() * 0.8}));
     fondoCasas = Array.from({length: 12}, (_, i) => ({x: i * 90, w: 50 + Math.random() * 50, h: 60 + Math.random() * 120}));
@@ -69,11 +71,19 @@
   reiniciar();
   // vista previa del final: abrir con #final al final del link
   if (location.hash === '#final') { estado = 'gano'; puntos = NIVELES[4].meta; dist = puntos * 10; nivel = 4; promesas = 4; t = 41; }
+  if (location.hash === '#pelea') { estado = 'pelea'; puntos = NIVELES[1].meta; dist = puntos * 10; nivel = 2; promesas = 2; t = 0; }
 
   function saltar(){
     if (estado === 'inicio') { estado = 'jugando'; reiniciar(); return; }
     if (estado === 'fin' || estado === 'gano') { if (t > 40) { estado = 'jugando'; reiniciar(); } return; }
-    if (estado === 'nivel') { if (t > 40) { estado = 'jugando'; obst = []; proxObst = 60; } return; }
+    if (estado === 'nivel') { if (t > 40) {
+        if (promesas === 2 && !peleaHecha) { estado = 'pelea'; fz = 0.5; peleaRes = null; t = 0; }
+        else { estado = 'jugando'; obst = []; proxObst = 60; } } return; }
+    if (estado === 'pelea') {
+      if (peleaRes === 'gano') { if (t > 50) { peleaHecha = true; estado = 'jugando'; obst = []; proxObst = 60; } return; }
+      if (!peleaRes && t > 150) { fz = Math.min(1, fz + 0.045); golpe = 6; bip(300 + fz * 500, 0.06, 'square', 0.05);
+        if (fz >= 1) { peleaRes = 'gano'; t = 0; fanfarria(); for (let i = 0; i < 30; i++) confeti(); } }
+      return; }
     if (p.saltos < 2) {
       p.vy = p.saltos === 0 ? -15 : -12.5;
       p.saltos++; p.piso = false;
@@ -313,6 +323,118 @@
     dibujarPerrito(W * 0.92, f);
   }
 
+  // ---------- pelea con el chanchito ----------
+  function dibujarFlaquita(x, f, empuja){
+    ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.beginPath(); ctx.ellipse(x, suelo + 2 * S, 16 * S, 4 * S, 0, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(x, suelo); ctx.scale(S * 1.15, S * 1.15); ctx.rotate(0.22 + (golpe ? 0.08 : 0));
+    ctx.lineCap = 'round';
+    const pa = Math.sin(f * 3) * 0.4;
+    ctx.strokeStyle = '#d9a37e'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(-2, -34); ctx.lineTo(-14 - pa * 4, -4); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(2, -34); ctx.lineTo(4 + pa * 4, -4); ctx.stroke();
+    ctx.fillStyle = '#ffffff'; [[-15 - pa * 4, -2], [5 + pa * 4, -2]].forEach(([a, b]) => { ctx.beginPath(); ctx.ellipse(a, b, 6, 3.2, 0, 0, 7); ctx.fill(); });
+    // pelo largo atrás
+    ctx.fillStyle = '#3b2418'; ctx.beginPath(); ctx.moveTo(-4, -78); ctx.quadraticCurveTo(-20, -64, -14, -46); ctx.lineTo(-4, -56); ctx.closePath(); ctx.fill();
+    // polera morada y short
+    ctx.fillStyle = '#8e5bd8'; roundRect(-6, -62, 12, 30, 5); ctx.fill();
+    ctx.fillStyle = '#16346b'; ctx.fillRect(-6, -36, 12, 6);
+    // brazos estirados empujando
+    const ext = golpe ? 6 : 0;
+    ctx.strokeStyle = '#d9a37e'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(2, -56); ctx.lineTo(20 + ext, -58); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(2, -50); ctx.lineTo(20 + ext, -50); ctx.stroke();
+    // cabeza
+    ctx.fillStyle = '#d9a37e'; ctx.beginPath(); ctx.arc(2, -72, 10, 0, 7); ctx.fill();
+    ctx.fillStyle = '#3b2418'; ctx.beginPath(); ctx.arc(1, -74, 10.5, Math.PI * 0.95, Math.PI * 2.05); ctx.fill();
+    // cara de esfuerzo
+    ctx.strokeStyle = '#1b1b1b'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(5, -74); ctx.lineTo(9, -72); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(5, -67); ctx.lineTo(10, -67); ctx.stroke();
+    if (empuja === 'gano') { ctx.fillStyle = '#b5484a'; ctx.beginPath(); ctx.arc(7, -67, 3, 0, Math.PI); ctx.fill(); }
+    ctx.restore();
+  }
+  function dibujarChancho(x, f, estadoCh){
+    const caido = estadoCh === 'caido', gana = estadoCh === 'gana';
+    ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.beginPath(); ctx.ellipse(x, suelo + 2 * S, 22 * S, 5 * S, 0, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(x, suelo); ctx.scale(-S * 1.15, S * 1.15);
+    if (caido) { ctx.translate(-6, -14); ctx.rotate(-1.45); }
+    else ctx.rotate(0.18 + Math.sin(f * 2) * 0.04);
+    ctx.lineCap = 'round';
+    const pa = Math.sin(f * 3 + 1) * 0.4;
+    // patas traseras (de pie)
+    ctx.strokeStyle = '#f29bb0'; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(-6, -24); ctx.lineTo(-12 - pa * 4, -5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(6, -24); ctx.lineTo(4 + pa * 4, -5); ctx.stroke();
+    ctx.fillStyle = '#7a4b5a'; [[-12 - pa * 4, -3], [4 + pa * 4, -3]].forEach(([a, b]) => { ctx.beginPath(); ctx.ellipse(a, b, 5, 3, 0, 0, 7); ctx.fill(); });
+    // colita enroscada
+    ctx.strokeStyle = '#f29bb0'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(-20, -36, 4, 0, Math.PI * 1.6); ctx.stroke();
+    // cuerpo redondo
+    ctx.fillStyle = '#f7b4c4'; ctx.beginPath(); ctx.ellipse(0, -40, 19, 21, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fcd3dd'; ctx.beginPath(); ctx.ellipse(4, -38, 11, 14, 0, 0, 7); ctx.fill();
+    // brazos (patitas delanteras) empujando
+    ctx.strokeStyle = '#f29bb0'; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(8, -50); ctx.lineTo(26, -54); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(8, -42); ctx.lineTo(26, -46); ctx.stroke();
+    ctx.fillStyle = '#7a4b5a'; ctx.beginPath(); ctx.arc(27, -54, 3.5, 0, 7); ctx.arc(27, -46, 3.5, 0, 7); ctx.fill();
+    // cabeza
+    ctx.fillStyle = '#f7b4c4'; ctx.beginPath(); ctx.arc(6, -68, 14, 0, 7); ctx.fill();
+    // orejas
+    ctx.fillStyle = '#ee8fa6';
+    ctx.beginPath(); ctx.moveTo(-4, -78); ctx.lineTo(-6, -92); ctx.lineTo(4, -81); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(8, -81); ctx.lineTo(14, -94); ctx.lineTo(16, -78); ctx.fill();
+    // hocico
+    ctx.fillStyle = '#ee8fa6'; ctx.beginPath(); ctx.ellipse(19, -65, 6, 7, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#9b4a62'; ctx.beginPath(); ctx.ellipse(19, -67, 1.5, 2.2, 0, 0, 7); ctx.ellipse(19, -62, 1.5, 2.2, 0, 0, 7); ctx.fill();
+    // ojos y cejas
+    if (caido) { ctx.strokeStyle = '#1b1b1b'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(7, -74); ctx.lineTo(12, -69); ctx.moveTo(12, -74); ctx.lineTo(7, -69); ctx.stroke(); }
+    else { ctx.fillStyle = '#1b1b1b'; ctx.beginPath(); ctx.arc(10, -72, 2, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#1b1b1b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(6, gana ? -78 : -76); ctx.lineTo(14, gana ? -76 : -78); ctx.stroke(); }
+    // boca
+    ctx.strokeStyle = '#9b4a62'; ctx.lineWidth = 1.6; ctx.beginPath();
+    if (gana) ctx.arc(10, -59, 3, 0, Math.PI); else ctx.arc(10, -56, 3, Math.PI, 0);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function dibujarPelea(){
+    const f = t / 10, cx = W * (0.16 + 0.54 * fz);
+    const temb = (!peleaRes && t > 150) ? (Math.random() - 0.5) * 2 * S : 0;
+    // estrellitas del choque
+    if (!peleaRes && t > 150) { ctx.fillStyle = '#ffffff'; for (let i = 0; i < 3; i++) { const a = t / 5 + i * 2.1;
+      ctx.beginPath(); ctx.arc(cx + Math.cos(a) * 10 * S, suelo - 70 * S + Math.sin(a) * 6 * S, 2.5 * S, 0, 7); ctx.fill(); } }
+    const chEst = peleaRes === 'gano' ? 'caido' : (peleaRes === 'perdio' ? 'gana' : '');
+    if (peleaRes === 'gano') dibujarChancho(cx + 22 * S, f, 'caido');
+    else dibujarChancho(cx + 30 * S + temb, f, chEst);
+    if (peleaRes === 'perdio') { ctx.save(); ctx.translate(cx - 40 * S, 0); ctx.restore(); dibujarFlaquita(Math.max(W * 0.04, cx - 50 * S), f, 'perdio'); }
+    else dibujarFlaquita(cx - 26 * S - temb, f, peleaRes);
+  }
+  function hudPelea(){
+    // título y barra de fuerza
+    const w = Math.min(W - 40, 420), x = (W - w) / 2, y = H * 0.1;
+    ctx.fillStyle = 'rgba(22,52,107,.93)'; roundRect(x, y, w, 150, 18); ctx.fill();
+    ctx.strokeStyle = '#ffc845'; ctx.lineWidth = 3; ctx.stroke();
+    if (peleaRes === 'gano') {
+      texto('¡Le ganaste al chanchito!', W / 2, y + 50, Math.min(26, w / 13), '#ffc845');
+      texto('Sigue la carrera · ' + NIVELES[nivel].nombre, W / 2, y + 88, 15, '#ffffff', 'center', '700');
+      texto(t > 50 ? 'Toca para seguir' : ' ', W / 2, y + 124, 13, '#cfd9ee', 'center', '600');
+      return;
+    }
+    texto('¡Pelea con el chanchito! 🐷', W / 2, y + 40, Math.min(24, w / 14), '#ffc845');
+    if (t <= 150) {
+      const n = 3 - Math.floor(t / 50);
+      texto(n > 0 ? String(n) : '¡YA!', W / 2, y + 100, 46, '#ffffff');
+      texto('Toca rápido para empujarlo', W / 2, y + 134, 13, '#cfd9ee', 'center', '600');
+    } else {
+      texto('¡Toca rápido, rápido!', W / 2, y + 72, 16, '#ffffff', 'center', '700');
+      const bw = w - 60, bx = x + 30, by = y + 92;
+      ctx.fillStyle = '#f7b4c4'; roundRect(bx, by, bw, 18, 9); ctx.fill();
+      ctx.fillStyle = '#8e5bd8'; roundRect(bx, by, Math.max(18, bw * fz), 18, 9); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(bx + bw / 2 - 1, by - 3, 2, 24);
+      texto('👧', bx - 2, by + 40, 18, '#fff', 'left');
+      texto('🐷', bx + bw + 2, by + 40, 18, '#fff', 'right');
+    }
+  }
+
   // ---------- fuegos artificiales ----------
   function lanzarFuego(){
     fuegos.push({x: W * (0.15 + Math.random() * 0.7), y: H, vy: -(7 + Math.random() * 3) * Math.max(1, H / 800), meta: H * (0.08 + Math.random() * 0.25), c: ['#ffc845', '#ff5a7a', '#6fd3ff', '#9dff7a', '#ffffff', '#c38bff'][Math.floor(Math.random() * 6)], estallo: false});
@@ -453,6 +575,16 @@
     particulas = particulas.filter(q => q.v > 0);
     if (estado === 'nivel' || estado === 'gano') { if (t % 6 === 0) confeti(); }
     if (estado === 'gano') pasoFuegos();
+    if (estado === 'pelea') {
+      if (golpe > 0) golpe--;
+      if (!peleaRes && t > 150) {
+        fz -= 0.0024 + Math.min((t - 150) / 600000, 0.001);
+        if (t % 40 === 0) bip(110, 0.12, 'sawtooth', 0.04);   // gruñido del chanchito
+        if (fz <= 0) { peleaRes = 'perdio'; perdioPelea = true; estado = 'fin'; t = 0; temblor = 14; bip(140, 0.4, 'sawtooth');
+          if (puntos > record) { record = puntos; guardarRecord(); } }
+      }
+      if (peleaRes === 'gano' && t % 6 === 0) confeti();
+    }
     if (estado !== 'jugando') { nubes.forEach(n => { n.x -= 0.3; if (n.x < -100) n.x = W + 50; }); return; }
 
     const monoX = W * 0.18;
@@ -518,6 +650,7 @@
       const px = q.base ? monoX - 8 * S + q.x : q.x, py = q.base ? suelo + q.y : q.y;
       ctx.beginPath(); ctx.arc(px, py, 3 * S, 0, 7); ctx.fill(); ctx.globalAlpha = 1; });
     if (estado === 'gano') dibujarFiesta(t / 12);
+    else if (estado === 'pelea' || (estado === 'fin' && perdioPelea)) dibujarPelea();
     else dibujarCorredora(monoX, suelo + p.y, dist / 9, !p.piso, estado === 'fin', estado === 'nivel');
     ctx.restore();
 
@@ -541,9 +674,11 @@
     particulas.filter(q => q.conf).forEach(q => { ctx.fillStyle = q.c; ctx.fillRect(q.x, q.y, 6, 9); });
 
     if (estado === 'inicio') panel('La Corredora', 'Toca la pantalla para saltar', 'Doble toque = doble salto · Junta billetes', 'Esquiva casas y deptos · Gana 4 promesas y la escritura');
-    if (estado === 'fin') panel('¡Chocaste!', puntos + ' puntos' + (puntos >= record && puntos > 0 ? ' · ¡Nuevo récord!' : ''), t > 40 ? 'Toca para jugar de nuevo' : ' ', promesas + (promesas === 1 ? ' promesa firmada' : ' promesas firmadas'));
+    if (estado === 'fin' && perdioPelea) panel('¡Ganó el chanchito!', 'Te empujó fuera de la cancha 🐷', t > 40 ? 'Toca para jugar de nuevo' : ' ', 'Toca más rápido la próxima vez');
+    else if (estado === 'fin') panel('¡Chocaste!', puntos + ' puntos' + (puntos >= record && puntos > 0 ? ' · ¡Nuevo récord!' : ''), t > 40 ? 'Toca para jugar de nuevo' : ' ', promesas + (promesas === 1 ? ' promesa firmada' : ' promesas firmadas'));
+    if (estado === 'pelea') hudPelea();
     if (estado === 'nivel') {
-      panel('¡Promesa firmada!', 'Promesa de compraventa ' + promesas + ' de 4', t > 40 ? 'Toca para seguir · ' + NIVELES[nivel].nombre : ' ', ' ', true);
+      panel('¡Promesa firmada!', 'Promesa de compraventa ' + promesas + ' de 4', t > 40 ? (promesas === 2 && !peleaHecha ? 'Toca para seguir… ¡cuidado con el chanchito! 🐷' : 'Toca para seguir · ' + NIVELES[nivel].nombre) : ' ', ' ', true);
       documento(W / 2, H * 0.28 + 230, 1, 'PROMESA DE\nCOMPRAVENTA', '#5fae5a');
     }
     if (estado === 'gano') {
